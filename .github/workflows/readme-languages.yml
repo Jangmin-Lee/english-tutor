@@ -1,0 +1,80 @@
+name: README language mix
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - name: Measure the checked-out commit with GitHub Linguist
+        env:
+          LINGUIST_IMAGE: ghcr.io/github-linguist/linguist@sha256:cfe77ac6fe1d7d46c2e705922f53ddb8260f2bbe37ccceb8d9ef13ddce151fb6
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE:/source:ro" --workdir /source \
+            "$LINGUIST_IMAGE" github-linguist --rev "$GITHUB_SHA" --json > "$RUNNER_TEMP/languages.json"
+          node scripts/render-language-mix.mjs "$RUNNER_TEMP/languages.json" "$RUNNER_TEMP/chart"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: readme-languages
+          path: ${{ runner.temp }}/chart/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: render
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-readme-languages
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: readme-languages
+          path: ${{ runner.temp }}/chart
+      - name: Publish changed files on the chart branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Skip older runs that finish after a newer merge or manual rerun.
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$tip" != "$GITHUB_SHA" ]]; then exit 0; fi
+
+          gh auth setup-git
+          git init -q -b readme-languages "$RUNNER_TEMP/publish"
+          cd "$RUNNER_TEMP/publish"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          previous=$(git ls-remote --heads origin refs/heads/readme-languages)
+          if [[ -n "$previous" ]]; then
+            git fetch --depth=1 origin refs/heads/readme-languages
+            git reset --mixed FETCH_HEAD
+          fi
+          cp "$RUNNER_TEMP/chart/language-mix.svg" "$RUNNER_TEMP/chart/README.md" .
+          git add -- language-mix.svg README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Update language mix for ${GITHUB_SHA::12}"
+          git push origin HEAD:refs/heads/readme-languages

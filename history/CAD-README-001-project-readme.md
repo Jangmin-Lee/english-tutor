@@ -20,3 +20,21 @@
 - GitHub Markdown 렌더러에서 배지 세 개가 같은 줄에 배치되고, 상대 파일·섹션 링크와 이미지 다섯 개의 대체 텍스트가 보존됐다. 코드 바이트 합계에서 반올림한 세 비율이 그래프 구간과 일치한다. 설치 안내부터 문서 끝까지 기존 내용을 대조했다.
 - GitHub Actions·Shields 배지의 응답은 각각 CI 통과, 릴리스 v1.4.1-ebc25a8c84dd, Electron 45.5.0이다. 상단 다운로드 링크는 실제 ZIP으로 연결돼 HTTP 200을 반환했다.
 - `npm ci --offline`, `npm run format:check`, `npm test`(43/43), `git diff --check` 통과. 사용자 승인에 따라 PR의 세 필수 검사 성공 후 병합하고, main 릴리스 산출물을 검증한다. [릴리스](https://github.com/Jangmin-Lee/english-tutor/releases/latest) · [배포 ZIP의 SHA-256](https://github.com/Jangmin-Lee/english-tutor/releases/latest/download/Cadence-mac-arm64.zip.sha256)
+
+## 23:47 KST · 병합 및 릴리스 확인
+
+독립 검증에서 실제 GitHub README를 Chrome 390×960과 1440×960으로 열어 이미지 다섯 개, 첫 연습·소스 실행 앵커, 가로 넘침이 없는 것을 확인했다. [PR #3](https://github.com/Jangmin-Lee/english-tutor/pull/3)의 필수 검사 세 개가 통과해 23:43 KST에 main으로 병합했다. 게시된 README의 Git 객체는 작업 사본과 동일했다.
+
+main의 [CI 실행](https://github.com/Jangmin-Lee/english-tutor/actions/runs/46274432590)에서 포맷·단위, macOS 학습 흐름, ZIP 재실행, 릴리스 게시가 모두 성공했다. [릴리스 v1.4.1-ce58b682fcce](https://github.com/Jangmin-Lee/english-tutor/releases/tag/v1.4.1-ce58b682fcce)의 ZIP과 체크섬을 별도로 내려받아 `shasum -a 256 -c`의 OK를 확인했다. ZIP SHA-256은 `765c04c7c77e4a2c5748e76ce7c69baeb35b5145ab36786c25bd3fa7cf949f20`이다. macOS 실행 검사는 CI가 합성 자료로 수행했다.
+
+## 2026-11-29 23:52 KST · 코드 변경 후 언어 비율 자동 갱신
+
+사용자는 기존 사용 언어 수치와 막대를 코드 변경 시 자동으로 갱신해 달라고 요청했다. 기본 브랜치에 들어온 커밋의 GitHub Linguist 바이트를 한 번 계산해 숫자·그래프를 함께 만들고, 보호된 main과 앱 배포 흐름에 통계용 커밋을 추가하지 않는다.
+
+| 작업              | 담당과 소유 파일                            | 검증 조건                                                                           |
+| ----------------- | ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| CAD-README-001-AR | 기능 담당, 통계 생성 스크립트와 전용 테스트 | 새 언어·빈 집계·동률·퍼센트 반올림·그래프와 표 일치 검증                            |
+| CAD-README-001-AQ | 독립 검증 담당, 파일 없음                   | 공식 도구와 정확한 커밋 입력, 렌더링·자동 갱신 결과 검증                            |
+| CAD-README-001-AW | Codex 리드, README·워크플로·이력            | PR에서 읽기 전용 검증, main에서 별도 브랜치에 결과 게시, 실제 링크와 배포 횟수 확인 |
+
+23:56 KST. 고정한 공식 Linux 이미지의 실제 CLI 버전은 9.3.0이다. 기존 main 커밋 ce58b68을 읽기 전용 복제본에서 분석한 바이트는 JavaScript 800,333, CSS 123,848, HTML 1,129였다. git 객체의 파일 크기 합계와도 일치한다. 이전 README의 REST API 스냅샷과 차이가 있어, 앞으로의 집계 기준을 해당 커밋에서 직접 실행한 Linguist로 명시했다. 로컬에서 포맷과 단위 테스트 46개(새 회귀 테스트 3개 포함)가 통과했다.

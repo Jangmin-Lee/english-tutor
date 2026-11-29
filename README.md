@@ -8,11 +8,9 @@
 
 ## 사용 언어
 
-![JavaScript, CSS, HTML 순서로 표시한 코드 비율 막대](docs/assets/language-mix.svg)
+[![사용 언어별 코드 비율과 백분율. 누르면 언어별 바이트와 비율을 표로 볼 수 있습니다.](https://raw.githubusercontent.com/Jangmin-Lee/english-tutor/readme-languages/language-mix.svg)](https://github.com/Jangmin-Lee/english-tutor/blob/readme-languages/README.md)
 
-**JavaScript 86.48%** · **CSS 13.40%** · **HTML 0.12%**
-
-<sub>2026년 11월 29일 · GitHub Linguist의 저장소 코드 바이트 기준</sub> · [최신 집계](https://api.github.com/repos/Jangmin-Lee/english-tutor/languages)
+GitHub Linguist가 `main`에 반영된 커밋의 코드 바이트를 집계하면 막대와 백분율이 함께 갱신됩니다. [언어별 수치 보기](https://github.com/Jangmin-Lee/english-tutor/blob/readme-languages/README.md)
 
 ![Cadence 홈. 인수인계 브리핑을 바로 시작하거나 주간 팀 미팅, 영어 면접, 카페 주문 시나리오를 고를 수 있습니다.](history/evidence/CAD-008-home.jpg)
 
