@@ -346,3 +346,157 @@ test('the paid profile stores a brief language note, even if a generated reason 
     /secret appointment/,
   );
 });
+
+test('each committed lesson is assessed and announced once; old lessons can be kept or deleted offline', async t => {
+  const notices = [];
+  const { engine, directory, options, calls } = setup(
+    t,
+    context => {
+      const result = sampleResult(context.observations[0]);
+      result.lesson.followups = [result.lesson.opening.toUpperCase()];
+      result.lesson.goal = 'TODO';
+      return output(result);
+    },
+    {
+      onLessonCreated: lesson => {
+        const durable = JSON.parse(fs.readFileSync(path.join(directory, 'adaptive-learning.json')));
+        notices.push({ lesson, saved: durable.lessons[0] });
+      },
+    },
+  );
+  engine.configure({ enabled: true, monthlyBudgetUsd: 1 });
+  engine.observe(source);
+  const first = (await engine.run()).lessons[0];
+  assert.equal(first.quality.status, 'needs-review');
+  assert.match(first.quality.issues.map(issue => issue.reason).join(' '), /후속 질문/);
+  assert.ok(first.quality.issues.every(issue => issue.reason && issue.improvement));
+  assert.equal(first.revision, 1);
+  assert.deepEqual(notices, [{ lesson: first, saved: first }]);
+  engine.observe({ ...source, id: 'turn-2' });
+  await engine.run();
+  assert.equal(notices.length, 1, 'an exact duplicate discarded by production has no arrival');
+
+  const file = path.join(directory, 'adaptive-learning.json');
+  const ledger = JSON.parse(fs.readFileSync(file));
+  delete ledger.lessons[0].quality;
+  delete ledger.lessons[0].revision;
+  ledger.lessons.push({ ...ledger.lessons[0], id: 'adaptive-legacy-2' });
+  fs.writeFileSync(file, JSON.stringify(ledger));
+  const restored = createAdaptive({ ...options, hasKey: () => false });
+  restored.configure({ enabled: false, monthlyBudgetUsd: 0 });
+  assert.deepEqual(restored.snapshot().lessons[0], first);
+  const kept = await restored.reviewLesson({ id: first.id, action: 'keep' });
+  assert.equal(kept.lessons[0].quality.status, 'kept');
+  assert.equal(kept.lessons[0].quality.issues.length, first.quality.issues.length);
+  const final = await restored.reviewLesson({ id: 'adaptive-legacy-2', action: 'delete' });
+  assert.deepEqual(
+    final.lessons.map(l => l.id),
+    [first.id],
+  );
+  await assert.rejects(restored.reviewLesson({ id: first.id, action: 'delete' }));
+  assert.deepEqual(createAdaptive({ ...options, hasKey: () => false }).snapshot(), final);
+  assert.equal(notices.length, 1, 'restoring, keeping and deleting do not emit arrivals');
+  assert.equal(calls.length, 2);
+});
+
+test('one explicit improvement request sends the generated lesson and its issues, keeps the original ID, and rechecks before announcement', async t => {
+  const notices = [];
+  let release;
+  const { engine, options, calls } = setup(
+    t,
+    (context, n) => {
+      if (n === 1) {
+        const result = sampleResult(context.observations[0]);
+        result.lesson.followups = [result.lesson.opening];
+        return output(result);
+      }
+      assert.deepEqual(Object.keys(context).sort(), ['issues', 'lesson']);
+      assert.ok(context.issues.every(item => item.improvement));
+      assert.ok(!JSON.stringify(context).includes(source.transcript));
+      return new Promise(resolve => {
+        release = () =>
+          resolve(output({ ...context.lesson, followups: ['What needs to happen next?'] }));
+      });
+    },
+    { onLessonCreated: lesson => notices.push(lesson) },
+  );
+  engine.configure({ enabled: true, monthlyBudgetUsd: 1 });
+  engine.observe(source);
+  const first = (await engine.run()).lessons[0];
+  const action = { id: first.id, action: 'improve' };
+  const p = engine.reviewLesson(action);
+  await until(() => !!release);
+  assert.ok(engine.snapshot().reservedUsd > 0);
+  await assert.rejects(engine.reviewLesson(action), /처리하고/);
+  await assert.rejects(engine.reviewLesson({ ...action, action: 'delete' }), /처리하고/);
+  await engine.run();
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].body.text.format.name, 'adaptive_lesson_revision');
+  assert.equal(calls[1].body.store, false);
+  release();
+  const refined = await p;
+  assert.equal(refined.lessons.length, 1);
+  const lesson = refined.lessons[0];
+  assert.deepEqual(lesson.quality, { status: 'passed', issues: [] });
+  assert.equal(lesson.createdAt, first.createdAt);
+  assert.equal(lesson.id, first.id);
+  assert.equal(lesson.revision, 2);
+  assert.deepEqual(notices, [first, lesson]);
+  assert.deepEqual(createAdaptive(options).snapshot(), refined);
+  assert.equal(refined.spentUsd, expectedCost * 2);
+  await assert.rejects(engine.reviewLesson(action), /이미 처리/);
+});
+
+test('failed or withdrawn improvements preserve the original and never replay themselves', async t => {
+  const notices = [];
+  let key = true,
+    release;
+  const { engine, options, calls } = setup(
+    t,
+    (context, n) => {
+      if (n === 1) {
+        const result = sampleResult(context.observations[0]);
+        result.lesson.goal = 'TODO';
+        return output(result);
+      }
+      if (n === 2) return Response.json({}, { status: 429 });
+      if (n === 3) return output(context.lesson);
+      if (n === 4) throw new Error('offline');
+      return new Promise(resolve => {
+        release = () =>
+          resolve(output({ ...context.lesson, goal: '완료한 일의 영향을 설명해요.' }));
+      });
+    },
+    { hasKey: () => key, onLessonCreated: lesson => notices.push(lesson) },
+  );
+  engine.configure({ enabled: true, monthlyBudgetUsd: 1 });
+  engine.observe(source);
+  const original = (await engine.run()).lessons[0];
+  const action = { id: original.id, action: 'improve' };
+  engine.configure({ enabled: false, monthlyBudgetUsd: 1 });
+  await assert.rejects(engine.reviewLesson(action), /제작을 켜고/);
+  engine.configure({ enabled: true, monthlyBudgetUsd: 0.01 });
+  await assert.rejects(engine.reviewLesson(action), /예산/);
+  engine.configure({ enabled: true, monthlyBudgetUsd: 1 });
+  key = false;
+  await assert.rejects(engine.reviewLesson(action), /API 키/);
+  key = true;
+  assert.equal(calls.length, 1);
+  await assert.rejects(engine.reviewLesson(action), /거절/);
+  assert.equal(engine.snapshot().spentUsd, expectedCost);
+  await assert.rejects(engine.reviewLesson(action), /개선본에도.*기존 수업/);
+  assert.equal(engine.snapshot().spentUsd, 2 * expectedCost);
+  await assert.rejects(engine.reviewLesson(action), /예약액/);
+  assert.ok(engine.snapshot().spentUsd > 2 * expectedCost);
+  const pending = engine.reviewLesson(action);
+  await until(() => !!release);
+  engine.configure({ enabled: false, monthlyBudgetUsd: 1 });
+  engine.configure({ enabled: true, monthlyBudgetUsd: 1 });
+  release();
+  await assert.rejects(pending, /꺼서/);
+  const restored = createAdaptive(options);
+  await restored.run();
+  assert.equal(calls.length, 5);
+  assert.deepEqual(restored.snapshot().lessons, [original]);
+  assert.deepEqual(notices, [original]);
+});

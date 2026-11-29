@@ -1,6 +1,7 @@
 // Run with Electron. CADENCE_TEST_ASAR may point at the packaged app.asar or its main.cjs.
 // Set CADENCE_REPHRASE_SHOTS to a directory to keep desktop and mobile capture evidence.
 const assert = require('node:assert/strict');
+const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const Module = require('node:module');
 const os = require('node:os');
@@ -431,6 +432,7 @@ async function exercise() {
   // A hidden window needs focus emulation to dispatch the same focusin events as a visible app.
   web.debugger.attach();
   await web.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await acknowledgeToday(web);
   const ui = controls(web);
   await ui.wait(() => Boolean(document.querySelector('#page-content h1')), 'First visit home');
   assert.equal(web.getURL(), 'cadence://studio/index.html');

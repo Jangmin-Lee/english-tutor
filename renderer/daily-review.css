@@ -1,0 +1,562 @@
+/* Cadence — daily review dialog. Monochrome, --cd-* tokens only.
+   Type scale: 13 / 15 / 18 / 40. The date numerals in the dark band are the one loud element. */
+
+dialog.daily-review-dialog {
+  box-sizing: border-box;
+  width: min(45rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cd-rail);
+  border-radius: 6px;
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+  box-shadow: var(--cd-dialog-shadow);
+  font-family: var(--cd-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+dialog.daily-review-dialog::backdrop {
+  background: var(--cd-backdrop);
+}
+
+.daily-review,
+.daily-review *,
+.daily-review *::before,
+.daily-review *::after {
+  box-sizing: border-box;
+}
+
+/* Header and footer stay put; only the middle scrolls. */
+.daily-review {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 1.5rem - 2px);
+  max-height: calc(100dvh - 1.5rem - 2px);
+}
+
+.daily-review :where(h2, h3, h4, h5, p, ul, figure, blockquote) {
+  margin: 0;
+}
+
+.daily-review :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- header band ---------- */
+
+.daily-review__header {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
+}
+
+.daily-review__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.daily-review__summary {
+  margin-top: 0.125rem;
+  color: var(--cd-on-panel-muted);
+  font-size: 0.8125rem;
+}
+
+.daily-review__date {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.daily-review__date-num {
+  font-family: var(--cd-display-en);
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-review__date-day {
+  color: var(--cd-on-panel-muted);
+  font-size: 0.8125rem;
+}
+
+/* ---------- status ---------- */
+
+.daily-review__status {
+  flex: none;
+  padding: 0.625rem 1.5rem;
+  border-bottom: 1px solid var(--cd-line);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
+  font-weight: 600;
+}
+
+.daily-review__status:empty {
+  display: none;
+}
+
+/* ---------- scrolling body ---------- */
+
+.daily-review__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem;
+}
+
+.daily-review__section {
+  padding: 1.25rem 0;
+}
+
+.daily-review__section + .daily-review__section {
+  border-top: 1px solid var(--cd-line);
+}
+
+.daily-review__section-title {
+  margin-bottom: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.daily-review__count {
+  display: inline-block;
+  min-width: 1.375rem;
+  margin-left: 0.25rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-review__empty,
+.daily-review__note,
+.daily-review__cost {
+  color: var(--cd-ink-3);
+  font-size: 0.8125rem;
+}
+
+.daily-review__tag {
+  color: var(--cd-ink-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* ---------- lessons ---------- */
+
+.daily-review__lessons {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.daily-review__lesson {
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--cd-ink);
+}
+
+.daily-review__lesson-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.daily-review__lesson-body {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.625rem;
+}
+
+.daily-review__context {
+  display: grid;
+  gap: 0.625rem;
+  align-content: start;
+}
+
+.daily-review__goal {
+  color: var(--cd-ink-2);
+}
+
+.daily-review__sample {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.daily-review__opening {
+  padding: 0.625rem 0.875rem;
+  border-left: 3px solid var(--cd-line-strong);
+  background: var(--cd-canvas);
+  color: var(--cd-ink);
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: normal;
+}
+
+.daily-review__why-title {
+  margin-bottom: 0.375rem;
+  color: var(--cd-ink-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.daily-review__issues {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.daily-review__issue {
+  padding-left: 0.875rem;
+  border-left: 1px solid var(--cd-line-strong);
+}
+
+.daily-review__reason {
+  font-weight: 600;
+}
+
+.daily-review__improvement {
+  color: var(--cd-ink-2);
+}
+
+.daily-review__decision,
+.daily-review__confirm {
+  margin-top: 1rem;
+}
+
+.daily-review__ask {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.daily-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.daily-review__cost {
+  margin-bottom: 0.625rem;
+  max-width: 34rem;
+}
+
+.daily-review__confirm {
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--cd-ink);
+  border-radius: 4px;
+  background: var(--cd-canvas);
+}
+
+.daily-review__confirm-text {
+  margin-bottom: 0.625rem;
+  font-weight: 700;
+}
+
+/* ---------- notices ---------- */
+
+.daily-review__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.daily-review__notice + .daily-review__notice {
+  border-top: 1px solid var(--cd-line);
+}
+
+.daily-review__notice-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.625rem;
+  min-width: 0;
+}
+
+.daily-review__notice-kind {
+  color: var(--cd-ink-2);
+}
+
+.daily-review__notice-state,
+.daily-review__notice-time {
+  color: var(--cd-ink-3);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unread is carried by the text label and weight; the square only reinforces it. */
+.daily-review__notice.is-unread .daily-review__notice-kind {
+  color: var(--cd-ink);
+  font-weight: 700;
+}
+
+.daily-review__notice.is-unread .daily-review__notice-kind::before {
+  content: '';
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-right: 0.5rem;
+  background: var(--cd-ink);
+  vertical-align: 0.1em;
+}
+
+.daily-review__notice.is-unread .daily-review__notice-state {
+  color: var(--cd-ink);
+  font-weight: 600;
+}
+
+/* ---------- reminder form ---------- */
+
+.daily-review__reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.daily-review__check,
+.daily-review__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.daily-review__check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--cd-panel);
+}
+
+.daily-review__time input {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 4px;
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-review__reminder .daily-review__note {
+  flex-basis: 100%;
+}
+
+/* ---------- footer ---------- */
+
+.daily-review__footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--cd-line);
+  background: var(--cd-canvas);
+}
+
+.daily-review__footer .daily-review__note {
+  margin-right: auto;
+}
+
+.daily-review__footer .daily-review__btn {
+  flex: none;
+}
+
+/* ---------- buttons ---------- */
+
+.daily-review__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 4px;
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+
+.daily-review__btn:hover {
+  border-color: var(--cd-ink);
+  background: var(--cd-tint);
+}
+
+.daily-review__btn--solid {
+  border-color: var(--cd-panel);
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
+}
+
+.daily-review__btn--solid:hover {
+  border-color: var(--cd-rail);
+  background: var(--cd-rail);
+}
+
+.daily-review__btn--quiet {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.daily-review__btn--small {
+  flex: none;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.daily-review__btn:disabled,
+.daily-review__btn:disabled:hover {
+  border-color: var(--cd-line);
+  background: var(--cd-tint);
+  color: var(--cd-ink-3);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.daily-review input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.daily-review :where(button, input):focus-visible {
+  outline: 2px solid var(--cd-ink);
+  outline-offset: 2px;
+}
+
+.daily-review__header :focus-visible {
+  outline-color: var(--cd-on-panel);
+}
+
+/* ---------- wide: context beside reasons ---------- */
+
+@media (min-width: 720px) {
+  .daily-review__lesson-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* ---------- narrow: tighter gutters, full-width decisions ---------- */
+
+@media (max-width: 480px) {
+  .daily-review__header {
+    padding: 0.875rem 1rem;
+  }
+
+  .daily-review__date-num {
+    font-size: 2rem;
+  }
+
+  .daily-review__date-day {
+    display: none;
+  }
+
+  .daily-review__status {
+    padding: 0.5rem 1rem;
+  }
+
+  .daily-review__scroll {
+    padding: 0 1rem;
+  }
+
+  .daily-review__section {
+    padding: 1rem 0;
+  }
+
+  .daily-review__actions .daily-review__btn {
+    padding-inline: 0.75rem;
+  }
+
+  .daily-review__reminder > .daily-review__btn {
+    flex: 1 1 100%;
+  }
+
+  .daily-review__footer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.75rem 1rem;
+  }
+
+  .daily-review__footer .daily-review__note {
+    margin-right: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .daily-review__notice.is-unread .daily-review__notice-kind::before {
+    background: CanvasText;
+  }
+}
+
+.daily-review__earlier > summary {
+  cursor: pointer;
+  padding: 0.625rem 0;
+  color: var(--cd-ink-2);
+}
+
+.daily-result-preview {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  padding: 0.875rem 1rem;
+  border-left: 3px solid var(--cd-ink);
+  background: var(--cd-canvas);
+}
+
+.daily-result-preview p {
+  white-space: pre-line;
+}
+
+.daily-result-preview button {
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 4px;
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.daily-review__delivery-issue {
+  flex-basis: 100%;
+  border-left: 3px solid var(--cd-panel);
+  padding: 0.5rem 0.75rem;
+  background: var(--cd-canvas);
+  font-weight: 600;
+}

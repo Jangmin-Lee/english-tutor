@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const buildNotifications = require('./mac/build-notifications.cjs');
 const { build, Platform } = require('electron-builder');
 
 const projectDir = path.resolve(__dirname, '..');
@@ -24,6 +25,7 @@ async function packageMac() {
   const executable = require('electron');
   const electronDist = path.resolve(path.dirname(executable), '../../..');
   const output = path.join(projectDir, 'dist', require('../package.json').version);
+  const notifications = buildNotifications(path.join(output, 'native'));
   await build({
     projectDir,
     targets: Platform.MAC.createTarget('dir'),
@@ -35,6 +37,7 @@ async function packageMac() {
       electronDist,
       files: ['electron/**/*', 'renderer/**/*', 'package.json'],
       extraResources: [
+        { from: notifications, to: 'daily-notifications.node' },
         { from: path.join(electronDist, 'LICENSE'), to: 'licenses/Electron.txt' },
         { from: path.join(electronDist, 'LICENSES.chromium.html'), to: 'licenses/Chromium.html' },
       ],

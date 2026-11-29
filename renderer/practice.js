@@ -1,3 +1,4 @@
+import { publishResult } from './result-notices.js';
 import { icon } from './icons.js';
 import { measureBlob, wordsToRevisit } from './audio-metrics.js';
 import { recordingToWav } from './audio-encode.js';
@@ -660,6 +661,19 @@ export function mountPractice(container, scenario, options = {}) {
       },
     });
   }
+  function announce(kind, item, text) {
+    if (!text?.trim()) return;
+    publishResult(
+      kind,
+      item.id,
+      free ? 'window' : 'session:' + (brief ? item.id : sessionId),
+      {
+        title: scenario.title,
+        text,
+      },
+      !free,
+    );
+  }
   async function sendPending() {
     const item = pending;
     if (!item || !alive || finished) return;
@@ -677,8 +691,9 @@ export function mountPractice(container, scenario, options = {}) {
         const bytes = await item.blob.arrayBuffer();
         if (!alive || finished) return;
         const result = await api.transcribe({ bytes, mimeType: item.mimeType });
-        if (!alive || finished) return;
         item.transcript = result?.text?.trim();
+        announce('transcript', item, item.transcript);
+        if (!alive || finished) return;
         item.words = Array.isArray(result?.words) ? result.words : [];
         if (!item.transcript)
           throw new Error(
@@ -765,6 +780,7 @@ export function mountPractice(container, scenario, options = {}) {
         };
         // A grading request already submitted can finish while the learner is on another page.
         if (brief) storeMeetingReview(item, learner, item.online ? response : null);
+        if (item.online) announce('feedback', item, response.feedback);
         if (!alive || finished) return;
         latestFeedback = learner.feedback;
         if (brief) {
@@ -814,6 +830,11 @@ export function mountPractice(container, scenario, options = {}) {
       const bytes = await recordingToWav(sample.blob);
       if (!alive || finished) return;
       const advice = await api.assessPronunciation({ bytes, reference: sample.target });
+      announce(
+        'feedback',
+        sample,
+        [advice.observation, advice.exercise].filter(Boolean).join('\n'),
+      );
       if (advice.clarity === 'clear' && advice.observation && sample.heard) {
         observe(
           { ...sample, transcript: sample.heard },

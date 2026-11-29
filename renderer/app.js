@@ -1,3 +1,4 @@
+import { createDailyReview } from './daily-review.js';
 import { icon } from './icons.js';
 import { mountRephrasing } from './rephrase.js';
 import { getExperienceHomeStatus, mountExperience } from './experience.js';
@@ -42,13 +43,18 @@ const learning = createLearningController(window.cadence, {
   notify: toast,
   earlierCorrections,
   saveLocal: persist,
-  onLessonsChanged: () => {
-    if (page === 'home' && !document.querySelector('dialog[open]')) {
-      const y = window.scrollY;
-      render();
-      window.scrollTo(0, y);
-    }
-  },
+});
+
+const dailyReview = createDailyReview(window.cadence, {
+  layer: modalLayer,
+  notify: toast,
+  canPrompt: () =>
+    ['home', 'explore', 'learning', 'history', 'notebook', 'phrase-library'].includes(page) &&
+    !document.querySelector('dialog[open]') &&
+    !document.activeElement?.matches('input, textarea, select'),
+  navigate: render,
+  hasSession: id => state.sessions.some(session => session.id === id),
+  refreshLessons: learning.refresh,
 });
 
 function loadState() {
@@ -222,10 +228,27 @@ function refreshExperienceHomeLink() {
 window.addEventListener('focus', refreshExperienceHomeLink);
 window.addEventListener('cadence:experience-feedback', refreshExperienceHomeLink);
 
+async function retrySession(id, mode) {
+  if (id?.startsWith('adaptive-')) await learning.refresh();
+  render('practice', id, mode);
+}
+
 function render(next = page, scenarioId, requestedMode, fromExperienceHome = false) {
   clearTimeout(homeStatusTimer);
   setMeetingMode(requestedMode);
-  const personalBriefs = learning.adaptive.lessons.filter(lesson => lesson.brief);
+  const availableLessons = learning.adaptive.lessons.filter(
+    lesson => lesson.quality?.status !== 'needs-review',
+  );
+  if (
+    ['practice', 'meeting'].includes(next) &&
+    scenarioId?.startsWith('adaptive-') &&
+    !availableLessons.some(lesson => lesson.id === scenarioId)
+  ) {
+    render('learning');
+    toast('삭제했거나 품질 검토를 기다리는 수업이에요. 지난 답변은 연습 기록에서 확인하세요.');
+    return;
+  }
+  const personalBriefs = availableLessons.filter(lesson => lesson.brief);
   const allBriefs = [...meetingBriefs, ...personalBriefs];
   if (next === 'practice' && scenarioId === freeConversation.id) next = 'free';
   const archived =
@@ -266,24 +289,19 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
       if (time > (lastPractice.get(session.scenarioId) ?? 0))
         lastPractice.set(session.scenarioId, time);
     }
-    const suggested = [...learning.adaptive.lessons].sort(
-      (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-    );
-    const featured =
-      suggested.find(s => !lastPractice.has(s.id)) ||
-      [...scenarios, ...suggested].sort(
-        (a, b) => (lastPractice.get(a.id) ?? 0) - (lastPractice.get(b.id) ?? 0),
-      )[0];
+    const featured = [...scenarios].sort(
+      (a, b) => (lastPractice.get(a.id) ?? 0) - (lastPractice.get(b.id) ?? 0),
+    )[0];
     main.innerHTML = homeView({
       ...context,
       suggestion: chooseJourney({ drafts: workplace.drafts, records: workplace.records }),
       featured,
-      lesson: suggested.includes(featured) ? featured : undefined,
       scenarios,
       phrase: dailyExpression(),
       saved: state.saved,
       bookmarks: state.bookmarks,
       sessions: state.sessions,
+      workplaceCount: workplace.records.length,
     });
     refreshExperienceHomeLink();
   } else if (page === 'experience') {
@@ -331,6 +349,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
       notify: toast,
       stopSpeech: () => voicePlayer.stop(),
       initialActivityId: scenarioId,
+      initialRecordId: scenarioId?.startsWith('record:') ? scenarioId.slice(7) : undefined,
       onRecordsChanged: refreshWeekRail,
     });
   } else if (page === 'saved-review') {
@@ -340,7 +359,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
       render('history');
       return;
     }
-    showSavedMeetingReview(main, entry, (id, mode) => render('practice', id, mode));
+    showSavedMeetingReview(main, entry, retrySession);
   } else if (['practice', 'free', 'meeting'].includes(page)) {
     let scenario;
     if (page === 'meeting') {
@@ -368,7 +387,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
       scenario =
         page === 'free'
           ? freeConversation
-          : [...scenarios, ...learning.adaptive.lessons].find(s => s.id === scenarioId);
+          : [...scenarios, ...availableLessons].find(s => s.id === scenarioId);
     }
     if (!scenario) {
       render('learning');
@@ -392,7 +411,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     });
   } else if (['notebook', 'phrase-library', 'history'].includes(page)) {
     if (page === 'history')
-      main.innerHTML = heading('학습 기록', '지난 대화와 피드백을 다시 확인하세요.');
+      main.innerHTML = heading('학습 기록', '대화와 업무 영어 연습을 날짜순으로 다시 확인하세요.');
     else {
       const library = page === 'phrase-library';
       main.innerHTML =
@@ -429,7 +448,10 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     else
       showHistory(view, {
         sessions: state.sessions,
-        onStart: (id, mode) => render('practice', id, mode),
+        initialId: scenarioId,
+        workplaceRecords: workplace.records,
+        onWorkplaceReview: id => render('workplace', 'record:' + id),
+        onStart: retrySession,
         onReview: id => render('saved-review', id),
         onExplore: () => render('explore'),
       });
@@ -437,6 +459,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
   main.tabIndex = -1;
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  dailyReview.onNavigate();
 }
 
 app.addEventListener('click', event => {
@@ -486,6 +509,7 @@ app.addEventListener('click', event => {
       ?.focus({ preventScroll: true });
     return;
   }
+  if (action === 'daily-review') dailyReview.open();
   if (action === 'settings') openSettings();
   if (action === 'hear-daily') speak(dailyExpression().text);
   if (action === 'save-daily') {
@@ -692,3 +716,4 @@ window.addEventListener('beforeunload', () => {
 });
 render();
 learning.start();
+dailyReview.start();

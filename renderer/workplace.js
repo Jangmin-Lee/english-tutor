@@ -605,7 +605,7 @@ function nextStep(activityId) {
 
 /* ---------- hub ---------- */
 
-// options.initialActivityId opens that activity straight away; anything else shows the list.
+// A saved record opens its review; an activity link starts or resumes the task.
 // options.onRecordsChanged is called after the saved records change.
 export function mountWorkplace(root, options) {
   const host = options ?? {};
@@ -1191,7 +1191,7 @@ export function mountWorkplace(root, options) {
           <h2 id="wl-recent-title">최근 완료한 연습</h2>
           ${
             recent.length
-              ? `<button type="button" class="wl-link" data-wl-history>기록 전체 보기
+              ? `<button type="button" class="wl-link" data-wl-history>업무 기록 전체 보기
             <span class="wl-link-count">${store.records.length}</span>${icon('arrow-right', 16)}</button>`
               : ''
           }
@@ -1299,7 +1299,7 @@ export function mountWorkplace(root, options) {
       .join('');
     return `${backButton()}
       <header class="cd-heading">
-        <h1 tabindex="-1">지난 연습 기록</h1>
+        <h1 tabindex="-1">업무 영어 연습 기록</h1>
         <p>이 기기에만 보관하며 최근 ${LIMIT.records}개까지 남깁니다. 기록은 고치지 않고, 다시 한 연습은 새 기록으로 쌓입니다.</p>
       </header>
       ${
@@ -1323,9 +1323,9 @@ export function mountWorkplace(root, options) {
       }`;
   }
 
-  // Only a known activity opens directly; a missing or unknown ID shows the full list.
   const initial = host.initialActivityId;
-  if (typeof initial === 'string' && ACTIVITIES.has(initial)) openActivity(initial);
+  if (host.initialRecordId) go({ name: 'review', id: host.initialRecordId });
+  else if (typeof initial === 'string' && ACTIVITIES.has(initial)) openActivity(initial);
   else paint();
 
   return function unmountWorkplace() {

@@ -1,6 +1,7 @@
 // Exercise the real renderer, preload, main-process handlers and recorder in a disposable profile.
 // Only outbound OpenAI responses are replaced. CADENCE_TEST_APP_SOURCE can point at an app.asar.
 const assert = require('node:assert/strict');
+const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -111,6 +112,7 @@ globalThis.fetch = async (url, request) => {
 };
 
 async function exercise(web) {
+  await acknowledgeToday(web);
   const run = expr => web.executeJavaScript(expr, true);
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   const query = selector => 'document.querySelector(' + JSON.stringify(selector) + ')';

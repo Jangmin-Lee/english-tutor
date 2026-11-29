@@ -215,10 +215,16 @@ function rephrasingDetail({ workNote, variants, setId }) {
   ${setId ? `<button type="button" class="review-primary" data-nav="rephrase" data-rephrase-id="${escapeText(setId)}">${icon('repeat', 15)} 같은 상황 다시 연습하기</button>` : ''}`;
 }
 
-export function showHistory(container, { sessions, onStart, onReview, onExplore }) {
+export function showHistory(
+  container,
+  { sessions, workplaceRecords = [], initialId, onStart, onReview, onWorkplaceReview, onExplore },
+) {
   const root = makeView(container);
-  const entries = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date));
-  let open = -1;
+  const entries = [
+    ...sessions.map(record => ({ record, workplace: false })),
+    ...workplaceRecords.map(record => ({ record, workplace: true })),
+  ].sort((a, b) => Date.parse(b.record.date) - Date.parse(a.record.date));
+  let open = entries.findIndex(({ record, workplace }) => !workplace && record.id === initialId);
 
   function render() {
     if (!entries.length) {
@@ -226,21 +232,31 @@ export function showHistory(container, { sessions, onStart, onReview, onExplore 
         root,
         'clock',
         '첫 연습을 기록해 보세요',
-        '상황을 골라 대화하거나 표현을 따라 말하면 이곳에 연습 기록이 쌓여요.',
+        '대화, 바꿔 말하기, 업무 영어 연습을 마치면 여기에서 다시 볼 수 있어요.',
         onExplore,
       );
       return;
     }
-    const turns = entries.reduce((sum, entry) => sum + (Number(entry.turns) || 0), 0);
-    const seconds = entries.reduce((sum, entry) => sum + (Number(entry.durationSec) || 0), 0);
+    const turns = sessions.reduce((sum, entry) => sum + (Number(entry.turns) || 0), 0);
+    const seconds = sessions.reduce((sum, entry) => sum + (Number(entry.durationSec) || 0), 0);
+    const hasTurns = sessions.some(entry => entry.turns != null);
+    const hasDuration = sessions.some(entry => entry.durationSec != null);
     root.innerHTML = `<dl class="review-stats">
-      ${summaryMetric('book-open', '연습 세션', `${entries.length}회`)}
-      ${summaryMetric('message-circle', '내가 답한 횟수', `${turns}회`)}
-      ${summaryMetric('clock', '총 연습 시간', durationLabel(seconds))}
+      ${summaryMetric('book-open', '전체 연습 기록', `${entries.length}회`)}
+      ${summaryMetric('message-circle', '기록된 답변 수', hasTurns ? `${turns}회` : '집계 없음')}
+      ${summaryMetric('clock', '측정된 연습 시간', hasDuration ? durationLabel(seconds) : '측정값 없음')}
     </dl>
     <section class="review-list-section"><h2>최근 연습</h2><ul class="review-list">
       ${entries
-        .map((entry, i) => {
+        .map(({ record: entry, workplace }, i) => {
+          if (workplace)
+            return `<li class="review-history-item">
+              <button type="button" class="review-history-toggle" data-action="open-workplace-review" data-index="${i}">
+                <span class="review-record-icon">${icon('briefcase', 20)}</span>
+                <span class="review-record-info"><strong>${escapeText(entry.title)}</strong>
+                  <small>${escapeText(formatDate(entry.date))} · 업무 영어 · 기록 열기</small></span>
+                <span class="review-chevron">${icon('chevron-right', 18)}</span>
+              </button></li>`;
           const active = open === i;
           const messages = Array.isArray(entry.history) ? entry.history : [];
           const hasDialogue = messages.some(message => message?.role === 'user');
@@ -283,12 +299,18 @@ export function showHistory(container, { sessions, onStart, onReview, onExplore 
     const button = event.target.closest('button[data-action]');
     if (!button) return;
     const index = Number(button.dataset.index);
+    const entry = entries[index]?.record;
+    if (!entry) return;
+    if (button.dataset.action === 'open-workplace-review') {
+      onWorkplaceReview(entry.id);
+      return;
+    }
     if (button.dataset.action === 'open-meeting-review') {
-      onReview(entries[index].id);
+      onReview(entry.id);
       return;
     }
     if (button.dataset.action === 'retry') {
-      onStart(entries[index].scenarioId, entries[index].meetingReview?.mode);
+      onStart(entry.scenarioId, entry.meetingReview?.mode);
       return;
     }
     open = open === index ? -1 : index;

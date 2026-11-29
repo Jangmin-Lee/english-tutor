@@ -5,6 +5,7 @@ export function createInterviewMic({ api, onText, onState, onError, stopSpeech }
   let take;
   let pendingAudio;
   let disposed = false;
+  let dispatched = false;
 
   function setState(next) {
     state = next;
@@ -40,15 +41,21 @@ export function createInterviewMic({ api, onText, onState, onError, stopSpeech }
     try {
       const bytes = await audio.arrayBuffer();
       if (disposed || id !== generation) return;
+      dispatched = true;
       const result = await api.transcribe({ bytes, mimeType: audio.type });
-      if (disposed || id !== generation) return;
+      if (id !== generation) return;
       if (!result?.text?.trim()) throw new Error('음성이 인식되지 않았어요. 다시 녹음해 주세요.');
       pendingAudio = undefined;
       setState('idle');
       onText(result.text.trim());
     } catch (error) {
-      if (!disposed && id === generation)
-        fail(error.message || '음성을 받아쓰지 못했어요. 다시 시도해 주세요.');
+      if (id === generation) {
+        const message = error.message || '음성을 받아쓰지 못했어요. 다시 시도해 주세요.';
+        if (disposed) onError(message);
+        else fail(message);
+      }
+    } finally {
+      dispatched = false;
     }
   }
 
@@ -111,9 +118,9 @@ export function createInterviewMic({ api, onText, onState, onError, stopSpeech }
     start,
     stop,
     retry: transcribe,
-    dispose() {
+    dispose({ finishDispatched = false } = {}) {
       disposed = true;
-      ++generation;
+      if (!finishDispatched || !dispatched) ++generation;
       pendingAudio = undefined;
       release();
     },

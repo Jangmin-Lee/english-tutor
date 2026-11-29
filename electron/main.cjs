@@ -3,6 +3,8 @@ const {
   BrowserWindow,
   ipcMain,
   net,
+  Notification,
+  powerMonitor,
   protocol,
   safeStorage,
   session,
@@ -16,6 +18,8 @@ const { createPronunciation } = require('./pronunciation.cjs');
 const { createAdaptive } = require('./adaptive.cjs');
 const { createFreeChat } = require('./free-chat.cjs');
 const { createInterview } = require('./interview.cjs');
+const { createDailyReview } = require('./daily-review.cjs');
+const { createNoticeDelivery } = require('./notice-delivery.cjs');
 const { createExperienceFeedback } = require('./experience.cjs');
 
 const origin = 'cadence://studio';
@@ -29,6 +33,29 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 let mainWindow;
+let openReviewRequested = false,
+  reviewListenerReady = false;
+function sendReviewRequest() {
+  if (
+    openReviewRequested &&
+    reviewListenerReady &&
+    mainWindow &&
+    !mainWindow.isDestroyed() &&
+    isStudioDocument(mainWindow.webContents.getURL())
+  ) {
+    mainWindow.webContents.send('cadence:open-daily-review');
+    openReviewRequested = false;
+  }
+}
+function openDailyReview() {
+  openReviewRequested = true;
+  if (!mainWindow) openWindow();
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+  sendReviewRequest();
+}
+
 function isStudioDocument(url) {
   return typeof url === 'string' && url.split(/[?#]/, 1)[0] === entry;
 }
@@ -137,24 +164,37 @@ function setKey(input) {
   return settings();
 }
 
-function configureBridge() {
+function configureBridge(launchInfo) {
   const directory = app.getPath('userData');
   let adaptive, freeChat;
-  const notifyLearning = () => {
+  const send = channel => {
     if (
       mainWindow &&
       !mainWindow.isDestroyed() &&
       isStudioDocument(mainWindow.webContents.getURL())
     ) {
-      mainWindow.webContents.send('cadence:learning-changed');
+      mainWindow.webContents.send('cadence:' + channel);
     }
   };
+  const delivery = createNoticeDelivery({ app, Notification, directory, onOpen: openDailyReview });
+  if (launchInfo?.identifier?.startsWith(delivery.prefix)) openReviewRequested = true;
+  const daily = createDailyReview({
+    directory,
+    ...delivery,
+    onChange: () => send('daily-review-changed'),
+  });
   const production = () =>
     (adaptive ??= createAdaptive({
       directory,
       getKey,
       hasKey: () => settings().hasKey,
-      onChange: notifyLearning,
+      onChange: () => send('learning-changed'),
+      onLessonCreated: lesson =>
+        daily.publish({
+          id: 'lesson:' + lesson.id + ':' + (lesson.revision || 1),
+          kind: 'lesson',
+          target: 'lesson:' + lesson.id,
+        }),
     }));
   const memory = () =>
     (freeChat ??= createFreeChat({
@@ -185,6 +225,16 @@ function configureBridge() {
     );
   };
   const learningActions = {
+    getDailyReview: () => daily.snapshot(),
+    configureReminder: setting => daily.configure(setting),
+    acknowledgeDaily: date => daily.acknowledge(date),
+    readNotice: id => daily.readNotice(id),
+    publishNotice: item => daily.publish(item),
+    dailyReviewListening: () => {
+      reviewListenerReady = true;
+      sendReviewRequest();
+    },
+    reviewLesson: request => production().reviewLesson(request),
     getAdaptive: () => production().snapshot(),
     configureAdaptive: input => production().configure(input),
     observeLearning: input => production().observe(input),
@@ -221,7 +271,13 @@ function configureBridge() {
   } catch {
     console.warn('Cadence: 맞춤 수업 제작을 시작할 수 없습니다.');
   }
-  app.once('before-quit', () => adaptive?.stop());
+  daily.start();
+  powerMonitor.on('resume', daily.tick);
+  app.once('before-quit', () => {
+    powerMonitor.removeListener('resume', daily.tick);
+    daily.stop();
+    adaptive?.stop();
+  });
 }
 
 function openWindow() {
@@ -241,12 +297,16 @@ function openWindow() {
       webSecurity: true,
     },
   });
+  mainWindow.webContents.on('did-start-navigation', event => {
+    if (event.isMainFrame && !event.isSameDocument) reviewListenerReady = false;
+  });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', (event, url) => {
     if (!isStudioDocument(url)) event.preventDefault();
   });
   mainWindow.on('closed', () => {
     mainWindow = null;
+    reviewListenerReady = false;
   });
   mainWindow.loadURL(entry);
 }
@@ -263,10 +323,10 @@ if (!app.requestSingleInstanceLock()) {
       mainWindow.focus();
     }
   });
-  app.whenReady().then(() => {
+  app.once('ready', (_event, launchInfo) => {
     configureSession();
-    configureBridge();
-    openWindow();
+    configureBridge(launchInfo);
+    if (!mainWindow) openWindow();
     app.on('activate', () => {
       if (!mainWindow) openWindow();
     });
