@@ -31,3 +31,9 @@ CAD-014의 첫 버전을 구현해 달라는 요청이다. 경험 하나에서 M
 리베이스 후 `npm test` 68개와 전체 포맷 검사를 통과했다. `npm run package:mac`, `npm run archive:mac`, `npm run test:bundle`로 Apple Silicon 앱·ZIP을 생성하고 ZIP 체크섬과 서명, 압축 해제 후 실제 창 실행을 확인했다. 별도 임시 프로필에서 최종 `Cadence.app`을 세 번 실행해 첫 답 저장, 변경된 날짜에 홈에서 재도전 진입, 두 번째 답 저장, 다시 시작한 뒤 두 답 복원을 확인했다. 개인 자료와 유료 실계정 응답 품질은 이 검증에 사용하지 않았다.
 
 로컬 결과물은 `dist/1.6.0/mac-arm64/Cadence.app`과 `dist/1.6.0/Cadence-mac-arm64.zip`이다. ZIP SHA-256은 `fc1204e34503230e0c0e6436e82ea1dfbe07bbcc5157ae12aa2685dc6a5d2c27`이다.
+
+## PR과 릴리즈 · 2026-11-30 KST
+
+사용자가 이 브랜치로 PR을 만들고 필수 검사를 통과한 뒤 main에 병합하여 릴리즈를 확인해 달라고 요청했다. CAD-015-R 독립 검토는 커밋 `e426614`의 변경 21개와 합성 화면 두 장을 확인했다. 기존 작업 폴더의 미커밋 이력·증거 8개는 PR 범위 밖이다. 00:40 KST에 [PR #11](https://github.com/Jangmin-Lee/english-tutor/pull/11)을 열었다. GitHub 브랜치 보호 설정의 필수 검사는 `Gate (format, unit tests)`, `Renderer smoke (macOS arm64)`, `Bundle (macOS arm64)` 세 가지다.
+
+첫 PR 검사에서 작은 창 메뉴의 기대 목록이 종전 9개로 고정되어 새 `experience` 항목에서 실패했다. `tests/compact-navigation.cjs`에 열 번째 경로를 메뉴 순서대로 추가했다. 버튼 전체와 글자의 가시성, 인접 버튼 간격, 44px 터치 영역, 페이지 너비 검사를 열 개 모두에 적용한다. 수정 후 실제 Electron의 `npm run test:workplace`와 `npm test` 68개를 통과했다. [첫 CI 실패 로그](https://github.com/Jangmin-Lee/english-tutor/actions/runs/46279731235/job/141399037324)
