@@ -1,6 +1,20 @@
 # Cadence · 영어 스피킹 스튜디오
 
-회의에서 진행 상황을 짧게 공유하거나 면접 질문에 답한 뒤, 내 표현과 실제 녹음을 돌아보는 개인용 Electron 앱입니다. 한국어로 학습하고 영어로 대화합니다.
+[![main 브랜치 CI 상태](https://github.com/Jangmin-Lee/english-tutor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jangmin-Lee/english-tutor/actions/workflows/ci.yml?query=branch%3Amain) [![최신 macOS 릴리스](https://img.shields.io/github/v/release/Jangmin-Lee/english-tutor?sort=date&label=release&color=10786d)](https://github.com/Jangmin-Lee/english-tutor/releases/latest) [![프로젝트의 Electron 버전](https://img.shields.io/github/package-json/dependency-version/Jangmin-Lee/english-tutor/dev/electron?label=Electron&logo=electron&color=276267)](package.json)
+
+회의에서 진행 상황을 영어로 설명하고, 내가 한 답을 다시 들으며 다음에 쓸 표현을 익히는 Mac 앱입니다. 면접과 일상 대화도 연습할 수 있습니다. API 키 없이 첫 연습을 시작하고, 키를 연결하면 내 답에 맞춘 영어 후속 질문과 한국어 피드백을 받습니다.
+
+**[Mac용 다운로드 (Apple Silicon)](https://github.com/Jangmin-Lee/english-tutor/releases/latest/download/Cadence-mac-arm64.zip)** · [첫 연습 시작하기](#이-mac에서-시작하기) · [소스에서 실행](#소스에서-실행)
+
+## 사용 언어
+
+![JavaScript, CSS, HTML 순서로 표시한 코드 비율 막대](docs/assets/language-mix.svg)
+
+**JavaScript 86.48%** · **CSS 13.40%** · **HTML 0.12%**
+
+<sub>2026년 11월 29일 · GitHub Linguist의 저장소 코드 바이트 기준</sub> · [최신 집계](https://api.github.com/repos/Jangmin-Lee/english-tutor/languages)
+
+![Cadence 홈. 인수인계 브리핑을 바로 시작하거나 주간 팀 미팅, 영어 면접, 카페 주문 시나리오를 고를 수 있습니다.](history/evidence/CAD-008-home.jpg)
 
 ## 이 Mac에서 시작하기
 
