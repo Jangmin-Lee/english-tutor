@@ -17,6 +17,7 @@ const NAV = [
   { key: 'home', label: '홈', icon: 'house' },
   { key: 'free', label: '자유대화', icon: 'messages-square' },
   { key: 'interview', label: '모의면접', icon: 'users' },
+  { key: 'experience', label: '내 경험 쓰기', icon: 'square-pen' },
   { key: 'learning', label: '맞춤 학습', icon: 'target' },
   { key: 'explore', label: '시나리오', icon: 'compass' },
   { key: 'workplace', label: '업무 영어', icon: 'briefcase' },
@@ -286,6 +287,16 @@ export function homeView({
   return `
 <div class="cd-view cd-home">
   ${homeJourney({ suggestion, dateLabel, featured })}
+
+  <section class="cd-section" aria-labelledby="cd-experience-title">
+    <div class="cd-section-head">
+      <div>
+        <h2 id="cd-experience-title">내 경험 쓰기</h2>
+        <p>하나의 업무 경험으로 MBA·PM·FDE 질문에 답하고, 다음 날 바뀐 조건에서 다시 씁니다.</p>
+      </div>
+      <button type="button" class="cd-link" data-nav="experience" data-experience-home><span data-experience-status>경험 입력하기</span>${icon('arrow-right', 16)}</button>
+    </div>
+  </section>
 
   ${lessonBlock(lesson)}
 
