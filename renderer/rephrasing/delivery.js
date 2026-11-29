@@ -1,6 +1,7 @@
 export default [
   {
     id: 'delivery-escalate',
+    aliases: ['상사에게 보고', '상부 보고', '팀장에게 문제 알리기', '이슈 에스컬레이션'],
     title: '팀에서 풀지 못한 결제 오류 보고하기',
     situation: '결제 오류를 팀에서 해결하지 못해, 추가 지원을 결정할 수 있는 매니저에게 알렸어요.',
     variants: [
@@ -31,6 +32,7 @@ export default [
   },
   {
     id: 'delivery-rollout',
+    aliases: ['신규 기능 출시', '단계적 배포'],
     title: '예약 기능을 단계별로 공개하기',
     situation: '새 예약 기능을 먼저 두 지점에 열고, 그다음 나머지 지점에 열었어요.',
     variants: [
@@ -62,6 +64,7 @@ export default [
   },
   {
     id: 'delivery-revert',
+    aliases: ['이전 버전 복구', '변경 사항 롤백'],
     title: '오류가 난 요금표를 이전 판으로 돌리기',
     situation: '새 요금표가 잘못된 금액을 표시해서, 고객 페이지를 어제 쓰던 요금표로 되돌렸어요.',
     variants: [
@@ -93,6 +96,7 @@ export default [
   },
   {
     id: 'delivery-defer',
+    aliases: ['일정이 밀렸어요', '일정 연기', '일정을 늦추다', '마감 뒤로 미루기'],
     title: '이관 일정을 마감 뒤로 미루기',
     situation: '월말 마감과 겹치지 않도록 데이터 이관을 금요일에서 다음 월요일로 미뤘어요.',
     variants: [
@@ -124,6 +128,7 @@ export default [
   },
   {
     id: 'delivery-expedite',
+    aliases: ['긴급 발주', '부품 납기 앞당기기'],
     title: '교체 부품을 급히 받기',
     situation:
       '목요일 수리에 맞춰 부품이 도착하도록, 공급사에 교체 부품 주문을 우선 처리해 달라고 요청했어요.',
@@ -154,6 +159,7 @@ export default [
   },
   {
     id: 'delivery-reassign',
+    aliases: ['인력 재배치', '바쁜 팀 지원 보내기'],
     title: '바쁜 반품 창구에 인원 옮기기',
     situation:
       '월요일 반품 창구에 일이 몰려서, 포장 업무를 하던 두 명을 그날 반품 처리에 배치했어요.',
@@ -183,6 +189,7 @@ export default [
   },
   {
     id: 'delivery-unblock',
+    aliases: ['폴더 권한 부여', '접근 허용', '막힌 업무 풀기'],
     title: '누락된 접근 권한 처리하기',
     situation:
       '테스트 담당자들이 공유 폴더를 열 수 없어 검토가 멈췄고, 내가 권한을 부여해 검토를 이어가게 했어요.',
@@ -214,6 +221,7 @@ export default [
   },
   {
     id: 'delivery-buffer',
+    aliases: ['납기 지연 대비', '완충 기간 확보', '일정 여유 잡기'],
     title: '배송 지연에 대비해 여유 두기',
     situation:
       '부품 지연으로 생산이 밀릴 위험을 줄이려고, 납품 일정과 생산 시작 사이에 이틀을 비워 뒀어요.',
@@ -246,6 +254,7 @@ export default [
   },
   {
     id: 'delivery-pinpoint',
+    aliases: ['장비 이상 원인 파악', '센서 경보 조사'],
     title: '냉장고 온도 경보의 원인 찾기',
     situation:
       '냉장고에서 온도 경보가 반복됐고, 조사 끝에 헐거운 센서 선이 원인이라는 것을 확인했어요.',
@@ -276,6 +285,7 @@ export default [
   },
   {
     id: 'delivery-repair',
+    aliases: ['영수증 서식 오류 수정', '날짜 표시 고치기'],
     title: '영수증 날짜 형식 바로잡기',
     situation:
       '영수증 템플릿이 월과 일을 거꾸로 표시해서, 날짜 서식을 고쳐 올바르게 나오게 했어요.',
@@ -307,6 +317,7 @@ export default [
   },
   {
     id: 'delivery-safeguard',
+    aliases: ['중복 입력 방지', '송장 중복 등록 차단'],
     title: '중복 송장을 입력 단계에서 막기',
     situation:
       '같은 송장이 두 번 등록되는 일을 막으려고, 이미 사용한 송장 번호는 저장되지 않게 했어요.',
@@ -339,6 +350,7 @@ export default [
   },
   {
     id: 'delivery-triage',
+    aliases: ['배송 문의 분류', '긴급 건 우선 처리'],
     title: '배송 문의를 긴급도별로 나누기',
     situation:
       '아침 배송 문의를 분류하면서 오늘 배달이 끊기는 건을 단순 조회보다 먼저 처리하도록 배치했어요.',
@@ -371,6 +383,7 @@ export default [
   },
   {
     id: 'delivery-handover',
+    aliases: ['교대 인수인계', '미처리 업무 인계'],
     title: '다음 교대조에 미결 건 넘기기',
     situation: '내 교대가 끝날 때 미결 배송 세 건과 다음 조치 메모를 야간 담당자에게 넘겼어요.',
     variants: [
@@ -402,6 +415,7 @@ export default [
   },
   {
     id: 'delivery-backup',
+    aliases: ['부재중 업무 대행', '휴가 백업 지정'],
     title: '휴가 중 승인 대행자 정하기',
     situation:
       '내가 자리를 비우는 금요일에도 환불이 처리되도록, 민지가 대신 승인하기로 미리 정했어요.',
@@ -432,6 +446,7 @@ export default [
   },
   {
     id: 'delivery-cutoff',
+    aliases: ['주문 마감 시간 설정', '당일 출고 마감'],
     title: '당일 발송 접수 마감 정하기',
     situation:
       '창고가 제때 포장을 끝낼 수 있게, 당일 발송 주문은 오후 두 시까지만 받기로 정했어요.',
@@ -464,6 +479,7 @@ export default [
   },
   {
     id: 'delivery-sequence',
+    aliases: ['작업 순서 정하기', '선행 작업 배치'],
     title: '재고 검수 뒤에 라벨 인쇄 배치하기',
     situation:
       '수량이 확정된 뒤 라벨을 만들도록, 재고 검수를 먼저 하고 라벨 인쇄는 그다음에 하게 순서를 정했어요.',
@@ -495,6 +511,7 @@ export default [
   },
   {
     id: 'delivery-reprioritize',
+    aliases: ['우선순위 재조정', '급한 일 먼저 처리'],
     title: '이번 주 작업 순서 다시 정하기',
     situation:
       '금요일 시연을 준비하려고 이번 주 작업 순서를 바꿔, 색상 수정에 앞서 검색 오류부터 처리하게 했어요.',
@@ -527,6 +544,7 @@ export default [
   },
   {
     id: 'delivery-backlog',
+    aliases: ['밀린 업무 처리', '미처리 건 해소'],
     title: '밀린 교환 신청을 모두 처리하기',
     situation: '주말에 밀린 교환 신청 18건을 월요일 오후까지 하나도 남김없이 처리했어요.',
     variants: [
@@ -557,6 +575,7 @@ export default [
   },
   {
     id: 'delivery-automate',
+    aliases: ['이메일 자동 발송', '반복 업무 자동화'],
     title: '반복 안내 메일 자동화하기',
     situation:
       '담당자가 매번 보내던 수리 완료 메일을, 수리 상태를 완료로 바꾸면 자동 발송되도록 설정했어요.',
@@ -589,6 +608,7 @@ export default [
   },
   {
     id: 'delivery-test',
+    aliases: ['교체 장비 테스트', '스캐너 동작 검증'],
     title: '교체한 스캐너를 실물로 확인하기',
     situation:
       '교체 스캐너를 작업대에 돌려보내기 전, 실제 라벨 열 장을 모두 읽는지 시험해서 확인했어요.',
@@ -621,6 +641,7 @@ export default [
   },
   {
     id: 'delivery-monitor',
+    aliases: ['시스템 전환 모니터링', '주문 누락 확인'],
     title: '전환 직후 첫 주문들 살펴보기',
     situation: '주문 시스템 전환 직후 한 시간 동안, 새 주문이 누락 없이 접수되는지 지켜봤어요.',
     variants: [
@@ -651,6 +672,7 @@ export default [
   },
   {
     id: 'delivery-reroute',
+    aliases: ['납품 경로 변경', '차량 우회 안내'],
     title: '공사 중인 입구 대신 다른 입구로 안내하기',
     situation: '창고 북문이 공사로 닫혀서, 그날 오는 납품 차량을 모두 동문으로 안내했어요.',
     variants: [
@@ -682,6 +704,7 @@ export default [
   },
   {
     id: 'delivery-retire',
+    aliases: ['예전 양식 폐지', '종이 주문서 종료'],
     title: '기존 종이 주문서 사용 종료하기',
     situation:
       '모든 지점에서 새 전자 주문서를 쓰기 시작한 뒤, 기존 종이 주문서는 더 이상 받지 않게 했어요.',

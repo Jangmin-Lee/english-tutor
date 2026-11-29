@@ -18,25 +18,46 @@ for (let i = 0; i < Math.max(...groups.map(group => group.sets.length)); i++) {
 
 const byId = new Map(rephraseSets.map(set => [set.id, set]));
 export const totalPhrases = rephraseSets.reduce((sum, set) => sum + set.variants.length, 0);
-const fold = text => text.normalize('NFKC').toLowerCase().replace(/[’']/g, '');
-const searchRows = rephraseSets.map(set => ({
-  set,
-  terms: fold(
-    [
-      set.category,
-      set.title,
-      set.situation,
-      ...set.variants.flatMap(v => [v.phrase, v.cue, v.sentence]),
-    ].join(' '),
-  ),
-}));
+function fold(text) {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[’‘']/g, '')
+    .replace(/[\s\p{Dash_Punctuation}]+/gu, ' ')
+    .trim();
+}
 
-export function findRephraseSets(query) {
-  const terms = fold(query).split(/\s+/).filter(Boolean);
-  if (!terms.length) return rephraseSets;
-  return searchRows
-    .filter(row => terms.every(term => row.terms.includes(term)))
-    .map(row => row.set);
+// Ignore word spacing within Korean text, keeping English word boundaries intact.
+const joinHangul = text => text.replace(/(?<=[가-힣]) (?=[가-힣])/g, '');
+const searchKey = text => joinHangul(fold(text));
+const searchRows = rephraseSets.map(set => {
+  const primary = [set.title, ...set.aliases, ...set.variants.map(v => v.phrase)].map(searchKey);
+  const details = [set.category, set.situation, ...set.variants.flatMap(v => [v.cue, v.sentence])];
+  const primaryText = primary.join('\n');
+  return {
+    set,
+    primary,
+    primaryText,
+    allText: [primaryText, ...details.map(searchKey)].join('\n'),
+  };
+});
+
+export function findRephraseSets(query = '') {
+  const normalized = fold(query);
+  if (!normalized) return query.trim() ? [] : rephraseSets;
+  const phrase = joinHangul(normalized);
+  const words = normalized.split(' ');
+  const exact = [];
+  const direct = [];
+  const keyword = [];
+  const contextual = [];
+  for (const { set, primary, primaryText, allText } of searchRows) {
+    if (primary.includes(phrase)) exact.push(set);
+    else if (primaryText.includes(phrase)) direct.push(set);
+    else if (words.every(word => primaryText.includes(word))) keyword.push(set);
+    else if (words.every(word => allText.includes(word))) contextual.push(set);
+  }
+  return [...exact, ...direct, ...keyword, ...contextual];
 }
 
 export function freshRound(set) {

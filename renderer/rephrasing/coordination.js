@@ -1,6 +1,7 @@
 export default [
   {
     id: 'coordination-priorities',
+    aliases: ['팀 간 의견 조율', '부서 간 합의', '우선순위 합의'],
     title: '두 팀의 우선순위 맞추기',
     situation:
       '영업팀과 지원팀은 다음 개발 과제에 대한 의견이 달랐다. 두 팀이 로그인 오류부터 해결하기로 합의하도록 도왔다.',
@@ -30,6 +31,7 @@ export default [
   },
   {
     id: 'coordination-discovery',
+    aliases: ['고객 니즈 파악', '고객 요구사항 확인'],
     title: '고객에게 구체적인 필요 묻기',
     situation:
       '고객과의 인터뷰에서 후속 질문을 던져, 새 대시보드를 쓸 때 지점별 재고를 봐야 한다는 점을 알아냈다.',
@@ -62,6 +64,7 @@ export default [
   },
   {
     id: 'coordination-payment-terms',
+    aliases: ['결제 조건 협상', '대금 지급일 조정'],
     title: '공급사와 지급 기한 협상하기',
     situation: '공급사와 협상해 대금 지급 기한을 30일에서 45일로 늘리는 데 합의했다.',
     variants: [
@@ -90,6 +93,7 @@ export default [
   },
   {
     id: 'coordination-pilot-approval',
+    aliases: ['파일럿 승인', '시험 운영 허가'],
     title: '시범 운영 승인받기',
     situation:
       '지원팀장이 두 지점에서 새 상담 절차를 시범 운영하도록 승인했다. 그 승인을 받아 낸 일을 보고한다.',
@@ -122,6 +126,7 @@ export default [
   },
   {
     id: 'coordination-onboarding',
+    aliases: ['신입 온보딩', '신규 직원 교육'],
     title: '새 동료에게 업무 가르치기',
     situation: '새로 온 상담원 옆에서 환불 요청 한 건을 함께 처리하며 업무 절차를 알려 주었다.',
     variants: [
@@ -150,6 +155,7 @@ export default [
   },
   {
     id: 'coordination-delegation',
+    aliases: ['업무 위임', '브리핑 담당자 지정'],
     title: '고객 브리핑 맡기기',
     situation: '이번 주 금요일 고객 브리핑을 주도할 책임을 동료 미나에게 공식적으로 맡겼다.',
     variants: [
@@ -177,6 +183,7 @@ export default [
   },
   {
     id: 'coordination-role-clarity',
+    aliases: ['역할 분담', '부서별 책임 구분'],
     title: '팀 간 업무 경계 설명하기',
     situation:
       '공동 회의에서 고객 문의는 영업팀이 받고 기술 검토는 엔지니어링팀이 맡는다고 두 팀에 명확히 설명했다.',
@@ -209,6 +216,7 @@ export default [
   },
   {
     id: 'coordination-request-trade',
+    aliases: ['계약 조건 조정', '예산 내 범위 협상'],
     title: '같은 예산으로 계약 범위 바꾸기',
     situation:
       '고객과 합의해 계약에 있던 현장 교육 한 번을 온라인 교육 두 번으로 바꿨다. 총비용은 그대로다.',
@@ -241,6 +249,7 @@ export default [
   },
   {
     id: 'coordination-demo',
+    aliases: ['고객 맞춤 데모', '청중에 맞춰 발표'],
     title: '청중에 맞게 시연 바꾸기',
     situation:
       '다음 제품 시연의 청중은 회계팀이다. 기존 시연을 수정해 월말 결산 업무를 중심으로 구성했다.',
@@ -271,6 +280,7 @@ export default [
   },
   {
     id: 'coordination-expectations',
+    aliases: ['고객에게 지연 알리기', '일정 변경 안내', '납기 재안내'],
     title: '고객의 일정 기대 조정하기',
     situation:
       '금요일에 보고서를 받으려던 고객에게 검토가 화요일에 끝나므로 화요일이 가장 빠른 전달일이라고 미리 알렸다.',
@@ -303,6 +313,7 @@ export default [
   },
   {
     id: 'coordination-feedback',
+    aliases: ['사용자 피드백 요청', '시범 사용 후기 수집'],
     title: '시범 참여자에게 의견 구하기',
     situation:
       '예약 화면을 시범 사용한 지점장들에게 사용하면서 불편했던 점을 알려 달라고 요청했다.',
@@ -335,6 +346,7 @@ export default [
   },
   {
     id: 'coordination-endorsement',
+    aliases: ['동료 의견 지지', '제안에 찬성'],
     title: '동료의 제안에 지지 표하기',
     situation: '계획 회의에서 접수 서식을 줄이자는 동료의 제안을 지지한다고 밝혔다.',
     variants: [
@@ -364,6 +376,7 @@ export default [
   },
   {
     id: 'coordination-complaint',
+    aliases: ['고객 불만 대응', '고객 항의 응대', '컴플레인 처리'],
     title: '불편을 겪은 고객 응대하기',
     situation:
       '세 번이나 같은 문제를 설명한 고객에게 다시 설명해야 했던 수고와 답답함을 이해한다고 말했다.',
@@ -396,6 +409,7 @@ export default [
   },
   {
     id: 'coordination-introduction',
+    aliases: ['전문가 소개', '고객에게 담당자 연결'],
     title: '고객과 전문가 연결하기',
     situation:
       '데이터 이전을 준비하는 고객에게 사내 이전 전문가를 이메일로 소개해 두 사람이 직접 연락할 수 있게 했다.',
@@ -425,6 +439,7 @@ export default [
   },
   {
     id: 'coordination-mentoring',
+    aliases: ['멘토 매칭', '신입 멘토링'],
     title: '멘토와 신입 연결하기',
     situation:
       '첫 고객 발표를 준비하는 신입 분석가를 발표 경험이 많은 시니어 분석가와 멘토·멘티로 연결했다.',
@@ -457,6 +472,7 @@ export default [
   },
   {
     id: 'coordination-invite-voice',
+    aliases: ['회의 발언 유도', '동료 의견 듣기'],
     title: '발언 기회 마련하기',
     situation:
       '출시 회의에서 아직 말하지 않은 품질 담당자에게 테스트 결과를 설명해 달라며 발언 기회를 주었다.',
@@ -487,6 +503,7 @@ export default [
   },
   {
     id: 'coordination-credit',
+    aliases: ['동료 공로 인정', '팀원 기여 칭찬'],
     title: '회의에서 동료의 기여 인정하기',
     situation:
       '팀 회고에서 청구 오류를 처음 발견한 사람이 동료 준이었다고 밝히며 그의 기여를 인정했다.',
@@ -518,6 +535,7 @@ export default [
   },
   {
     id: 'coordination-confirm-terms',
+    aliases: ['합의 내용 메일로 확인', '통화 내용 서면 확인'],
     title: '구두 합의를 서면으로 남기기',
     situation: '공급사와 통화로 합의한 월요일 배송 일정을 이메일로 다시 확인해 주었다.',
     variants: [
@@ -547,6 +565,7 @@ export default [
   },
   {
     id: 'coordination-paraphrase',
+    aliases: ['고객 요청 재확인', '이해한 내용 되짚기'],
     title: '고객의 요청을 내 말로 확인하기',
     situation:
       '고객은 청구 총액이 아니라 주별 이용 건수를 보고 싶다고 했다. 내가 이해한 내용을 다른 말로 되짚어 확인했다.',
@@ -579,6 +598,7 @@ export default [
   },
   {
     id: 'coordination-decline',
+    aliases: ['부탁 거절', '고객 요청 정중히 거절'],
     title: '공유할 수 없는 명단 요청 거절하기',
     situation:
       '협력사가 참석자 이메일 명단을 요청했다. 참석자 동의를 받지 않아 공유할 수 없다고 정중히 답했다.',
@@ -611,6 +631,7 @@ export default [
   },
   {
     id: 'coordination-decision',
+    aliases: ['대안 비교 후 선택', '디자인 시안 결정'],
     title: '두 시안 중 하나 선택하기',
     situation: '두 가입 화면을 비교한 뒤 선택 항목이 더 적은 간단한 시안을 골랐다.',
     variants: [
@@ -641,6 +662,7 @@ export default [
   },
   {
     id: 'coordination-availability',
+    aliases: ['일정 조율', '일정 잡기', '시연 날짜 맞추기'],
     title: '여러 부서와 시연 날짜 정하기',
     situation:
       '영업팀과 제품팀의 일정을 맞춰 두 팀이 모두 참석할 제품 시연을 목요일 오전으로 확정했다.',
@@ -672,6 +694,7 @@ export default [
   },
   {
     id: 'coordination-reasoning',
+    aliases: ['결정 이유 공유', '의사결정 배경 설명'],
     title: '결정 배경을 이해관계자에게 설명하기',
     situation:
       '운영위원회에 주말까지 상담 시간을 늘린 이유가 고객의 토요일 문의 증가였다고 설명했다.',
@@ -704,6 +727,7 @@ export default [
   },
   {
     id: 'coordination-consensus',
+    aliases: ['최종 동의 확인', '팀 의견 모으기'],
     title: '결정 전 조원들의 동의 확인하기',
     situation:
       '디자인 검토를 끝내기 전에 조원 모두에게 물어, 더 큰 글꼴을 쓰는 데 전원이 동의한다는 것을 확인했다.',

@@ -42,52 +42,215 @@ function listenButton(variant, index) {
   );
 }
 
-/** [data-rp-matches]의 innerHTML. 컨트롤러가 검색어가 바뀔 때 목록만 다시 그린다. */
-export function rephraseMatches(matches, currentId) {
-  const list = Array.isArray(matches) ? matches : [];
-  if (!list.length) {
-    return '<p class="rp-empty">맞는 상황이 없습니다. 다른 한국어 낱말이나 영어 표현의 일부로 찾아보세요.</p>';
+/* ---- 상황 목록 ----------------------------------------------------------- */
+
+const STEP_NAMES = ['첫 번째', '두 번째', '세 번째', '네 번째'];
+
+function hasNotes(round) {
+  if (String(round?.workNote ?? '').trim()) return true;
+  return Array.isArray(round?.answers) && round.answers.some(a => String(a ?? '').trim());
+}
+
+// 목록에는 상황의 첫 문장(무슨 일이 있었는지)만 보인다. 뒤따르는 지시문은 연습 화면에서 읽는다.
+function firstSentence(text) {
+  const value = String(text ?? '').trim();
+  const hit = value.match(/^[\s\S]*?[.!?](?=\s|$)/);
+  return hit ? hit[0] : value;
+}
+
+// 말하던 중(recall)이 가장 먼저다. 예전에 마친 상황이라도 지금 이어 갈 자리를 보여 준다.
+// 내용 없는 compare 기록은 예전 버전이 자동으로 만든 것이라 진행 중으로 치지 않는다.
+function rowState(round, isCompleted) {
+  if (round?.stage === 'recall') {
+    return (
+      '<span class="rp-result-state rp-result-state--recall">' +
+      (STEP_NAMES[round.index] ?? STEP_NAMES[0]) +
+      ' 표현 이어서</span>'
+    );
   }
-  const items = list
+  if (isCompleted || round?.stage === 'done') {
+    return (
+      '<span class="rp-result-state rp-result-state--done">' +
+      icon('check', 14) +
+      '연습 완료</span>'
+    );
+  }
+  if (round?.stage === 'compare' && hasNotes(round)) {
+    return '<span class="rp-result-state">적어 둔 메모 있음</span>';
+  }
+  return '';
+}
+
+function emptyMatches(query, category, elsewhere) {
+  let status;
+  let detail = '';
+  let action = '';
+  if (category && elsewhere > 0) {
+    status = '‘' + esc(category) + '’ 분야에는 맞는 상황이 없어요.';
+    detail = query
+      ? '‘' + esc(query) + '’에 맞는 상황이 다른 분야에 ' + elsewhere + '개 있어요.'
+      : '다른 분야에는 상황이 ' + elsewhere + '개 있어요.';
+    action =
+      '<button type="button" class="rp-btn rp-btn--secondary" data-rp="widen">모든 분야에서 찾기</button>';
+  } else if (query || category) {
+    status = query ? '‘' + esc(query) + '’에 맞는 상황이 없어요.' : '이 분야에는 상황이 없어요.';
+    detail = query ? '더 짧은 낱말이나 다른 업무 낱말로 찾아보세요. 예: 보고, 일정, 회의' : '';
+    action =
+      '<button type="button" class="rp-btn rp-btn--secondary" data-rp="clear">검색 조건 지우기</button>';
+  } else {
+    status = '연습할 상황을 아직 불러오지 못했습니다.';
+    detail = '잠시 뒤 이 화면을 다시 열어 주세요.';
+  }
+  return (
+    '<div class="rp-none">' +
+    '<p class="rp-none-title">' +
+    status +
+    '</p>' +
+    (detail ? '<p class="rp-none-detail">' + detail + '</p>' : '') +
+    action +
+    '</div>'
+  );
+}
+
+/**
+ * [data-rp-matches]의 innerHTML. 검색어·분야·더 보기가 바뀔 때 컨트롤러가 이 부분만 다시 그린다.
+ * matches는 걸러진 전체 배열이고, 화면에는 limit개까지만 그린다.
+ */
+export function rephraseMatches({
+  query,
+  category,
+  matches,
+  allCount,
+  limit,
+  rounds,
+  completed,
+} = {}) {
+  const list = Array.isArray(matches) ? matches : [];
+  const q = String(query ?? '').trim();
+  const cat = String(category ?? '');
+  const total = list.length;
+  if (!total) return emptyMatches(q, cat, count(allCount));
+
+  const cap = count(limit);
+  const shown = cap ? Math.min(cap, total) : total;
+  const done = new Set((Array.isArray(completed) ? completed : []).map(id => String(id)));
+
+  const rows = list
+    .slice(0, shown)
     .map(set => {
-      const isCurrent = String(set?.id) === String(currentId);
-      const phrases = variantsOf(set)
-        .map(v => String(v?.phrase ?? '').trim())
-        .filter(Boolean)
-        .join(', ');
+      const id = String(set?.id ?? '');
+      const state = rowState(rounds?.[id], done.has(id));
+      // 분야를 이미 골랐으면 줄마다 같은 분야 이름을 되풀이하지 않는다.
+      const categoryTag =
+        !cat && set?.category
+          ? '<span class="rp-result-category">' + esc(set.category) + '</span>'
+          : '';
+      const preview = firstSentence(set?.situation);
       return (
         '<li><button type="button" class="rp-result" data-rp="pick" data-id="' +
-        esc(set?.id) +
-        '"' +
-        (isCurrent ? ' aria-current="true"' : '') +
-        '>' +
-        '<span class="rp-result-category">' +
-        esc(set?.category) +
-        '</span>' +
+        esc(id) +
+        '">' +
         '<span class="rp-result-title">' +
         esc(set?.title) +
-        (isCurrent ? ' <span class="rp-result-now">연습 중</span>' : '') +
+        '</span> ' +
+        (preview ? '<span class="rp-result-preview">' + esc(preview) + '</span> ' : '') +
+        (categoryTag || state
+          ? '<span class="rp-result-meta">' + categoryTag + ' ' + state + '</span>'
+          : '') +
+        '<span class="rp-result-go">' +
+        icon('chevron-right', 18) +
         '</span>' +
-        (phrases ? '<span class="rp-result-phrases" lang="en">' + esc(phrases) + '</span>' : '') +
         '</button></li>'
       );
     })
     .join('');
+
+  const more =
+    shown < total
+      ? '<div class="rp-more">' +
+        '<button type="button" class="rp-btn rp-btn--secondary" data-rp="more">상황 더 보기</button>' +
+        '<p class="rp-more-note">' +
+        (total - shown) +
+        '개 남음</p>' +
+        '</div>'
+      : '';
+
+  return '<ul class="rp-results">' + rows + '</ul>' + more;
+}
+
+export function rephraseCountLabel(query, total) {
+  return (query.trim() ? '검색 결과 ' : '상황 ') + total + '개';
+}
+
+/** 첫 화면: 검색과 분야로 업무 상황을 찾는 전체 페이지 목록. */
+export function rephraseLibrary({
+  query = '',
+  category,
+  categories,
+  matches = [],
+  allCount,
+  limit,
+  rounds,
+  completed,
+} = {}) {
+  const cat = String(category ?? '');
+  const cats = Array.isArray(categories) ? categories : [];
+  const filters = cats
+    .map(c => {
+      const name = String(c?.name ?? '');
+      return (
+        '<button type="button" class="rp-filter" data-rp="category" data-rp-category="' +
+        esc(name) +
+        '" aria-pressed="' +
+        (name === cat ? 'true' : 'false') +
+        '"><span class="rp-filter-name">' +
+        (name ? esc(name) : '전체') +
+        '</span> <span class="rp-filter-count">' +
+        count(c?.count) +
+        '<span class="rp-sr">개</span></span></button>'
+      );
+    })
+    .join('');
+
   return (
-    '<p class="rp-count">상황 ' + list.length + '개</p><ul class="rp-results">' + items + '</ul>'
+    '<div class="rp-page rp-page--library">' +
+    '<header class="rp-head">' +
+    '<h1 class="rp-h1" id="rp-library-title">어떤 일을 영어로 설명하고 싶으세요?</h1>' +
+    '<p class="rp-tally">내가 한 일과 가까운 상황을 골라 네 가지 영어 표현으로 말해 보세요.</p>' +
+    '<div class="rp-search">' +
+    '<label class="rp-sr" for="rp-query">업무 상황 검색</label>' +
+    icon('search', 20) +
+    '<input class="rp-input" id="rp-query" type="search" data-rp="query" value="' +
+    esc(query) +
+    '" placeholder="보고서 취합, escalate 등으로 검색" autocomplete="off" spellcheck="false">' +
+    '</div>' +
+    '</header>' +
+    '<div class="rp-library">' +
+    (filters
+      ? '<div class="rp-filters" role="group" aria-label="분야">' + filters + '</div>'
+      : '') +
+    '<div class="rp-matches"><p class="rp-count" data-rp-status role="status" aria-atomic="true">' +
+    rephraseCountLabel(query, matches.length) +
+    '</p><div data-rp-matches>' +
+    rephraseMatches({ query, category, matches, allCount, limit, rounds, completed }) +
+    '</div></div>' +
+    '</div>' +
+    '</div>'
   );
 }
 
-function sceneHtml(current, query, matches, workNote) {
+/* ---- 연습 화면 ----------------------------------------------------------- */
+
+function sceneHtml(current, workNote) {
   return (
     '<aside class="rp-scene" aria-label="지금 연습하는 상황">' +
     '<div class="rp-slab">' +
     '<p class="rp-category">' +
     esc(current.category) +
     '</p>' +
-    '<h2 class="rp-title">' +
+    '<h1 class="rp-title">' +
     esc(current.title) +
-    '</h2>' +
+    '</h1>' +
     '<p class="rp-situation">' +
     esc(current.situation) +
     '</p>' +
@@ -96,24 +259,6 @@ function sceneHtml(current, query, matches, workNote) {
       <label class="rp-label" for="rp-work-note">네 표현으로 설명할 내 업무</label>
       <textarea id="rp-work-note" class="rp-input" data-rp="work-note" maxlength="400" rows="2"
         placeholder="예: 세 지점의 매출표를 한 파일로 모았다.">${esc(workNote)}</textarea></details>` +
-    '<details class="rp-picker" data-rp-picker>' +
-    '<summary>' +
-    icon('search', 18) +
-    '<span>다른 상황 고르기</span>' +
-    '<span class="rp-picker-chevron">' +
-    icon('chevron-down', 18) +
-    '</span></summary>' +
-    '<div class="rp-picker-body">' +
-    '<label class="rp-label" for="rp-query">상황 찾기</label>' +
-    '<input class="rp-input" id="rp-query" type="search" data-rp="query" value="' +
-    esc(query) +
-    '" placeholder="예: 일정 지연, follow up" autocomplete="off" spellcheck="false" aria-describedby="rp-query-hint">' +
-    '<p class="rp-hint" id="rp-query-hint">한국어 상황 이름이나 영어 표현으로 찾을 수 있습니다.</p>' +
-    '<div class="rp-matches" data-rp-matches>' +
-    rephraseMatches(matches, current.id) +
-    '</div>' +
-    '</div>' +
-    '</details>' +
     '</aside>'
   );
 }
@@ -231,8 +376,9 @@ function recallHtml(variants, progress) {
   );
 }
 
-function doneHtml(variants, progress) {
+function doneHtml(variants, progress, nextTitle) {
   const answers = Array.isArray(progress.answers) ? progress.answers : [];
+  const next = String(nextTitle ?? '').trim();
   let hasNotes = false;
   const rows = variants
     .map((v, i) => {
@@ -265,7 +411,9 @@ function doneHtml(variants, progress) {
     '가지 표현을 연습했어요</h2>' +
     '<p class="rp-stage-lead">같은 상황에서 표현마다 달라진 강조점을 다시 훑어보세요.</p>' +
     '<div class="rp-actions">' +
-    '<button type="button" class="rp-btn rp-btn--primary" data-rp="next">다음 업무 상황</button>' +
+    '<button type="button" class="rp-btn rp-btn--primary rp-btn--next" data-rp="next">' +
+    (next ? '다음 상황: ' + esc(next) : '다음 업무 상황') +
+    '</button>' +
     '<button type="button" class="rp-btn rp-btn--secondary" data-rp="restart">같은 상황 다시 연습</button>' +
     '</div>' +
     (hasNotes ? '<p class="rp-hint">다시 연습해도 적어 둔 문장은 그대로 남습니다.</p>' : '') +
@@ -276,31 +424,28 @@ function doneHtml(variants, progress) {
   );
 }
 
-export function rephraseView({
-  sets,
-  current,
-  progress,
-  completed,
-  totalPhrases,
-  query,
-  matches,
-} = {}) {
+export function rephraseView({ sets, current, progress, completed, totalPhrases, nextTitle } = {}) {
   const allSets = Array.isArray(sets) ? sets : [];
   const set = current || allSets[0];
   const state = progress || {};
   const stage = state.stage === 'recall' || state.stage === 'done' ? state.stage : 'compare';
+  const doneCount = Array.isArray(completed) ? completed.length : count(completed);
 
+  // 비교·말하기·마침 화면이 같은 자리에서 같은 이름으로 목록에 돌아간다.
   const head =
-    '<header class="rp-head">' +
-    '<h1 class="rp-h1">업무 바꿔 말하기</h1>' +
-    '<p class="rp-purpose">내가 한 일을 떠올리고, 강조하고 싶은 점을 바꿔 영어로 설명해 보세요.</p>' +
-    '<p class="rp-tally">상황 ' +
-    allSets.length +
-    '개, 표현 ' +
-    count(totalPhrases) +
-    '개 가운데 <strong>상황 ' +
-    count(completed) +
-    '개</strong>를 마쳤습니다.</p>' +
+    '<header class="rp-head rp-head--practice">' +
+    '<button type="button" class="rp-browse" data-rp="browse">' +
+    icon('chevron-left', 18) +
+    '<span>상황 목록</span></button>' +
+    (allSets.length
+      ? '<p class="rp-tally">상황 ' +
+        allSets.length +
+        '개, 표현 ' +
+        count(totalPhrases) +
+        '개 가운데 <strong>상황 ' +
+        doneCount +
+        '개</strong>를 마쳤습니다.</p>'
+      : '') +
     '</header>';
 
   if (!set) {
@@ -317,7 +462,7 @@ export function rephraseView({
     stage === 'recall'
       ? recallHtml(variants, state)
       : stage === 'done'
-        ? doneHtml(variants, state)
+        ? doneHtml(variants, state, nextTitle)
         : compareHtml(variants);
 
   return (
@@ -326,7 +471,7 @@ export function rephraseView({
     '">' +
     head +
     '<div class="rp-body">' +
-    sceneHtml(set, query, matches, state.workNote) +
+    sceneHtml(set, state.workNote) +
     body +
     '</div>' +
     '</div>'

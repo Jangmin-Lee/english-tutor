@@ -54,6 +54,39 @@ test('mixed-language searches match the situation, sentence and nuance in the sa
   assert.deepEqual(findRephraseSets('consolidate xyzunmatchedxyz'), []);
 });
 
+test('every situation is discoverable through its Korean workplace aliases', () => {
+  for (const set of rephraseSets) {
+    assert.ok(set.aliases.length > 0, set.id);
+    for (const alias of set.aliases) {
+      assert.ok(findRephraseSets(alias).slice(0, 3).includes(set), alias);
+    }
+  }
+  for (const [query, id] of [
+    ['주간 보고', 'reporting-weekly-reports'],
+    ['주간보고', 'reporting-weekly-reports'],
+    ['  보고서  취합  ', 'reporting-weekly-reports'],
+    ['상사에게보고', 'delivery-escalate'],
+    ['escalate', 'delivery-escalate'],
+    ['일정이 밀렸어요', 'delivery-defer'],
+    ['회의 결과 정리', 'reporting-log-decision'],
+    ['일정 잡기', 'coordination-availability'],
+  ]) {
+    assert.equal(findRephraseSets(query)[0]?.id, id, query);
+  }
+});
+
+test('search ranks primary fields before incidental matches and preserves catalog order on ties', () => {
+  const source = findRephraseSets('자료 출처').map(set => set.id);
+  assert.deepEqual(source.slice(0, 2), ['reporting-source-trail', 'reporting-weekly-reports']);
+
+  const feedbackSets = rephraseSets.filter(set =>
+    set.aliases.some(alias => alias.includes('피드백')),
+  );
+  assert.ok(feedbackSets.length > 1);
+  assert.deepEqual(findRephraseSets('피드백').slice(0, feedbackSets.length), feedbackSets);
+  assert.deepEqual(findRephraseSets('follow-up'), findRephraseSets('follow up'));
+});
+
 test('restoring saved work preserves valid drafts and repairs obsolete or malformed rounds', () => {
   const [a, b, c] = rephraseSets;
   const answer = 'I compared A & B <again>.';
