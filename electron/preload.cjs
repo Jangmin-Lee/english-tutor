@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('cadence', {
   transcribe: recording => invoke('transcribe', recording),
   assessPronunciation: sample => invoke('assessPronunciation', sample),
   reply: turn => invoke('reply', turn),
+  interview: request => invoke('interview', request),
   freeReply: turn => invoke('freeReply', turn),
   getFreeMemory: () => invoke('getFreeMemory'),
   configureFreeMemory: limits => invoke('configureFreeMemory', limits),
