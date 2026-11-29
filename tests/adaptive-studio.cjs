@@ -1,6 +1,7 @@
 // Two independent Electron launches share only an isolated, temporary learning profile.
 // Pass --screenshots to save a capture of the populated learning center under the OS temp directory.
 const assert = require('node:assert/strict');
+const acknowledgeToday = require('./acknowledge-today.cjs');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -513,6 +514,7 @@ if (stageFlag < 0) {
     win.webContents.once('did-finish-load', async () => {
       try {
         const ui = controls(win.webContents);
+        await acknowledgeToday(win.webContents);
         if (stage === 'seed') await seed(ui, win.webContents, screenshots);
         else await reopened(ui, win.webContents, screenshots);
         if (fixtureError) throw fixtureError;

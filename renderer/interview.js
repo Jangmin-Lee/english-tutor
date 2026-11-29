@@ -1,3 +1,4 @@
+import { publishResult } from './result-notices.js';
 import { interviewView } from './interview-view.js';
 import { createInterviewMic } from './interview-mic.js';
 
@@ -15,6 +16,7 @@ function freshSession() {
     jd: '',
     question: null,
     draft: '',
+    transcriptions: [],
     turns: [],
     review: null,
     retake: '',
@@ -49,7 +51,12 @@ function restoreSession(session) {
     (session.phase === 'review' && !validReview(session.review, session.turns))
   )
     return freshSession();
-  return Object.fromEntries(Object.keys(freshSession()).map(key => [key, session[key]]));
+  return {
+    ...Object.fromEntries(Object.keys(freshSession()).map(key => [key, session[key]])),
+    transcriptions: Array.isArray(session.transcriptions)
+      ? session.transcriptions.slice(0, 20)
+      : [],
+  };
 }
 
 // A pending text request stays with its session while the user visits another tab.
@@ -60,6 +67,7 @@ let busy = '';
 let error = '';
 let notice = '';
 let notifyView;
+let draftVersion = 0;
 
 function restore() {
   if (session) return;
@@ -103,6 +111,17 @@ async function documentScope(materials) {
   const bytes = new TextEncoder().encode(JSON.stringify(materials));
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function interviewNotice(id) {
+  restore();
+  if (session.review?.noticeId === id)
+    return {
+      title: '모의면접 피드백',
+      text: [session.review.feedback, session.review.retryTip].join('\n'),
+    };
+  const transcript = session.transcriptions?.find(item => item?.id === id);
+  if (transcript) return { title: '모의면접 대화록', text: transcript.text };
 }
 
 export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, setCapturing }) {
@@ -174,26 +193,36 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
     render();
   }
 
-  function releaseMic() {
+  function releaseMic(finishDispatched = false) {
     const active = mic;
     mic = undefined;
     micState = 'idle';
-    active?.dispose();
+    active?.dispose({ finishDispatched });
     setCapturing?.(false);
   }
 
   function microphone() {
     if (mic) return mic;
+    const owner = session;
+    const version = draftVersion;
     const instance = createInterviewMic({
       api,
       stopSpeech,
       onText(transcript) {
-        if (!mounted || mic !== instance || !filled(transcript)) return;
-        session.draft = [session.draft.trimEnd(), transcript.trim()].filter(Boolean).join(' ');
-        error = session.draft.length > ANSWER_LIMIT ? '답변을 6,000자 이내로 다듬어 주세요.' : '';
-        notice = '녹음한 답변을 글로 옮겼어요. 내용을 확인하고 제출해 주세요.';
+        if (owner !== session || !filled(transcript)) return;
+        if (version === draftVersion) {
+          session.draft = [session.draft.trimEnd(), transcript.trim()].filter(Boolean).join(' ');
+          error = session.draft.length > ANSWER_LIMIT ? '답변을 6,000자 이내로 다듬어 주세요.' : '';
+          notice = '녹음한 답변을 글로 옮겼어요. 내용을 확인하고 제출해 주세요.';
+        }
+        const id = crypto.randomUUID();
+        session.transcriptions = [
+          { id: 'transcript:' + id, text: transcript.trim() },
+          ...(session.transcriptions || []),
+        ].slice(0, 20);
         persist();
-        render();
+        publishResult('transcript', id, 'interview');
+        notifyView?.();
       },
       onState(next) {
         if (!mounted || mic !== instance) return;
@@ -202,7 +231,10 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
         render();
       },
       onError(text) {
-        if (mounted && mic === instance) message(text);
+        if (owner !== session || version !== draftVersion) return;
+        error = text;
+        notice = '';
+        notifyView?.();
       },
     });
     mic = instance;
@@ -232,6 +264,7 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
       if (turns.length > TURN_LIMIT || (action === 'next' && turns.length >= TURN_LIMIT))
         return message('열 번째 답변을 포함해 면접을 마치고 피드백을 확인해 주세요.');
     }
+    ++draftVersion;
     releaseMic();
     stopSpeech();
     busy = action;
@@ -253,7 +286,7 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
       if (reviewing) {
         if (!validReview(result, turns))
           throw new Error('리뷰를 읽을 수 없어요. 다시 시도해 주세요.');
-        session.review = result;
+        session.review = { ...result, noticeId: 'feedback:' + crypto.randomUUID() };
         session.phase = 'review';
         session.question = null;
       } else {
@@ -267,6 +300,8 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
       session.turns = turns;
       session.draft = '';
       persist();
+      if (reviewing)
+        publishResult('feedback', session.review.noticeId.slice('feedback:'.length), 'interview');
     } catch (cause) {
       error =
         cause?.message || '면접 요청을 완료하지 못했어요. 같은 버튼을 눌러 다시 시도해 주세요.';
@@ -364,6 +399,7 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
       if (!session.draft.trim()) return message('다시 말한 답변을 녹음하거나 입력해 주세요.');
       if (session.draft.trim().length > ANSWER_LIMIT)
         return message('답변을 6,000자 이내로 다듬어 주세요.');
+      ++draftVersion;
       releaseMic();
       session.retake = session.draft.trim();
       session.draft = '';
@@ -383,7 +419,7 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
   return () => {
     mounted = false;
     if (notifyView === render) notifyView = undefined;
-    releaseMic();
+    releaseMic(true);
     stopSpeech();
     root.removeEventListener('input', input);
     root.removeEventListener('click', click);

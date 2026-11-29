@@ -1,6 +1,7 @@
 // Exercise two real app launches with the same isolated profile. Only outbound OpenAI
 // responses, microphone input, and window visibility are controlled by this fixture.
 const assert = require('node:assert/strict');
+const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -509,6 +510,21 @@ async function exercise(win, calls, profile, captureFolder) {
     ...scenario,
     id: 'adaptive-' + randomUUID(),
     title: '다음 점검 일정 합의',
+    english: 'Reschedule an inspection',
+    description: '팀과 장비 점검 일정을 다시 정해요.',
+    goal: '남은 장비의 점검 시간을 요청해요.',
+    focus: '새 일정을 제안하고 동의를 구하기',
+    role: 'An operations manager',
+    opening: 'When can you finish the inspection?',
+    phrases: [
+      {
+        text: 'Could we reschedule?',
+        meaning: '일정을 다시 잡을까요?',
+        example: 'Could we reschedule the inspection for next week?',
+        translation: '점검 일정을 다음 주로 바꿀까요?',
+        cue: 'reschedule을 강조해요.',
+      },
+    ],
     createdAt: new Date().toISOString(),
     followups: ['Would Wednesday work for the team?'],
     image: './assets/meeting.jpg',
@@ -708,6 +724,7 @@ if (stage < 0) {
   app.once('browser-window-created', (_, win) =>
     win.webContents.once('did-finish-load', async () => {
       try {
+        await acknowledgeToday(win.webContents);
         await (which === 'exercise'
           ? exercise(win, calls, profile, captures)
           : reopen(win, calls, profile));

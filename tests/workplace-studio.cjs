@@ -1,6 +1,7 @@
 // End-to-end verification with the actual Cadence window, preload and persistence.
 // Set CADENCE_TEST_APP_SOURCE to a packaged app.asar to verify the shipped renderer.
 const assert = require('node:assert/strict');
+const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -537,6 +538,16 @@ async function reopen(web, ui, captures) {
     initial.records.length,
     'Every completed attempt should keep its own stable ID',
   );
+  await ui.click('[data-nav=history]');
+  const workplaceRows = '[data-action="open-workplace-review"]';
+  assert.equal(await ui.count(workplaceRows), initial.records.length);
+  await ui.click(workplaceRows);
+  assert.equal(await ui.text('#wl-review-title'), initial.records[0].title);
+  assert.ok(
+    (await ui.text('.wl-rows')).includes(initial.records[0].rows[0].text),
+    'The global history opens the most recent original workplace attempt after restart',
+  );
+  await enterHub(ui);
   await openActivity(ui, 'clarify');
   assert.equal(
     await ui.run(ui.query(wmField('question')) + '.value'),
@@ -1068,6 +1079,7 @@ async function runStage(which, profile, captures) {
   });
   startMain();
   const web = await ready;
+  await acknowledgeToday(web);
   const ui = controls(web);
   await ui.until(
     'document.querySelector("#page-content")?.innerText.length',

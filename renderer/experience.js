@@ -1,3 +1,4 @@
+import { publishResult } from './result-notices.js';
 import {
   ANSWER_LIMIT,
   EXPERIENCE_LIMIT,
@@ -44,6 +45,17 @@ function persist() {
   } catch {
     storageWarning =
       '기기에 저장하지 못했어요. 이 창에서는 연습을 계속할 수 있어요. 창을 닫기 전에 저장 공간을 확인해 주세요.';
+  }
+}
+
+export function experienceNotice(id) {
+  for (const [track, round] of Object.entries(practice().rounds)) {
+    const answer = [round.first, round.second].find(item => item?.noticeId === id);
+    if (answer)
+      return {
+        title: tracks[track].label + ' · 내 경험 쓰기',
+        text: [answer.feedback.language, answer.feedback.reasoning].join('\n'),
+      };
   }
 }
 
@@ -194,7 +206,12 @@ export function mountExperience(root, { api, notify, fromHome = false } = {}) {
       }
       if (!recordFeedback(round, answer, feedback))
         throw new Error('재도전 가능 날짜를 다시 확인해 주세요.');
-      persist();
+      if (online) {
+        const id = crypto.randomUUID();
+        (transfer ? round.second : round.first).noticeId = 'feedback:' + id;
+        persist();
+        publishResult('feedback', id, 'experience');
+      } else persist();
     } catch (error) {
       requestError =
         error?.message || '피드백을 받지 못했어요. 같은 답안으로 다시 시도할 수 있어요.';

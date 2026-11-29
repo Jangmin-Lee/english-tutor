@@ -1,5 +1,6 @@
 // All icons share a 24-unit grid so controls align at every size.
 const paths = {
+  bell: '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21a2.5 2.5 0 0 0 4 0"/>',
   wave: '<path d="M2 11v2m4-6v10m4-14v18m4-16v14m4-11v8m4-5v2"/>',
   house: '<path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/>',
   'layout-dashboard':

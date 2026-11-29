@@ -1562,3 +1562,40 @@ dialog.settings-dialog::backdrop {
     transform: none;
   }
 }
+
+.cd-review-bar {
+  justify-content: space-between;
+  gap: 12px;
+}
+.cd-date-label,
+.cd-review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.cd-review-link {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cd-ink);
+  font: inherit;
+  white-space: nowrap;
+}
+.cd-review-link:hover {
+  background: var(--cd-tint);
+}
+.cd-review-link [data-unread]:not(:empty) {
+  border-radius: 12px;
+  padding: 2px 6px;
+  background: var(--cd-ink);
+  color: var(--cd-on-panel);
+  font-size: 12px;
+}
+.cd-shell:has(.cd-home) .cd-rail-week {
+  display: none;
+}
+.cd-home .cd-week-days {
+  display: block;
+}

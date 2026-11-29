@@ -365,7 +365,8 @@ export function learningView({ adaptive, memory, hasKey, priorCount = 0 } = {}) 
   const budget = Math.max(0, num(a.monthlyBudgetUsd));
   const queued = Array.isArray(a.queued) ? a.queued.length : Math.max(0, Math.round(num(a.queued)));
   const lessons = list(a.lessons).filter(l => l && l.id != null && l.id !== '');
-  const [first, ...rest] = lessons;
+  const pending = lessons.filter(lesson => lesson.quality?.status === 'needs-review');
+  const [first, ...rest] = lessons.filter(lesson => lesson.quality?.status !== 'needs-review');
 
   return `
 <div class="cd-view cd-learning">
@@ -378,7 +379,8 @@ export function learningView({ adaptive, memory, hasKey, priorCount = 0 } = {}) 
 
   <div class="cd-learn-grid">
     <div class="cd-learn-main">
-      ${first ? focusLesson(first) : focusEmpty({ enabled, budget, hasKey: keyed })}
+      ${pending.length ? `<button type="button" class="cd-button cd-button--line" data-action="daily-review">품질 검토가 필요한 수업 ${pending.length}개 확인</button>` : ''}
+      ${first ? focusLesson(first) : pending.length ? '' : focusEmpty({ enabled, budget, hasKey: keyed })}
       ${weaknessBlock(a.weaknesses)}
       ${
         rest.length

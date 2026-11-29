@@ -76,6 +76,7 @@ function restoreAnswer(record) {
     return null;
   return {
     answer: record.answer,
+    ...(typeof record.noticeId === 'string' ? { noticeId: record.noticeId } : {}),
     feedback: {
       mode: record.feedback.mode,
       language: bounded(record.feedback.language, 6000),

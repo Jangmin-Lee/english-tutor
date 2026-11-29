@@ -126,7 +126,8 @@ export function shellView({ page, dateLabel, goal, weekDays, weekCount } = {}) {
     <div class="cd-stage-inner">
       ${
         dateLabel
-          ? `<p class="cd-date">${icon('calendar-days', 15)}<span>${esc(dateLabel)}</span></p>`
+          ? `<div class="cd-date cd-review-bar"><span class="cd-date-label">${icon('calendar-days', 15)}${esc(dateLabel)}</span>
+          <button type="button" class="cd-review-link" data-action="daily-review">${icon('bell', 17)}오늘 확인<span data-unread></span></button></div>`
           : ''
       }
       <main id="page-content"></main>
@@ -188,22 +189,6 @@ function scenarioCard(scenario, bookmarks) {
 
 /* ---------- home ---------- */
 
-/* A lesson generated from the learner's own answers has no scenario card, so it keeps a way in here. */
-function lessonBlock(lesson) {
-  if (!lesson || !lesson.id || !lesson.title) return '';
-
-  return `
-<section class="cd-section" aria-labelledby="cd-lesson-title">
-  <div class="cd-section-head">
-    <div>
-      <h2 id="cd-lesson-title">내 답변으로 만든 맞춤 수업</h2>
-      <p>${esc(lesson.title)}${lesson.goal ? ` · ${esc(lesson.goal)}` : ''}</p>
-    </div>
-    <button type="button" class="cd-link" data-start="${esc(lesson.id)}" aria-label="${esc(lesson.title)} 수업 시작">수업 시작${icon('arrow-right', 16)}</button>
-  </div>
-</section>`;
-}
-
 function dailyBlock(phrase, saved) {
   if (!phrase || !phrase.text) return '';
   const isSaved = list(saved).some(item => item && item.text === phrase.text);
@@ -234,14 +219,12 @@ function dailyBlock(phrase, saved) {
 </section>`;
 }
 
-function weekBlock({ weekDays, weekCount, goal, saved, sessions }) {
+function weekBlock({ weekDays, weekCount, goal, saved, sessions, workplaceCount }) {
   const goalDays = Math.min(7, Math.max(1, Math.round(num(goal, 1))));
   const count = Math.max(0, Math.round(num(weekCount)));
   const percent = Math.min(100, Math.round((count / goalDays) * 100));
   const sessionList = list(sessions);
-  const totalSec = sessionList.reduce((sum, s) => sum + Math.max(0, num(s && s.durationSec)), 0);
-  const totalLabel =
-    totalSec <= 0 ? '' : totalSec < 60 ? ' · 1분 미만' : ` · 총 ${Math.round(totalSec / 60)}분`;
+  const recordCount = sessionList.length + workplaceCount;
 
   return `
 <section class="cd-week" aria-labelledby="cd-week-title">
@@ -260,7 +243,7 @@ function weekBlock({ weekDays, weekCount, goal, saved, sessions }) {
     <button type="button" class="cd-week-link" data-nav="history">
       ${icon('history', 17)}
       <span class="cd-week-link-label">연습 기록</span>
-      <span class="cd-week-link-value">${sessionList.length}회${totalLabel}</span>
+      <span class="cd-week-link-value">${recordCount}회</span>
       ${icon('chevron-right', 16)}
     </button>
   </div>
@@ -269,14 +252,13 @@ function weekBlock({ weekDays, weekCount, goal, saved, sessions }) {
 
 export function homeView({
   suggestion,
-  dateLabel,
   featured,
-  lesson,
   scenarios,
   phrase,
   saved,
   bookmarks,
   sessions,
+  workplaceCount = 0,
   weekDays,
   weekCount,
   goal,
@@ -286,7 +268,7 @@ export function homeView({
 
   return `
 <div class="cd-view cd-home">
-  ${homeJourney({ suggestion, dateLabel, featured })}
+  ${homeJourney({ suggestion, featured })}
 
   <section class="cd-section" aria-labelledby="cd-experience-title">
     <div class="cd-section-head">
@@ -298,7 +280,6 @@ export function homeView({
     </div>
   </section>
 
-  ${lessonBlock(lesson)}
 
   <div class="cd-home-practice">
   ${daily}
@@ -319,7 +300,7 @@ export function homeView({
       : ''
   }
   </div>
-  ${weekBlock({ weekDays, weekCount, goal, saved, sessions })}
+  ${weekBlock({ weekDays, weekCount, goal, saved, sessions, workplaceCount })}
 </div>`;
 }
 

@@ -10,6 +10,12 @@ function invoke(method, value) {
   });
 }
 
+function subscribe(channel, callback) {
+  const listener = () => callback();
+  ipcRenderer.on('cadence:' + channel, listener);
+  return () => ipcRenderer.removeListener('cadence:' + channel, listener);
+}
+
 contextBridge.exposeInMainWorld('cadence', {
   getSettings: () => invoke('getSettings'),
   openKeyPage: () => invoke('openKeyPage'),
@@ -27,9 +33,17 @@ contextBridge.exposeInMainWorld('cadence', {
   configureAdaptive: limits => invoke('configureAdaptive', limits),
   observeLearning: observation => invoke('observeLearning', observation),
   runAdaptive: () => invoke('runAdaptive'),
-  onLearningChanged: callback => {
-    const listener = () => callback();
-    ipcRenderer.on('cadence:learning-changed', listener);
-    return () => ipcRenderer.removeListener('cadence:learning-changed', listener);
+  onLearningChanged: callback => subscribe('learning-changed', callback),
+  getDailyReview: () => invoke('getDailyReview'),
+  configureReminder: setting => invoke('configureReminder', setting),
+  acknowledgeDaily: date => invoke('acknowledgeDaily', date),
+  readNotice: id => invoke('readNotice', id),
+  publishNotice: notice => invoke('publishNotice', notice),
+  reviewLesson: request => invoke('reviewLesson', request),
+  onDailyReviewChanged: callback => subscribe('daily-review-changed', callback),
+  onOpenDailyReview: callback => {
+    const unsubscribe = subscribe('open-daily-review', callback);
+    invoke('dailyReviewListening').catch(() => {});
+    return unsubscribe;
   },
 });

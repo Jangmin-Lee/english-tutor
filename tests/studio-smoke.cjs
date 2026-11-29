@@ -1,5 +1,6 @@
 // Run with Electron so recording, preload, IPC, storage and the app protocol are real.
 const assert = require('node:assert/strict');
+const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -124,6 +125,27 @@ async function exerciseStudio(step, fixture) {
     click('[data-action="expand"]');
     return $('.review-record-detail').textContent;
   }
+  if (step === 'notices') {
+    click('[data-action="daily-review"]');
+    await until(() => $('[data-open-notice]'), 'Practice results did not reach the daily review');
+    const { notices } = await window.cadence.getDailyReview();
+    const transcripts = notices.filter(item => item.kind === 'transcript');
+    const feedback = notices.filter(item => item.kind === 'feedback');
+    if (transcripts.length !== 2 || feedback.length !== 3)
+      throw Error('Expected two recordings and three completed coaching results');
+    click('[data-open-notice="' + transcripts.at(-1).id + '"]');
+    await until(
+      () => $('[data-result-detail]')?.innerText.includes(fixture.transcript),
+      'Could not open the first transcript',
+    );
+    click('[data-open-notice="' + feedback[0].id + '"]');
+    await until(
+      () => $('[data-result-detail]')?.innerText.includes(fixture.advice.exercise),
+      'Could not open pronunciation coaching',
+    );
+    click('[data-daily-close]');
+    return;
+  }
   if (step === 'guide') {
     click('[data-action="retry"]');
     await until(
@@ -169,6 +191,7 @@ async function exerciseStudio(step, fixture) {
 
 async function verify(win) {
   const web = win.webContents;
+  await acknowledgeToday(web);
   const drive = step =>
     web.executeJavaScript(
       `(${exerciseStudio})(${JSON.stringify(step)}, ${JSON.stringify(fixture)})`,
@@ -228,6 +251,7 @@ async function verify(win) {
   ]) {
     assert.ok(detail.includes(text), 'Session history should display ' + text);
   }
+  await drive('notices');
   delete process.env.OPENAI_API_KEY;
   const guideReply = await drive('guide');
   assert.ok(guideReply.includes('연습 가이드'), 'The local reply is labeled as a guide response');

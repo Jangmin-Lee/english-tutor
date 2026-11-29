@@ -14,10 +14,7 @@ const initialBudget = {
 const initialMemory = { recentLimit: 8, topicLimit: 6, recent: [], topics: [] };
 
 // Rendering a budget update should never discard a half-entered amount or a keyboard user's focus.
-export function createLearningController(
-  api,
-  { notify, onLessonsChanged, earlierCorrections, saveLocal },
-) {
+export function createLearningController(api, { notify, earlierCorrections, saveLocal }) {
   let adaptive = initialBudget,
     memory = initialMemory,
     hasKey = false;
@@ -84,9 +81,7 @@ export function createLearningController(
       const result = await api.getAdaptive();
       if (revision !== budgetVersion) return;
       errors.delete('budget');
-      const before = adaptive.lessons[0]?.id;
       adaptive = result;
-      if (before !== adaptive.lessons[0]?.id) onLessonsChanged();
     } catch (err) {
       if (revision === budgetVersion)
         errors.set('budget', '제작 정보를 읽을 수 없어요. ' + err.message);
@@ -227,6 +222,7 @@ export function createLearningController(
     get adaptive() {
       return adaptive;
     },
+    refresh,
     start() {
       api?.onLearningChanged(scheduleRefresh);
       window.addEventListener('cadence:settings-changed', refresh);

@@ -1,5 +1,6 @@
 // Exercise the real app and IPC with a private test profile, synthetic time, and synthetic API responses.
 const assert = require('node:assert/strict');
+const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -78,6 +79,7 @@ const field = name => `[data-ew-field="${name}"]`;
 const enter = '#page-content [data-nav="experience"]';
 
 async function exercise(web) {
+  await acknowledgeToday(web);
   const run = (fn, ...args) =>
     web.executeJavaScript(
       '(' + fn.toString() + ')(' + args.map(arg => JSON.stringify(arg)).join(',') + ')',
