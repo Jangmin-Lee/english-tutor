@@ -1,0 +1,399 @@
+/* Cadence · 업무 표현 사전 — phrase finder (CAD-009-D).
+   Scoped: every rule starts at .lib-view and every class is lib- prefixed.
+   The view sits on the app's cream paper and paints no page background. */
+
+.lib-view {
+  --lib-ink: var(--cd-ink, #173e36);
+  --lib-ink-2: var(--cd-ink-2, #35564c);
+  --lib-muted: var(--cd-ink-3, #58716a);
+  --lib-line: var(--cd-line, #d9e5df);
+  --lib-control-line: #7f998e; /* 3:1 on white, so fields read as fields */
+  --lib-accent: var(--cd-teal-600, #196b56);
+  --lib-accent-strong: var(--cd-teal-800, #105441);
+  --lib-sheet: #fff;
+  --lib-tint: #edf4ec;
+  --lib-control: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  color: var(--lib-ink);
+}
+.lib-view *,
+.lib-view *::before,
+.lib-view *::after {
+  box-sizing: border-box;
+}
+.lib-view [hidden] {
+  display: none !important;
+}
+.lib-view :is(h3, p, ul) {
+  margin: 0;
+}
+.lib-view :is(button, input, select) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.lib-view button {
+  cursor: pointer;
+}
+.lib-view button:disabled {
+  cursor: default;
+  opacity: 0.38;
+}
+.lib-view :is(button, input, select):focus-visible {
+  outline: 3px solid var(--lib-accent);
+  outline-offset: 2px;
+}
+.lib-view svg {
+  display: block;
+  flex: none;
+}
+
+/* Search and filters: one line when there is room, two when there is not. */
+.lib-view .lib-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  scroll-margin-top: 16px;
+}
+.lib-view .lib-search {
+  position: relative;
+  flex: 3 1 300px;
+  min-width: 0;
+}
+.lib-view .lib-search > svg {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  color: var(--lib-muted);
+  pointer-events: none;
+}
+.lib-view .lib-query {
+  display: block;
+  width: 100%;
+  height: var(--lib-control);
+  padding: 0 44px 0 42px;
+  border: 1px solid var(--lib-control-line);
+  border-radius: 12px;
+  background: var(--lib-sheet);
+  color: var(--lib-ink);
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.lib-view .lib-query::placeholder {
+  color: var(--lib-muted);
+  opacity: 1;
+}
+.lib-view .lib-query::-webkit-search-cancel-button,
+.lib-view .lib-query::-webkit-search-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+.lib-view .lib-query:focus {
+  border-color: var(--lib-accent);
+}
+.lib-view .lib-clear {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--lib-muted);
+}
+.lib-view .lib-clear:hover {
+  background: var(--lib-tint);
+  color: var(--lib-ink);
+}
+.lib-view .lib-filters {
+  display: flex;
+  flex: 2 1 308px;
+  gap: 8px;
+  min-width: 0;
+}
+.lib-view .lib-field {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.lib-view .lib-field-name {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  color: var(--lib-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: var(--lib-control);
+  pointer-events: none;
+}
+.lib-view .lib-field > svg {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  color: var(--lib-muted);
+  pointer-events: none;
+}
+.lib-view .lib-select {
+  display: block;
+  width: 100%;
+  height: var(--lib-control);
+  padding: 0 32px 0 46px;
+  border: 1px solid var(--lib-control-line);
+  border-radius: 12px;
+  background: var(--lib-sheet);
+  color: var(--lib-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* A filter that is narrowing the list looks different from one that is not. */
+.lib-view .lib-field--active .lib-select {
+  border-color: var(--lib-accent);
+  background: var(--lib-tint);
+}
+.lib-view .lib-field--active :is(.lib-field-name, svg) {
+  color: var(--lib-accent-strong);
+}
+
+.lib-view .lib-status {
+  scroll-margin-top: 72px;
+  min-height: 19px;
+  padding: 0 2px;
+  color: var(--lib-ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+/* Results: one sheet, situations as thin strips, phrases as ledger lines. */
+.lib-view .lib-sheet {
+  overflow: hidden;
+  border: 1px solid var(--lib-line);
+  border-radius: 13px;
+  background: var(--lib-sheet);
+}
+.lib-view .lib-group + .lib-group {
+  border-top: 1px solid var(--lib-line);
+}
+.lib-view .lib-situation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 14px;
+  padding: 7px 16px;
+  background: var(--lib-tint);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lib-view .lib-situation-title {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+}
+.lib-view .lib-situation-category {
+  color: var(--lib-muted);
+  font-weight: 500;
+}
+.lib-view .lib-situation-title > svg {
+  color: var(--lib-muted);
+}
+.lib-view .lib-situation-context {
+  display: -webkit-box;
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lib-ink-2);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.lib-view .lib-situation--selected {
+  padding-block: 10px;
+}
+.lib-view .lib-situation--selected .lib-situation-context {
+  display: block;
+  overflow: visible;
+}
+.lib-view .lib-rows {
+  padding: 0;
+  list-style: none;
+}
+.lib-view .lib-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 10px 10px 16px;
+}
+.lib-view .lib-row + .lib-row {
+  border-top: 1px solid var(--lib-line);
+}
+.lib-view .lib-row:hover {
+  background: #f6faf6;
+}
+/* English and Korean share a line when the row is wide enough for both and
+   stack when it is not; either way the two stay on a common left edge. */
+.lib-view .lib-pair {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 28px;
+  min-width: 0;
+}
+.lib-view .lib-en {
+  flex: 6 1 300px;
+  min-width: 0;
+  font-family: var(--cd-serif, inherit);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.lib-view .lib-ko {
+  flex: 5 1 240px;
+  min-width: 0;
+  color: var(--lib-ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.lib-view .lib-hit {
+  margin: 0 -1px;
+  padding: 0 1px;
+  border-radius: 3px;
+  background: #d3e8dc;
+  color: inherit;
+}
+.lib-view .lib-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-block: -6px; /* centres the 36px buttons on the first English line */
+}
+.lib-view .lib-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--lib-muted);
+}
+.lib-view .lib-icon-btn:hover {
+  background: #e1ede5;
+}
+.lib-view .lib-row:hover .lib-icon-btn,
+.lib-view .lib-icon-btn:focus-visible,
+.lib-view .lib-save[aria-pressed='true'] {
+  color: var(--lib-accent);
+}
+.lib-view .lib-save[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.lib-view .lib-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 26px 16px 24px;
+}
+.lib-view .lib-empty-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.lib-view .lib-empty-hint {
+  max-width: 44em;
+  color: var(--lib-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.lib-view .lib-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lib-view .lib-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: #dcebe1;
+  color: #1d5440;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.lib-view .lib-btn:hover:enabled {
+  background: #cde0d3;
+}
+.lib-view .lib-btn--primary {
+  background: var(--lib-accent-strong);
+  color: #fff;
+}
+.lib-view .lib-btn--primary:hover:enabled {
+  background: var(--lib-ink);
+}
+
+.lib-view .lib-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lib-view .lib-page {
+  padding-left: 2px;
+  color: var(--lib-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lib-view .lib-pager-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .lib-view .lib-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .lib-view .lib-situation {
+    padding-inline: 14px;
+  }
+  .lib-view .lib-row {
+    padding: 10px 6px 10px 14px;
+  }
+  .lib-view .lib-en {
+    font-size: 16px;
+  }
+  .lib-view .lib-empty {
+    padding-inline: 14px;
+  }
+}
