@@ -1,0 +1,256 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Read-only by default; only the release job widens its own token.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  BUNDLE_ZIP: Cadence-mac-arm64.zip
+
+jobs:
+  gate:
+    name: Gate (format, unit tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Check formatting with the pinned Prettier
+        run: npm run format:check
+      - name: Run unit tests
+        run: npm test
+
+  smoke:
+    name: Renderer smoke (macOS arm64)
+    needs: gate
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Check formatting with the pinned Prettier
+        run: npm run format:check
+      - name: Run unit tests
+        run: npm test
+      # No API key or secret is passed in: the Electron suites have to run on their own fake keys.
+      - name: Workplace studio renderer smoke
+        run: npm run test:workplace
+        timeout-minutes: 10
+      - name: Studio smoke
+        run: npm run test:studio
+        timeout-minutes: 10
+      - name: Adaptive studio smoke
+        run: npm run test:adaptive
+        timeout-minutes: 10
+      - name: Meeting studio smoke
+        run: npm run test:meeting
+        timeout-minutes: 10
+
+  bundle:
+    name: Bundle (macOS arm64)
+    needs: gate
+    runs-on: macos-15
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+      - name: Require an Apple Silicon toolchain
+        run: test "$(node -p process.arch)" = arm64
+      - name: Read the package version
+        id: package
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Package Cadence.app
+        run: npm run package:mac
+      - name: Archive with ditto and write the SHA-256 file
+        run: npm run archive:mac
+      - name: Smoke-test the archived bundle
+        run: npm run test:bundle
+        timeout-minutes: 10
+      - name: Upload the smoke-tested bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: Cadence-mac-arm64
+          path: |
+            dist/${{ steps.package.outputs.version }}/${{ env.BUNDLE_ZIP }}
+            dist/${{ steps.package.outputs.version }}/${{ env.BUNDLE_ZIP }}.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [gate, smoke, bundle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    # One publisher at a time, so the "latest" decision never interleaves with another merge.
+    # queue: max keeps every waiting merge in line; none is dropped for a newer pending run.
+    concurrency:
+      group: ci-release
+      cancel-in-progress: false
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.bundle.outputs.version }}
+    steps:
+      # No checkout: the job with write access runs no repository code, only gh on the artifact.
+      - name: Download the smoke-tested bundle
+        uses: actions/download-artifact@v7
+        with:
+          name: Cadence-mac-arm64
+          path: release
+      - name: Verify the bundle checksum
+        working-directory: release
+        run: sha256sum --check --strict "$BUNDLE_ZIP.sha256"
+      - name: Publish the release
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected package version: $VERSION"
+            exit 1
+          fi
+
+          # One tag per merged commit: the version names what shipped, the SHA keeps tags from
+          # colliding and lands a re-run of the same commit on the same release.
+          tag="v$VERSION-${GITHUB_SHA::12}"
+          repo_url="$GITHUB_SERVER_URL/$GH_REPO"
+
+          tag_sha="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" \
+            --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")"
+          if [[ -n "$tag_sha" && "$tag_sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag $tag already points at $tag_sha."
+            exit 1
+          fi
+
+          if is_draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [[ "$is_draft" == true ]]; then state=draft; else state=published; fi
+          else
+            state=missing
+          fi
+
+          cat > notes.md <<EOF
+          Cadence $VERSION · Apple Silicon(arm64) · 커밋 $GITHUB_SHA
+
+          ## 내려받기
+
+          - 앱: [$BUNDLE_ZIP]($repo_url/releases/download/$tag/$BUNDLE_ZIP)
+          - 체크섬: [$BUNDLE_ZIP.sha256]($repo_url/releases/download/$tag/$BUNDLE_ZIP.sha256)
+
+          ## 무결성 확인
+
+          두 파일을 같은 폴더에 내려받고 그 폴더에서 실행합니다.
+
+              shasum -a 256 -c $BUNDLE_ZIP.sha256
+
+          ## 처음 실행할 때
+
+          ad-hoc 서명 빌드이며 Apple 공증은 받지 않았습니다. macOS가 실행을 막으면 시스템 설정 > 개인정보 보호 및 보안에서 Cadence 실행을 허용해 주세요.
+          EOF
+
+          if [[ "$state" == published ]]; then
+            # A rebuild of the same commit is not byte-identical, so the public assets are never
+            # replaced by, or compared with, this run's bundle. The re-run only proves that both
+            # are still there under their exact names and still agree with each other, checked
+            # in a directory that holds nothing else.
+            existing="$(mktemp -d)"
+            gh release download "$tag" --dir "$existing" \
+              -p "$BUNDLE_ZIP" -p "$BUNDLE_ZIP.sha256"
+            for asset in "$BUNDLE_ZIP" "$BUNDLE_ZIP.sha256"; do
+              if [[ ! -f "$existing/$asset" ]]; then
+                echo "::error::Published release $tag has no asset named $asset."
+                exit 1
+              fi
+            done
+            (cd "$existing" && sha256sum --check --strict "$BUNDLE_ZIP.sha256")
+            echo "::notice::$tag is already published; both assets verified and left untouched."
+          else
+            if [[ "$state" == draft ]]; then
+              # Left behind by an interrupted attempt and never public, so start clean.
+              gh release delete "$tag" --yes
+            fi
+            gh release create "$tag" "release/$BUNDLE_ZIP" "release/$BUNDLE_ZIP.sha256" \
+              --draft --target "$GITHUB_SHA" --title "Cadence $VERSION (${GITHUB_SHA::7})" \
+              --notes-file notes.md
+
+            # Read the draft back and verify it before it becomes downloadable.
+            gh release download "$tag" --dir published
+            (cd published && sha256sum --check --strict "$BUNDLE_ZIP.sha256")
+            cmp "release/$BUNDLE_ZIP.sha256" "published/$BUNDLE_ZIP.sha256"
+
+            # "Latest" only moves forward along main: a re-run or a late finisher of an older
+            # commit is published without taking the latest URL back.
+            # The API names the previous latest itself. Only a 404 means nothing is published
+            # yet, so this is the first release; an authentication or network failure stops
+            # the job here instead of passing for one.
+            make_latest=true
+            latest_tag=""
+            latest_err="$(mktemp)"
+            if ! latest_tag="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name \
+              2>"$latest_err")"; then
+              if grep -q 'HTTP 404' "$latest_err"; then
+                # stdout carried the 404 body, not a tag.
+                latest_tag=""
+              else
+                cat "$latest_err" >&2
+                echo "::error::Could not read the latest release of $GH_REPO."
+                exit 1
+              fi
+            fi
+            if [[ -n "$latest_tag" ]]; then
+              relation="$(gh api "repos/$GH_REPO/compare/$latest_tag...$GITHUB_SHA" \
+                --jq .status || echo unknown)"
+              if [[ "$relation" == behind ]]; then
+                make_latest=false
+              elif [[ "$relation" != ahead && "$relation" != identical ]]; then
+                # Diverged or not comparable: only the current tip of main may take over.
+                tip="$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)"
+                if [[ "$tip" != "$GITHUB_SHA" ]]; then make_latest=false; fi
+              fi
+            fi
+
+            gh release edit "$tag" --draft=false --latest="$make_latest"
+          fi
+
+          {
+            echo "### Cadence $VERSION ($tag)"
+            echo "- Release: $repo_url/releases/tag/$tag"
+            echo "- This build: $repo_url/releases/download/$tag/$BUNDLE_ZIP"
+            echo "- Latest build: $repo_url/releases/latest/download/$BUNDLE_ZIP"
+          } >> "$GITHUB_STEP_SUMMARY"

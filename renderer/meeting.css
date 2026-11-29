@@ -1,0 +1,366 @@
+/* Cadence — meeting speaking view (CAD-004/03)
+   Scoped to .mt-brief and .mt-feedback only. No global or element-level rules.
+   Font, page background and outer layout come from .sp-page.sp-meeting. */
+
+.mt-brief,
+.mt-feedback {
+  --mt-ink: #102b2b;
+  --mt-ink-soft: #4a5f5d;
+  --mt-accent: #0b4242;
+  --mt-mint: #e2f0e9;
+  --mt-rule: #ddd6c9;
+  --mt-paper: #faf7f1;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 40rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--mt-ink);
+  font: inherit;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.mt-brief *,
+.mt-feedback * {
+  box-sizing: border-box;
+}
+
+/* ---------- Shared text roles ---------- */
+
+.sp-page .sp-meeting-workspace {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 56rem;
+  align-items: start;
+  gap: 1rem;
+}
+
+.sp-meeting-workspace .mt-brief,
+.sp-meeting-workspace .mt-feedback {
+  max-width: none;
+  padding: clamp(1.1rem, 2.4vw, 2rem);
+  border: 1px solid var(--mt-rule);
+  border-radius: 1rem;
+  background: var(--cd-surface, #fffefa);
+}
+
+.sp-meeting-workspace .mt-brief {
+  border-top: 3px solid var(--mt-accent);
+}
+.sp-meeting-workspace .sp-conversation .sp-composer {
+  border-top: 0;
+}
+.cd-home .cd-quick {
+  flex-wrap: wrap;
+}
+
+@media (min-width: 1200px) {
+  .sp-page .sp-meeting-workspace:has(.sp-conversation) {
+    max-width: none;
+    grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);
+  }
+  .sp-meeting-workspace:has(.sp-conversation) > .mt-brief {
+    grid-row: span 2;
+  }
+  .sp-meeting-workspace:has(.sp-conversation) > .sp-conversation {
+    align-self: start;
+  }
+}
+
+.mt-brief .mt-title,
+.mt-feedback .mt-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--mt-accent);
+}
+
+.mt-feedback .mt-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--mt-ink-soft);
+}
+
+.mt-brief .mt-sub,
+.mt-feedback .mt-sub {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--mt-ink-soft);
+}
+
+/* ---------- Brief (before answering) ---------- */
+
+.mt-brief .mt-paragraph {
+  margin: 0;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.3125rem);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.mt-brief .mt-terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--mt-rule);
+}
+
+.mt-brief .mt-term-list {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-brief .mt-term {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.mt-brief .mt-term-ko {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--mt-mint);
+  color: var(--mt-accent);
+  font-weight: 500;
+}
+
+.mt-brief .mt-term-en {
+  color: var(--mt-ink-soft);
+}
+
+.mt-brief .mt-hint-btn {
+  flex: 0 0 auto;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--mt-rule);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--mt-accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.mt-brief .mt-hint-btn:hover {
+  border-color: var(--mt-accent);
+}
+
+.mt-brief .mt-hint-btn[aria-expanded='true'] {
+  border-color: var(--mt-accent);
+  background: var(--mt-mint);
+}
+
+.mt-brief .mt-call {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--mt-accent);
+}
+
+/* ---------- Feedback (after answering) ---------- */
+
+.mt-feedback {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--mt-rule);
+}
+
+.mt-feedback .mt-title + .mt-sub {
+  margin-top: -0.25rem;
+}
+
+.mt-feedback .mt-group {
+  margin-top: 1.25rem;
+}
+
+.mt-feedback .mt-points,
+.mt-feedback .mt-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--mt-rule);
+}
+
+.mt-feedback .mt-point {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--mt-rule);
+}
+
+.mt-feedback .mt-point-text {
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* Status is always carried by the Korean label; the styling only reinforces it. */
+.mt-feedback .mt-status {
+  justify-self: start;
+  margin-top: 0.0625rem;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.mt-feedback .mt-point[data-status='covered'] .mt-status {
+  border-color: var(--mt-mint);
+  background: var(--mt-mint);
+  color: var(--mt-accent);
+}
+
+.mt-feedback .mt-point[data-status='partial'] .mt-status {
+  border-color: var(--mt-accent);
+  color: var(--mt-accent);
+}
+
+.mt-feedback .mt-point[data-status='missing'] .mt-status {
+  border-color: var(--mt-ink);
+  background: var(--mt-ink);
+  color: var(--mt-paper);
+}
+
+.mt-feedback .mt-point[data-status='unknown'] .mt-status {
+  border-color: var(--mt-rule);
+  border-style: dashed;
+  color: var(--mt-ink-soft);
+}
+
+.mt-feedback .mt-note {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+/* Revision: built from what the learner said — mint, short, part of the feedback. */
+.mt-feedback .mt-revision {
+  padding: 0.875rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--mt-mint);
+}
+
+.mt-feedback .mt-revision .mt-label {
+  color: var(--mt-accent);
+}
+
+.mt-feedback .mt-revision-text {
+  margin: 0 0 0.375rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* Guide mode self-check */
+.mt-feedback .mt-check {
+  border-bottom: 1px solid var(--mt-rule);
+}
+
+.mt-feedback .mt-check-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0;
+  cursor: pointer;
+}
+
+.mt-feedback .mt-check-box {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.1875rem 0 0;
+  accent-color: var(--mt-accent);
+}
+
+/* Sample: pre-written reference — closed by default, ruled rather than filled. */
+.mt-feedback .mt-sample {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--mt-rule);
+  border-bottom: 1px solid var(--mt-rule);
+}
+
+.mt-feedback .mt-sample-summary {
+  min-height: 2.75rem;
+  padding: 0.6875rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--mt-accent);
+  cursor: pointer;
+}
+
+.mt-feedback .mt-sample-body {
+  margin: 0 0 0.875rem;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--mt-rule);
+}
+
+.mt-feedback .mt-sample-text {
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+/* ---------- Focus ---------- */
+
+.mt-brief .mt-hint-btn:focus-visible,
+.mt-feedback .mt-sample-summary:focus-visible,
+.mt-feedback .mt-check-box:focus-visible {
+  outline: 2px solid var(--mt-accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* ---------- Touch and narrow widths (down to 390px) ---------- */
+
+@media (pointer: coarse) {
+  .mt-brief .mt-hint-btn {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .mt-brief .mt-paragraph {
+    line-height: 1.65;
+  }
+
+  .mt-brief .mt-term-list {
+    flex-basis: 100%;
+  }
+
+  .mt-feedback .mt-point {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .mt-feedback .mt-revision {
+    padding: 0.75rem 0.875rem;
+  }
+}

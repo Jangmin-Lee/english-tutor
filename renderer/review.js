@@ -1,0 +1,280 @@
+import { icon } from './icons.js';
+import { meetingFeedback } from './meeting-view.js';
+import { rubricScores } from './rubric-view.js';
+
+const escapeText = value =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    char =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[char],
+  );
+
+function makeView(container) {
+  const root = document.createElement('div');
+  root.className = 'review-view';
+  container.replaceChildren(root);
+  return root;
+}
+
+function circleButton(action, glyph, label, index = null, disabled = false) {
+  const position = index == null ? '' : ` data-index="${index}"`;
+  return `<button type="button" class="review-circle" data-action="${action}"${position}
+    aria-label="${label}" title="${label}" ${disabled ? 'disabled' : ''}>${icon(glyph, 17)}</button>`;
+}
+
+function emptyView(root, glyph, title, description, onExplore) {
+  root.innerHTML = `<section class="review-empty">
+    <span class="review-empty-art" aria-hidden="true">${icon(glyph, 32)}</span>
+    <h2>${title}</h2><p>${description}</p>
+    <button type="button" class="review-primary">시나리오 둘러보기 ${icon('arrow-right', 16)}</button>
+  </section>`;
+  root.querySelector('button').onclick = () => onExplore();
+}
+
+export function showNotebook(container, { saved, onRemove, onSpeak, onExplore }) {
+  const root = makeView(container);
+  const cards = [...saved].filter(phrase => phrase?.text);
+  let index = 0;
+  let revealed = false;
+
+  function render() {
+    if (!cards.length) {
+      emptyView(
+        root,
+        'bookmark',
+        '아직 저장한 표현이 없어요',
+        '연습 중 마음에 드는 표현의 북마크를 누르면 여기에서 다시 연습할 수 있어요.',
+        onExplore,
+      );
+      return;
+    }
+    const current = cards[index];
+    root.innerHTML = `<section class="review-flash" aria-label="표현 카드">
+      <header class="review-card-header"><span>${icon('book-open', 17)} 표현 카드</span>
+        <span class="review-counter">${index + 1} / ${cards.length}</span></header>
+      <div class="review-flash-face" aria-live="polite">
+        <div class="review-flash-phrase"><h2 lang="en">${escapeText(current.text)}</h2>
+          ${circleButton('speak', 'volume-2', '영어 표현 듣기', index)}</div>
+        ${revealed ? `<p class="review-meaning">${escapeText(current.meaning)}</p>` : ''}
+        ${
+          current.example
+            ? `<div class="review-example"><p lang="en">${escapeText(current.example)}</p>
+          ${revealed && current.translation ? `<p class="review-translation">${escapeText(current.translation)}</p>` : ''}</div>`
+            : ''
+        }
+      </div>
+      <footer class="review-card-footer">
+        <button type="button" class="review-flip" data-action="flip" aria-expanded="${revealed}">${revealed ? '뜻 가리기' : '뜻 확인하기'}</button>
+        <div class="review-actions">${circleButton('previous', 'chevron-left', '이전 표현', null, cards.length === 1)}
+          ${circleButton('next', 'chevron-right', '다음 표현', null, cards.length === 1)}</div>
+      </footer>
+    </section>
+    <section class="review-list-section"><h2>저장한 표현 <span class="review-count">${cards.length}</span></h2>
+      <ul class="review-list">${cards
+        .map(
+          (card, i) => `<li class="review-expression-row">
+        <button type="button" data-action="select" data-index="${i}" class="review-select" aria-pressed="${i === index}">
+          <span class="review-bookmark" aria-hidden="true">${icon('bookmark', 17)}</span>
+          <span lang="en">${escapeText(card.text)}</span></button>
+        <div class="review-actions">${circleButton('speak', 'volume-2', '영어 표현 듣기', i)}
+          ${circleButton('remove', 'x', '표현 저장 해제', i)}</div>
+      </li>`,
+        )
+        .join('')}</ul>
+    </section>`;
+  }
+
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const action = button.dataset.action;
+    const selected = Number(button.dataset.index);
+    if (action === 'speak') {
+      onSpeak(cards[selected].text);
+      return;
+    }
+    if (action === 'remove') {
+      const [removed] = cards.splice(selected, 1);
+      if (selected < index || index >= cards.length) index = Math.max(0, index - 1);
+      revealed = false;
+      render();
+      onRemove(removed.text);
+      return;
+    }
+    if (action === 'flip') {
+      revealed = !revealed;
+    } else {
+      index =
+        action === 'select'
+          ? selected
+          : (index + (action === 'previous' ? -1 : 1) + cards.length) % cards.length;
+      revealed = false;
+    }
+    render();
+    root
+      .querySelector(
+        action === 'select'
+          ? `[data-action="select"][data-index="${index}"]`
+          : `[data-action="${action}"]`,
+      )
+      ?.focus({ preventScroll: true });
+  });
+  render();
+}
+
+const dateFormat = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+});
+function formatDate(value) {
+  const time = new Date(value);
+  return Number.isNaN(time.getTime()) ? '' : dateFormat.format(time);
+}
+
+function durationLabel(seconds) {
+  if (seconds < 60) return `${seconds}초`;
+  return `${Math.floor(seconds / 60)}분${seconds % 60 ? ` ${seconds % 60}초` : ''}`;
+}
+
+function summaryMetric(glyph, label, value) {
+  return `<div class="review-stat"><span class="review-stat-symbol" aria-hidden="true">${icon(glyph, 19)}</span>
+    <div><dt>${label}</dt><dd>${value}</dd></div></div>`;
+}
+
+function pronunciationDetail(advice) {
+  if (!advice?.observation && !advice?.exercise) return '';
+  return `<section class="review-pronunciation"><h3>${icon('headphones', 17)} AI 발음 피드백</h3>
+    ${advice.target ? `<p lang="en">${escapeText(advice.target)}</p>` : ''}
+    <dl>${advice.referencePart ? `<div><dt>연습 구간</dt><dd lang="en">${escapeText(advice.referencePart)}</dd></div>` : ''}
+    ${advice.observation ? `<div><dt>${advice.clarity === 'uncertain' ? '판단이 어려운 부분' : '녹음에서 들린 점'}</dt><dd>${escapeText(advice.observation)}</dd></div>` : ''}
+    ${advice.exercise ? `<div><dt>다음 연습</dt><dd>${escapeText(advice.exercise)}</dd></div>` : ''}</dl></section>`;
+}
+
+function meetingDetail(meeting) {
+  if (!Array.isArray(meeting?.points) || !Array.isArray(meeting.coverage)) return '';
+  const statuses = { covered: '전달함', partial: '일부 전달', missing: '빠진 내용' };
+  const points = meeting.points
+    .map(
+      (point, index) =>
+        '<li>' +
+        escapeText(statuses[meeting.coverage[index]] || '확인 필요') +
+        ' · ' +
+        escapeText(point) +
+        '</li>',
+    )
+    .join('');
+  return `<details class="review-meeting"><summary>회의 전달 내용과 다듬은 표현</summary>
+    <ul>${points}</ul>${meeting.revision ? `<p lang="en">${escapeText(meeting.revision)}</p>` : ''}</details>`;
+}
+
+function skillLabel(mode) {
+  return mode === 'writing' ? 'Writing' : 'Speaking';
+}
+
+export function showSavedMeetingReview(container, entry, onPractice) {
+  const { mode, brief, result, answer, source } = entry.meetingReview;
+  const root = document.createElement('div');
+  root.className = 'sp-page sp-meeting sp-meeting-review rb-archive';
+  root.innerHTML = `<div class="sp-top"><button type="button" class="sp-btn sp-back" data-nav="history">${icon('arrow-left', 16)}연습 기록으로</button></div>
+    <div class="sp-intro"><div><p class="sp-eyebrow">${escapeText(entry.title)}</p><h1>${skillLabel(mode)} 리뷰</h1>
+    <p class="sp-subtitle">${escapeText(formatDate(entry.date))}</p></div></div>
+    <div class="sp-aside sp-meeting-workspace">
+      ${rubricScores(mode, result?.rubric)}
+      <section class="sp-card"><h2>${mode === 'writing' ? '내가 쓴 답변' : '내가 말한 답변'}</h2>
+        <p class="rb-saved-answer">${escapeText(answer)}</p><small>${escapeText(source)}</small></section>
+      ${meetingFeedback(brief, result, mode)}
+      <div><button type="button" class="sp-btn sp-primary" data-review-repeat>${icon('repeat', 16)}같은 과제 다시 연습하기</button></div>
+    </div>`;
+  container.replaceChildren(root);
+  root.querySelector('[data-review-repeat]').onclick = () => onPractice(entry.scenarioId, mode);
+}
+
+export function showHistory(container, { sessions, onStart, onReview, onExplore }) {
+  const root = makeView(container);
+  const entries = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date));
+  let open = -1;
+
+  function render() {
+    if (!entries.length) {
+      emptyView(
+        root,
+        'clock',
+        '첫 연습을 기록해 보세요',
+        '상황을 골라 대화하거나 표현을 따라 말하면 이곳에 연습 기록이 쌓여요.',
+        onExplore,
+      );
+      return;
+    }
+    const turns = entries.reduce((sum, entry) => sum + (Number(entry.turns) || 0), 0);
+    const seconds = entries.reduce((sum, entry) => sum + (Number(entry.durationSec) || 0), 0);
+    root.innerHTML = `<dl class="review-stats">
+      ${summaryMetric('book-open', '연습 세션', `${entries.length}회`)}
+      ${summaryMetric('message-circle', '내가 답한 횟수', `${turns}회`)}
+      ${summaryMetric('clock', '총 연습 시간', durationLabel(seconds))}
+    </dl>
+    <section class="review-list-section"><h2>최근 연습</h2><ul class="review-list">
+      ${entries
+        .map((entry, i) => {
+          const active = open === i;
+          const messages = Array.isArray(entry.history) ? entry.history : [];
+          const hasDialogue = messages.some(message => message?.role === 'user');
+          return `<li class="review-history-item">
+          <button type="button" class="review-history-toggle" data-action="expand" data-index="${i}" aria-expanded="${active}" aria-controls="review-record-${i}">
+            <span class="review-record-icon">${icon('message-circle', 20)}</span>
+            <span class="review-record-info"><strong>${escapeText(entry.title || '스피킹 연습')}</strong>
+              <small>${escapeText(formatDate(entry.date))} · ${entry.meetingReview ? skillLabel(entry.meetingReview.mode) : `대화 ${Number(entry.turns) || 0}회`}${typeof entry.meetingReview?.result?.rubric?.overall === 'number' ? ' · 연습 밴드 ' + escapeText(entry.meetingReview.result.rubric.overall) : ''}${entry.shadowCount ? ` · 따라 말하기 ${Number(entry.shadowCount)}회` : ''}</small></span>
+            <span class="review-chevron">${icon('chevron-right', 18)}</span></button>
+          <div id="review-record-${i}" class="review-record-detail" ${active ? '' : 'hidden'}>
+            ${active && entry.meetingReview ? `<button type="button" class="review-primary" data-action="open-meeting-review" data-index="${i}">${skillLabel(entry.meetingReview.mode)} 리뷰 열기</button>` : ''}
+            ${
+              active
+                ? `${
+                    hasDialogue && !entry.meetingReview
+                      ? `<div class="review-transcript">${messages
+                          .map(
+                            message => `<div class="review-dialogue">
+              <span>${message.role === 'user' ? '나' : '연습 파트너'}</span><p>${escapeText(message.content)}</p>
+              ${message.feedback ? `<small>피드백 · ${escapeText(message.feedback)}</small>` : ''}${meetingDetail(message.meeting)}</div>`,
+                          )
+                          .join('')}</div>`
+                      : ''
+                  }
+              ${entry.feedback && entry.feedback !== entry.pronunciation?.exercise && !messages.some(message => message.feedback === entry.feedback) ? `<p class="review-summary-note"><b>피드백</b> ${escapeText(entry.feedback)}</p>` : ''}
+              ${pronunciationDetail(entry.pronunciation)}
+              ${entry.scenarioId ? `<button type="button" class="review-primary" data-action="retry" data-index="${i}">${icon('repeat', 15)} 같은 상황 다시 연습하기</button>` : ''}`
+                : ''
+            }
+          </div></li>`;
+        })
+        .join('')}</ul></section>`;
+  }
+
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (button.dataset.action === 'open-meeting-review') {
+      onReview(entries[index].id);
+      return;
+    }
+    if (button.dataset.action === 'retry') {
+      onStart(entries[index].scenarioId, entries[index].meetingReview?.mode);
+      return;
+    }
+    open = open === index ? -1 : index;
+    render();
+    root
+      .querySelector(`[data-action="expand"][data-index="${index}"]`)
+      ?.focus({ preventScroll: true });
+  });
+  render();
+}
