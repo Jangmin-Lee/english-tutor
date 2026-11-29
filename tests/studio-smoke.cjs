@@ -85,8 +85,10 @@ globalThis.fetch = async (url, request) => {
 async function exerciseStudio(step, fixture) {
   const $ = selector => document.querySelector(selector);
   const click = selector => {
-    const button = $(selector);
-    if (!button || button.disabled) throw Error('Expected an enabled control: ' + selector);
+    const button = [...document.querySelectorAll(selector)].find(
+      el => el.checkVisibility() && !el.disabled,
+    );
+    if (!button) throw Error('Expected an enabled control: ' + selector);
     button.click();
   };
   async function until(condition, message) {
@@ -121,7 +123,8 @@ async function exerciseStudio(step, fixture) {
       'Requested audio feedback did not appear',
     );
     click('[data-act="end"]');
-    click('[data-nav="history"]');
+    click(':is(.cd-rail-nav, .cd-tabs) [data-nav="learning"]');
+    click('.cd-section-nav [data-nav="history"]');
     click('[data-action="expand"]');
     return $('.review-record-detail').textContent;
   }

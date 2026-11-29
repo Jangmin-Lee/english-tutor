@@ -15,15 +15,45 @@ const list = value => (Array.isArray(value) ? value : []);
 
 const NAV = [
   { key: 'home', label: '홈', icon: 'house' },
-  { key: 'free', label: '자유대화', icon: 'messages-square' },
-  { key: 'interview', label: '모의면접', icon: 'users' },
-  { key: 'experience', label: '내 경험 쓰기', icon: 'square-pen' },
-  { key: 'learning', label: '맞춤 학습', icon: 'target' },
-  { key: 'explore', label: '시나리오', icon: 'compass' },
-  { key: 'workplace', label: '업무 영어', icon: 'briefcase' },
-  { key: 'rephrase', label: '바꿔 말하기', icon: 'repeat' },
-  { key: 'notebook', label: '표현 노트', icon: 'book-open' },
-  { key: 'history', label: '연습 기록', icon: 'history' },
+  {
+    key: 'explore',
+    label: '대화 연습',
+    icon: 'messages-square',
+    pages: [
+      { key: 'explore', label: '시나리오' },
+      { key: 'free', label: '자유대화' },
+    ],
+  },
+  {
+    key: 'workplace',
+    label: '업무 영어',
+    icon: 'briefcase',
+    pages: [
+      { key: 'workplace', label: '업무 과제' },
+      { key: 'meeting', label: '회의 연습' },
+      { key: 'rephrase', label: '바꿔 말하기' },
+    ],
+  },
+  {
+    key: 'interview',
+    label: '면접 준비',
+    icon: 'users',
+    pages: [
+      { key: 'interview', label: '모의면접' },
+      { key: 'experience', label: '내 경험 쓰기' },
+    ],
+  },
+  {
+    key: 'learning',
+    label: '내 학습',
+    icon: 'book-open',
+    pages: [
+      { key: 'learning', label: '맞춤 학습' },
+      { key: 'notebook', label: '표현 노트' },
+      { key: 'phrase-library', label: '업무 표현 사전' },
+      { key: 'history', label: '연습 기록' },
+    ],
+  },
 ];
 
 const FILTERS = [
@@ -87,10 +117,14 @@ export function railWeekView({ goal, weekDays, weekCount } = {}) {
       </section>`;
 }
 
-export function shellView({ page, dateLabel, goal, weekDays, weekCount } = {}) {
+export function shellView({ page, scenarioId, dateLabel, goal, weekDays, weekCount } = {}) {
+  let section = page;
+  if (page === 'saved-review') section = 'history';
+  if (page === 'practice') section = scenarioId?.startsWith('adaptive-') ? 'learning' : 'explore';
+  const group = NAV.find(item => item.key === section || item.pages?.some(p => p.key === section));
   const navButton = (item, variant) => `
     <button type="button" class="cd-${variant}-item" data-nav="${item.key}"${
-      page === item.key ? ' aria-current="page"' : ''
+      group === item ? ' aria-current="page"' : ''
     }>
       ${icon(item.icon, variant === 'tab' ? 21 : 18)}
       <span>${item.label}</span>
@@ -128,6 +162,13 @@ export function shellView({ page, dateLabel, goal, weekDays, weekCount } = {}) {
         dateLabel
           ? `<div class="cd-date cd-review-bar"><span class="cd-date-label">${icon('calendar-days', 15)}${esc(dateLabel)}</span>
           <button type="button" class="cd-review-link" data-action="daily-review">${icon('bell', 17)}오늘 확인<span data-unread></span></button></div>`
+          : ''
+      }
+      ${
+        group?.pages
+          ? `<nav class="cd-section-nav" aria-label="${group.label} 하위 메뉴">
+            ${group.pages.map(item => `<button type="button" data-nav="${item.key}"${item.key === section ? ' aria-current="page"' : ''}>${item.label}</button>`).join('')}
+          </nav>`
           : ''
       }
       <main id="page-content"></main>

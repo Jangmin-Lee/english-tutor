@@ -19,8 +19,7 @@ const launchSwitches = [
 ];
 
 // Runs inside the packaged app's page, so it may only touch what the page itself provides.
-// The app counts as rendered when its page heading is on screen and the workplace entry in
-// the navigation is something a user could click: visible, enabled and open to pointer events.
+// Check the visible primary menu separately from any shortcuts on the home page.
 function inspectRenderer() {
   const isVisible = element => {
     const box = element.getBoundingClientRect();
@@ -31,12 +30,12 @@ function inspectRenderer() {
     return isVisible(element) && !disabled && getComputedStyle(element).pointerEvents !== 'none';
   };
   const heading = document.querySelector('#page-content h1');
-  const workplaceNav = [...document.querySelectorAll('[data-nav="workplace"]')];
+  const menu = [...document.querySelectorAll(':is(.cd-rail-nav, .cd-tabs) [data-nav]')];
   return {
     href: location.href,
     ready: document.readyState,
     heading: heading && isVisible(heading) ? heading.textContent.trim() : '',
-    workplaceNav: workplaceNav.filter(isInteractive).length,
+    menu: menu.filter(isInteractive).map(el => el.dataset.nav),
   };
 }
 
@@ -108,16 +107,21 @@ function evaluate(endpoint, expression) {
   });
 }
 
+const expectedMenu = 'home,explore,workplace,interview,learning';
+
 function isLoaded(page) {
   const blank = page.href.startsWith('about:') || page.href.startsWith('chrome-error:');
-  return !blank && page.ready === 'complete' && page.heading !== '' && page.workplaceNav > 0;
+  return (
+    !blank && page.ready === 'complete' && page.heading !== '' && page.menu.join() === expectedMenu
+  );
 }
 
 // For the timeout message: where the page was and which required element it still lacked.
 function describe(page) {
   const missing = [];
   if (page.heading === '') missing.push('#page-content h1');
-  if (page.workplaceNav === 0) missing.push('[data-nav=workplace]');
+  if (page.menu.join() !== expectedMenu)
+    missing.push('주요 메뉴 5개 (현재 ' + page.menu.join(', ') + ')');
   return `${page.href} (${page.ready}), 없는 요소: ${missing.join(', ') || '없음'}`;
 }
 

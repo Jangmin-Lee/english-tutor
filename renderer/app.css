@@ -359,6 +359,36 @@ select {
   color: var(--cd-ink-3);
 }
 
+.cd-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(16px, 4vw, 32px);
+  margin-block-end: 20px;
+  border-block-end: 1px solid var(--cd-line);
+}
+
+.cd-section-nav button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cd-ink-3);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.cd-section-nav button:hover,
+.cd-section-nav button[aria-current='page'] {
+  color: var(--cd-ink);
+}
+
+.cd-section-nav button[aria-current='page'] {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.5em;
+}
+
 /* Compact navigation ------------------------------------------------------ */
 
 @media (max-width: 899px) {
@@ -425,13 +455,13 @@ select {
 
   .cd-tab-item {
     display: grid;
-    flex: 1 0 auto;
+    flex: 1 0 0;
     justify-items: center;
     align-content: center;
     gap: 4px;
-    min-width: 60px;
+    min-width: max-content;
     min-height: 52px;
-    padding: 4px 12px;
+    padding: 4px;
     border: 0;
     border-radius: 5px;
     background: transparent;

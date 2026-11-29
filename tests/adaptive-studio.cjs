@@ -1,6 +1,7 @@
 // Two independent Electron launches share only an isolated, temporary learning profile.
 // Pass --screenshots to save a capture of the populated learning center under the OS temp directory.
 const assert = require('node:assert/strict');
+const { primary, section, checkCurrent } = require('./grouped-navigation.cjs');
 const acknowledgeToday = require('./acknowledge-today.cjs');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -177,11 +178,12 @@ function controls(web) {
     return value;
   }
   async function click(query) {
-    await until(
-      selector(query) + ' && !' + selector(query) + '.disabled',
-      'No enabled control ' + query,
-    );
-    await run(selector(query) + '.click()');
+    const target =
+      'Array.from(document.querySelectorAll(' +
+      JSON.stringify(query) +
+      ')).find(el => el.checkVisibility() && !el.disabled)';
+    await until('Boolean(' + target + ')', 'No visible enabled control ' + query);
+    await run(target + '.click()');
   }
   async function say(text, response) {
     await click('[data-act="type"]');
@@ -223,7 +225,7 @@ async function seed(ui, web, screenshots) {
   await ui.run(
     'document.querySelector("#voice").checked=false; document.querySelector("dialog form").requestSubmit()',
   );
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   assert.equal(
     (await ui.run('window.cadence.getAdaptive()')).enabled,
     false,
@@ -244,6 +246,15 @@ async function seed(ui, web, screenshots) {
     'Free chat did not open without a budget',
   );
   await ui.say(phrases[0], freeAnswers[0]);
+  await ui.click(section('free'));
+  assert.ok(
+    await ui.run(
+      'document.querySelector(".sp-log")?.innerText.includes(' +
+        JSON.stringify(freeAnswers[0]) +
+        ')',
+    ),
+    'Reselecting free conversation keeps the current exchange on screen',
+  );
   await ui.say(phrases[1], freeAnswers[1]);
   assert.deepEqual(
     calls.free[1].recent.map(turn => [turn.user, turn.assistant]),
@@ -326,13 +337,14 @@ async function captureLearning(ui, web, folder, empty = false) {
 }
 
 async function reopened(ui, web, screenshots) {
-  await ui.click('[data-nav="notebook"]');
+  await ui.click(primary('learning'));
+  await ui.click(section('notebook'));
   await ui.click('[data-action="flip"]');
   assert.ok(
     await ui.run('!!document.querySelector(".review-meaning")?.textContent'),
     'The existing expression notebook survives a full restart',
   );
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   await ui.click('[data-start="free-chat"]');
   await ui.until(
     'document.querySelector(".sp-mode")?.textContent.includes("AI")',
@@ -363,9 +375,9 @@ async function reopened(ui, web, screenshots) {
     'Important topic facts outlive the oldest recent dialogue',
   );
   await ui.click('[data-act="end"]');
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   await ui.budget(0.01);
-  await ui.click('[data-nav="explore"]');
+  await ui.click(primary('explore'));
   await ui.click('[data-start="weekly-update"]');
   await ui.until(
     'document.querySelector(".sp-mode")?.textContent.includes("AI")',
@@ -373,7 +385,7 @@ async function reopened(ui, web, screenshots) {
   );
   await ui.say(original, 'What will you do next?');
   await ui.click('[data-act="end"]');
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   await ui.until(
     'window.cadence.getAdaptive().then(s => s.status === "budget" && s.queued > 0)',
     'Small budget must keep the observation queued',
@@ -402,13 +414,14 @@ async function reopened(ui, web, screenshots) {
   );
   if (screenshots) await captureLearning(ui, web, screenshots);
   await ui.click(start(first.id));
+  await checkCurrent(web, 'learning', 'learning');
   await ui.until(
     `document.querySelector('.sp-intro h1')?.textContent.includes(${JSON.stringify(lessonTitle)})`,
     'Generated lesson did not open for practice',
   );
   await ui.say(correction, 'What will you do next?');
   await ui.click('[data-act="end"]');
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   const next = await ui.until(
     readLessons + `.then(ls=>ls.find(l=>l.title===${JSON.stringify(nextTitle)}))`,
     'Practice feedback did not lead to a follow-up lesson',
@@ -445,12 +458,12 @@ async function reopened(ui, web, screenshots) {
     state.spentUsd > 0 && state.spentUsd <= state.monthlyBudgetUsd && state.reservedUsd === 0,
     'Background usage is settled and stays inside the limit',
   );
-  await ui.click('[data-nav="history"]');
+  await ui.click(section('history'));
   assert.ok(
     await ui.run('document.body.textContent.includes(' + JSON.stringify(lessonTitle) + ')'),
     'Generated practice appears in history',
   );
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   await ui.click('[data-action="import-corrections"]');
   await ui.until(
     `window.cadence.getAdaptive().then(s=>s.status==="ready" && s.spentUsd>${state.spentUsd})`,
