@@ -55,6 +55,7 @@ module.exports = async function checkCompactNavigation(ui) {
       'home',
       'free',
       'interview',
+      'experience',
       'learning',
       'explore',
       'workplace',
@@ -62,7 +63,7 @@ module.exports = async function checkCompactNavigation(ui) {
       'notebook',
       'history',
     ],
-    'All nine routes should be available in the compact navigation',
+    'All routes should be available in the compact navigation in menu order',
   );
   assert.ok(pageFits, 'Scrolling the menu must not overflow the page horizontally');
   for (const tab of tabs) {

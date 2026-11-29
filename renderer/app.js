@@ -1,5 +1,7 @@
 import { icon } from './icons.js';
 import { mountRephrasing } from './rephrase.js';
+import { getExperienceHomeStatus, mountExperience } from './experience.js';
+import { followingMidnight } from './experience-data.js';
 import { scenarios, expressions, freeConversation } from './scenarios.js';
 import { meetingBriefs } from './meeting-data.js';
 import { shellView, railWeekView, heading, homeView, exploreView } from './design.js';
@@ -31,6 +33,8 @@ const phraseBrowseState = { query: '', category: '', topic: '', page: 0 };
 const dailyPhrases = [...phraseCatalog.search(), ...expressions];
 let practiceCleanup;
 let interviewCleanup;
+let experienceCleanup;
+let homeStatusTimer;
 let workplaceCleanup;
 let rephraseCleanup;
 let toastTimeout;
@@ -207,7 +211,19 @@ function revealCurrentTab() {
   if (tab?.offsetWidth) tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 }
 
-function render(next = page, scenarioId, requestedMode) {
+function refreshExperienceHomeLink() {
+  clearTimeout(homeStatusTimer);
+  const label = app.querySelector('[data-experience-status]');
+  if (!label) return;
+  label.textContent = getExperienceHomeStatus() || '경험 입력하기';
+  const now = new Date();
+  homeStatusTimer = setTimeout(refreshExperienceHomeLink, followingMidnight(now) - now + 50);
+}
+window.addEventListener('focus', refreshExperienceHomeLink);
+window.addEventListener('cadence:experience-feedback', refreshExperienceHomeLink);
+
+function render(next = page, scenarioId, requestedMode, fromExperienceHome = false) {
+  clearTimeout(homeStatusTimer);
   setMeetingMode(requestedMode);
   const personalBriefs = learning.adaptive.lessons.filter(lesson => lesson.brief);
   const allBriefs = [...meetingBriefs, ...personalBriefs];
@@ -226,6 +242,8 @@ function render(next = page, scenarioId, requestedMode) {
   practiceCleanup = undefined;
   interviewCleanup?.();
   interviewCleanup = undefined;
+  experienceCleanup?.();
+  experienceCleanup = undefined;
   workplaceCleanup?.();
   workplaceCleanup = undefined;
   voicePlayer.stop();
@@ -266,6 +284,13 @@ function render(next = page, scenarioId, requestedMode) {
       saved: state.saved,
       bookmarks: state.bookmarks,
       sessions: state.sessions,
+    });
+    refreshExperienceHomeLink();
+  } else if (page === 'experience') {
+    experienceCleanup = mountExperience(main, {
+      api: window.cadence,
+      notify: toast,
+      fromHome: fromExperienceHome,
     });
   } else if (page === 'rephrase') {
     rephraseCleanup = mountRephrasing(main, {
@@ -429,7 +454,12 @@ app.addEventListener('click', event => {
   const { nav, start, bookmark, category: filter, action } = el.dataset;
   if (nav) {
     if (nav === 'explore') category = '전체';
-    render(nav, el.dataset.rephraseId || el.dataset.journeyId, el.dataset.mode);
+    render(
+      nav,
+      el.dataset.rephraseId || el.dataset.journeyId,
+      el.dataset.mode,
+      el.hasAttribute('data-experience-home'),
+    );
     return;
   }
   if (start) {
@@ -614,9 +644,16 @@ function openSettings() {
       window.dispatchEvent(new Event('cadence:settings-changed'));
       dialog.close();
       if (
-        !['rephrase', 'practice', 'free', 'learning', 'meeting', 'workplace', 'interview'].includes(
-          page,
-        )
+        ![
+          'rephrase',
+          'practice',
+          'free',
+          'learning',
+          'meeting',
+          'workplace',
+          'interview',
+          'experience',
+        ].includes(page)
       )
         render();
       toast('학습 설정을 저장했어요.');
@@ -645,6 +682,8 @@ function openSettings() {
 }
 window.matchMedia('(max-width: 899px)').addEventListener('change', revealCurrentTab);
 window.addEventListener('beforeunload', () => {
+  clearTimeout(homeStatusTimer);
+  experienceCleanup?.();
   rephraseCleanup?.();
   interviewCleanup?.();
   practiceCleanup?.();
