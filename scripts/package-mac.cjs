@@ -60,5 +60,7 @@ async function packageMac() {
 
 packageMac().catch(error => {
   console.error(error.message);
-  process.exitCode = 1;
+  // Exit right away: process.exitCode can be overwritten by electron-builder before the process
+  // ends, which would let a packaging or signature verification failure pass as success.
+  process.exit(1);
 });

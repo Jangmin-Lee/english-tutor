@@ -92,8 +92,15 @@ jobs:
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Install from the lockfile
         run: npm ci
+      # electron-builder skips all macOS signing on pull requests unless CSC_FOR_PULL_REQUEST is
+      # set, which leaves the bundle with a broken signature. Setting it here only lets the
+      # explicit ad-hoc identity (mac.identity "-") apply on PRs too. NO certificate, keychain,
+      # secret or credential of any kind is passed to this step, and none may be added: the job
+      # stays on the read-only token and signs with nothing but the local ad-hoc identity.
       - name: Package Cadence.app
         run: npm run package:mac
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
       - name: Archive with ditto and write the SHA-256 file
         run: npm run archive:mac
       - name: Smoke-test the archived bundle

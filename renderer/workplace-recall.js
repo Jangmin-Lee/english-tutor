@@ -122,8 +122,8 @@ function createEnv(root, id, task, ctx) {
   const call = (name, ...args) => {
     if (typeof ctx[name] !== 'function') return false;
     try {
-      ctx[name](...args);
-      return true;
+      // A hub call that answers false refused the request; no return value counts as success.
+      return ctx[name](...args) !== false;
     } catch (error) {
       console.error(`[workplace-recall] ctx.${name}`, error);
       return false;
@@ -858,6 +858,21 @@ function mountSpaced(env) {
         state.mode === 'due'
           ? nextSchedule(schedule.get(card.key, now)?.level ?? 0, mark, now)
           : null;
+      if (next) {
+        // A review date is only reported once it is durably saved. If the write is refused or fails,
+        // the revealed card, cached schedule, draft, queue and results all stay as they were, so
+        // rating again recomputes from the same previous level and advances the schedule exactly once.
+        const stored = [card.key, ...list(card.aliases)].every(key =>
+          env.setSchedule(key, { level: next.level, due: next.due }),
+        );
+        if (!stored) {
+          env.notify(
+            '복습 일정을 저장하지 못해서 이 평가는 아직 기록되지 않았어요. 잠시 후 같은 평가 버튼을 다시 눌러 주세요.',
+          );
+          return;
+        }
+        schedule.set(card.key, next);
+      }
       state.results.push({
         key: card.key,
         text: card.text,
@@ -874,14 +889,6 @@ function mountSpaced(env) {
       state.phase = state.queue.length ? 'attempt' : 'summary';
       env.quiet();
       persist();
-      if (next) {
-        schedule.set(card.key, next);
-        const stored = [card.key, ...list(card.aliases)].map(key =>
-          env.setSchedule(key, { level: next.level, due: next.due }),
-        );
-        if (stored.includes(false))
-          env.notify('복습 일정을 저장하지 못했어요. 이 표현은 다음에 다시 나올 수 있어요.');
-      }
       render();
     },
     stop() {
@@ -1023,10 +1030,10 @@ const TEEN_TY = [
   [19, 90],
 ];
 const UNITS = {
-  dollar: { symbol: '$', name: 'dollars', ko: '달러' },
-  euro: { symbol: '€', name: 'euros', ko: '유로' },
-  pound: { symbol: '£', name: 'pounds', ko: '파운드' },
-  won: { symbol: '₩', name: 'won', ko: '원' },
+  dollar: { symbol: '$', name: 'dollars', ko: '달러', decimals: 2 },
+  euro: { symbol: '€', name: 'euros', ko: '유로', decimals: 2 },
+  pound: { symbol: '£', name: 'pounds', ko: '파운드', decimals: 2 },
+  won: { symbol: '₩', name: 'won', ko: '원', decimals: 0 },
 };
 const UNIT_PATTERN =
   /us\$|\$|usd|dollars?|달러|불|€|euros?|eur|유로|£|gbp|pounds?|파운드|₩|krw|won|원/g;
@@ -1804,7 +1811,34 @@ function parseMoney(raw) {
       error:
         '통화 단위를 함께 써 주세요: $ · € · £ · ₩ 기호, USD · EUR · GBP · KRW, 또는 달러 · 유로 · 파운드 · 원.',
     };
-  return { amount, unit: [...units][0] };
+  const unit = [...units][0];
+  const { ko, decimals } = UNITS[unit];
+  if (!fitsDenomination(body, scale, decimals)) {
+    const step = decimals ? `${10 ** -decimals}${ko}(소수점 아래 ${decimals}자리)` : `1${ko}`;
+    return {
+      error: `${ko} 금액은 ${step} 단위까지만 쓸 수 있어요. 그보다 작은 자릿수는 지우고 다시 써 주세요. k · million · 만 같은 단위를 붙였다면 곱한 뒤의 금액이 기준이에요.`,
+    };
+  }
+  return { amount, unit };
+}
+
+// Floats would let 14000.001 round to 14000.00, so precision is checked on the written digits:
+// after its multiplier (k · million · 만 · 억) the amount must be a whole number of the currency's
+// smallest unit. 14.000k USD and 14000.000 USD pass; 14000.001 USD does not.
+function fitsDenomination(body, scale, decimals) {
+  const shift = Math.round(Math.log10(scale));
+  const terms = [...body.replace(/[\s,]/g, '').matchAll(/(\d+)\.(\d+)(억|만)?/g)].map(
+    ([, whole, fraction, unit]) => ({
+      digits: BigInt(whole + fraction),
+      places: fraction.length - shift - (unit === '억' ? 8 : unit === '만' ? 4 : 0),
+    }),
+  );
+  const places = Math.max(decimals, ...terms.map(term => term.places));
+  const total = terms.reduce(
+    (sum, term) => sum + term.digits * 10n ** BigInt(places - term.places),
+    0n,
+  );
+  return total % 10n ** BigInt(places - decimals) === 0n;
 }
 
 function parseTime(raw) {
@@ -1919,6 +1953,17 @@ function parseDate(raw) {
   }
   if (!(month >= 1 && month <= 12) || !(day >= 1 && day <= MONTH_DAYS[month - 1])) {
     return { error: '달력에 없는 날짜예요. 월은 1–12, 일은 그 달의 날짜 범위로 써 주세요.' };
+  }
+  // February 29 without a year stays valid; with a year it must be a Gregorian leap year.
+  if (
+    year !== null &&
+    month === 2 &&
+    day === 29 &&
+    !((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0)
+  ) {
+    return {
+      error: `${year}년은 윤년이 아니라서 2월 29일이 없어요. ${year}년 2월은 28일까지이니 날짜나 연도를 다시 확인해 주세요.`,
+    };
   }
   return { month, day, year };
 }

@@ -15,3 +15,5 @@
 독립 임시 Git 저장소에서 공백이 든 경로의 포맷 위반을 PR 검사와 실제 커밋 훅이 검출했다. 자동 교정 뒤 재스테이징·커밋은 성공했다. 문법 오류 커밋은 차단했고 부분 스테이징 충돌 때 인덱스 및 작업 중 텍스트를 보존했다. pre-push 포맷 검사도 실패·교정 후 통과했다.
 
 22:51 KST GitHub의 기존 main 보호 규칙과 ruleset이 비어 있음을 확인했다. PR에서 Gate (format, unit tests), Renderer smoke (macOS arm64), Bundle (macOS arm64)의 세 상태 검사를 통과하도록 main에 적용했다.
+
+23:00 KST 첫 호스팅 검사. 첫 통합 스냅샷의 Linux 포맷·단위 검사는 통과했다. 새 홈 추천의 미연결을 렌더러 검사가 발견했다. macOS PR에서 electron-builder가 서명을 자동 생략한다는 로그도 확인했다. 원본 및 ZIP에서 동일한 서명 오류가 재현돼, 인증서나 비밀이 없는 읽기 전용 패키징 단계에서 명시적인 ad-hoc 서명을 허용하고 검증 실패 시 명령을 종료하도록 Claude가 수정했다. [실패를 포착한 검사](https://github.com/Jangmin-Lee/english-tutor/actions/runs/46270241250)

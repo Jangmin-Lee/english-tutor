@@ -105,11 +105,12 @@ function controls(web) {
     throw new Error(description + ' — ' + visible);
   }
   async function click(css) {
-    await until(
-      query(css) + '?.checkVisibility() && !' + query(css) + '.disabled',
-      'Expected enabled ' + css,
-    );
-    await run(query(css) + '.click()');
+    const target =
+      'Array.from(document.querySelectorAll(' +
+      JSON.stringify(css) +
+      ')).find(el=>el.checkVisibility() && !el.disabled)';
+    await until('Boolean(' + target + ')', 'Expected enabled ' + css);
+    await run(target + '.click()');
   }
   async function input(css, value) {
     await until(query(css) + '?.checkVisibility()', 'Expected field ' + css);
@@ -713,9 +714,14 @@ async function checkRetakes(web, ui, captures) {
 async function practice(web, ui, captures) {
   await checkHub(web, ui, captures);
   await checkMeetingTasks(web, ui, captures);
+  console.log('Verified home entry, draft resumption, meeting branches and the weekly goal.');
   await checkWritingTasks(web, ui, captures);
   await checkRetakes(web, ui, captures);
+  console.log(
+    'Verified writing revisions, per-attempt links, local recording and settings interruptions.',
+  );
   await checkRecallTasks(web, ui, captures);
+  console.log('Verified scheduled recall, expression transfer and numeric listening.');
   await openActivity(ui, 'clarify');
   await ui.input(wmField('question'), unfinished);
   await ui.click('[data-wl-back]');
@@ -839,6 +845,13 @@ async function checkPrecision(ui) {
           await ui.text('[data-wl-error]'),
           'Unreadable notation should prompt for correction',
         );
+      }
+      if (!repeat && i < 3 && kind !== 'time') {
+        const invalid = kind === 'date' ? '2027-02-29' : 'USD 0.001';
+        await ui.input('input[name=answer]', invalid);
+        await ui.click(recallAct('submit'));
+        assert.equal(await ui.count('[data-wl-result]'), 0, 'Retry invalid ' + kind + ' notation');
+        assert.ok(await ui.text('[data-wl-error]'));
       }
       const input = repeat
         ? references[i]

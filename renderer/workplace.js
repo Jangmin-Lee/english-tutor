@@ -8,6 +8,7 @@ import { icon } from './icons.js';
 import * as meetingsModule from './workplace-meetings.js';
 import * as studioModule from './workplace-studio.js';
 import * as recallModule from './workplace-recall.js';
+import { chooseJourney, reviewJourney } from './journey.js';
 
 const STORAGE_KEY = 'cadence:workplace:v1';
 
@@ -141,7 +142,9 @@ for (const group of GROUPS) {
 
 const HUB_CONTROLS = [
   'open',
+  'guide',
   'retry',
+  'next',
   'back',
   'review',
   'history',
@@ -523,12 +526,77 @@ function clearHandlers(element) {
   }
 }
 
+/* ---------- journey ---------- */
+
+// What the shell needs to suggest a next step and mark practised days: the same sanitized
+// read the hub opens with, handed over as copies that share nothing with a later read.
+export function getWorkplaceJourneyState() {
+  try {
+    const { store } = readStore();
+    const drafts = {};
+    for (const id of ACTIVITIES.keys()) {
+      if (hasOwn(store.drafts, id)) drafts[id] = JSON.parse(JSON.stringify(store.drafts[id]));
+    }
+    return { drafts, records: store.records.map(copyRecord) };
+  } catch (error) {
+    console.error('[workplace] journey state could not be read:', error);
+    return { drafts: {}, records: [] };
+  }
+}
+
+// The one task suggested above the full list. The journey picks it from the stored drafts and
+// records; the hub only accepts an activity ID it knows, so a bad pick leaves the list as it was.
+function guideId(store) {
+  try {
+    const choice = chooseJourney({ drafts: store.drafts, records: store.records });
+    const candidates =
+      typeof choice === 'string'
+        ? [choice]
+        : choice !== null && typeof choice === 'object'
+          ? [readOwn(choice, 'id'), readOwn(choice, 'activityId')]
+          : [];
+    return candidates.find(id => typeof id === 'string' && ACTIVITIES.has(id)) ?? '';
+  } catch (error) {
+    console.error('[workplace] journey suggestion failed:', error);
+    return '';
+  }
+}
+
+// Minutes: the learner's own verdict leads the review, ahead of the long notes and key answers.
+// Display order only; the stored record keeps the order it was saved in.
+function reviewRows(record) {
+  if (record.activityId !== 'minutes') return record.rows;
+  const own = record.rows.filter(row => row.label.includes('자기 점검'));
+  return own.length ? [...own, ...record.rows.filter(row => !own.includes(row))] : record.rows;
+}
+
+// The suggestion on a saved review. Without usable markup the review keeps its own actions.
+function nextStep(activityId) {
+  try {
+    const markup = reviewJourney(activityId);
+    return typeof markup === 'string' && markup.trim() ? markup : '';
+  } catch (error) {
+    console.error('[workplace] next-step suggestion failed:', error);
+    return '';
+  }
+}
+
 /* ---------- hub ---------- */
 
+// options.initialActivityId opens that activity straight away; anything else shows the list.
+// options.onRecordsChanged is called after the saved records change.
 export function mountWorkplace(root, options) {
   const host = options ?? {};
   const hostNotify = message => {
     if (typeof host.notify === 'function') host.notify(message);
+  };
+  const hostRecordsChanged = () => {
+    if (disposed || typeof host.onRecordsChanged !== 'function') return;
+    try {
+      host.onRecordsChanged();
+    } catch (error) {
+      console.error('[workplace] onRecordsChanged failed:', error);
+    }
   };
   const hostSpeak = text => {
     if (typeof host.speak === 'function') host.speak(text);
@@ -596,10 +664,21 @@ export function mountWorkplace(root, options) {
       hostNotify(message);
     };
 
+    const records = store.records.map(copyRecord);
+    // A task opened from the record it builds on: that record leads the list and is named in
+    // preferredSourceId, the exact record the learner was reading and never just the newest.
+    // sourceRecordId is the earlier name for the same value. The module's own draft still wins.
+    const lead = current.sourceId
+      ? records.findIndex(record => record.id === current.sourceId)
+      : -1;
+    if (lead > 0) records.unshift(...records.splice(lead, 1));
+
     return {
       saved,
       sessions: readSessions(host.sessions),
-      records: store.records.map(copyRecord),
+      records,
+      preferredSourceId: current.sourceId,
+      sourceRecordId: current.sourceId,
       draft: hasOwn(store.drafts, current.id)
         ? JSON.parse(JSON.stringify(store.drafts[current.id]))
         : {},
@@ -648,6 +727,7 @@ export function mountWorkplace(root, options) {
         });
         if (!kept) hostNotify('기기 저장 공간이 부족해 이번 기록을 보관하지 못했어요.');
         go(kept ? { name: 'review', id: record.id } : { name: 'review', unsaved: record });
+        if (kept) hostRecordsChanged();
         return true;
       },
 
@@ -687,21 +767,31 @@ export function mountWorkplace(root, options) {
     };
   }
 
-  function openActivity(id) {
+  // sourceId: the saved record the learner came from, when the task builds on it.
+  function openActivity(id, sourceId = '') {
     const activity = ACTIVITIES.get(id);
     if (!activity || disposed) return;
     closeActivity();
+    const source = sourceId ? findRecord(sourceId) : undefined;
     screen = { name: 'activity', id };
     pending = null;
     view.dataset.wlView = 'activity';
-    view.innerHTML = activityFrame(activity);
+    view.innerHTML = activityFrame(activity, source);
     // Always a new element: handlers a module left on an old root cannot fire again.
     const body = document.createElement('div');
     body.className = 'wl-body';
     body.dataset.wlRoot = '';
     body.dataset.wlActivity = id;
     view.append(body);
-    const current = { id, root: body, cleanup: null, live: true, closing: false, done: false };
+    const current = {
+      id,
+      root: body,
+      cleanup: null,
+      live: true,
+      closing: false,
+      done: false,
+      sourceId: source ? source.id : '',
+    };
     session = current;
     try {
       const mount = activity.group.mount;
@@ -842,6 +932,7 @@ export function mountWorkplace(root, options) {
     hostNotify(request.kind === 'all' ? '기록을 모두 삭제했어요.' : '기록을 삭제했어요.');
     if (screen.name === 'review') go({ name: store.records.length ? 'history' : 'hub' });
     else repaint('h1');
+    hostRecordsChanged();
   }
 
   // A record the device refused stays on screen until it is saved or the learner leaves.
@@ -861,6 +952,21 @@ export function mountWorkplace(root, options) {
     screen = { name: 'review', id: record.id };
     hostNotify('기록을 보관했어요.');
     repaint('h1');
+    hostRecordsChanged();
+  }
+
+  // The suggested next task on a saved review. A record still waiting to be saved leads
+  // nowhere, because leaving that screen would lose it.
+  function openNext(targetId) {
+    if (screen.name !== 'review' || screen.unsaved) return;
+    if (!ACTIVITIES.has(targetId)) {
+      go({ name: 'hub' });
+      return;
+    }
+    const record = findRecord(screen.id);
+    // Revising straight after reading an email starts from that email.
+    const builds = targetId === 'revision' && record?.activityId === 'email';
+    openActivity(targetId, builds ? record.id : '');
   }
 
   /* ----- events ----- */
@@ -871,7 +977,10 @@ export function mountWorkplace(root, options) {
     if (!control || !view.contains(control) || control.closest('[data-wl-root]')) return;
     const data = control.dataset;
     if (data.wlOpen !== undefined) openActivity(data.wlOpen);
+    else if (data.wlGuide !== undefined)
+      openActivity(data.wlGuide); // unknown IDs stop in openActivity
     else if (data.wlRetry !== undefined) openActivity(data.wlRetry);
+    else if (data.wlNext !== undefined) openNext(data.wlNext);
     else if (data.wlBack !== undefined)
       go({ name: 'hub' }, screen.name === 'activity' ? `[data-wl-open="${screen.id}"]` : '');
     else if (data.wlReview !== undefined) go({ name: 'review', id: data.wlReview });
@@ -1010,6 +1119,31 @@ export function mountWorkplace(root, options) {
     </li>`;
   }
 
+  // One suggested task above the list, worded from what is actually stored for that activity.
+  // It is not a catalogue entry: data-wl-guide, never data-wl-open.
+  function guideView(stats) {
+    const id = guideId(store);
+    if (!id) return '';
+    const activity = ACTIVITIES.get(id);
+    const stat = stats.get(id);
+    const resume = hasOwn(store.drafts, id);
+    const label = resume ? '이어서 하기' : '시작하기';
+    const reason = resume
+      ? '작성 중이던 초안이 저장되어 있어요.'
+      : stat
+        ? `최근 연습 ${formatWith(dayFormat, stat.latest)} · 완료 ${stat.count}회`
+        : store.records.length
+          ? '아직 해 보지 않은 연습이에요.'
+          : '첫 연습으로 시작해 보세요.';
+    return `<section class="wl-panel wl-guide" aria-label="추천 연습">
+        <div class="wl-row">
+          <p><strong>추천 · ${esc(activity.title)}</strong> <span class="wl-note" id="wl-guide-reason">${esc(reason)}</span></p>
+          <button type="button" class="wl-primary" data-wl-guide="${esc(id)}"
+            aria-label="${esc(activity.title)} ${label}" aria-describedby="wl-guide-reason">${label}${icon('arrow-right', 16)}</button>
+        </div>
+      </section>`;
+  }
+
   function hubView() {
     const stats = activityStats(store.records);
     const recent = store.records.slice(0, LIMIT.recent);
@@ -1019,6 +1153,7 @@ export function mountWorkplace(root, options) {
         <p>회의, 글쓰기, 기억 연습 열 가지를 눌러서 바로 시작합니다. 자동 채점 없이 내 답변과 점검 내용만 이 기기에 남깁니다.</p>
       </header>
       ${storageNotice()}
+      ${guideView(stats)}
       <nav class="wl-jump" aria-label="연습 묶음으로 이동">
         ${GROUPS.map(
           group => `<button type="button" class="wl-jump-link" data-wl-jump="${esc(group.id)}">${esc(group.title)}
@@ -1044,7 +1179,17 @@ export function mountWorkplace(root, options) {
       </section>`;
   }
 
-  function activityFrame(activity) {
+  // The record a task was opened from is handed over as preferredSourceId and selected by the
+  // task itself, so there is nothing to ask of the learner. Only a draft already in progress,
+  // which opens first and is never replaced, needs a pointer back to the record they came from.
+  function sourceGuide(activity, source) {
+    if (!source || !hasOwn(store.drafts, activity.id)) return '';
+    const name = `「${source.title}」 · ${formatWith(dateTimeFormat, source.date)}`;
+    const text = `작성 중이던 초안을 먼저 열었어요. 방금 본 기록으로 바꾸려면 아래에서 고칠 글을 이 기록으로 골라 주세요: ${name}`;
+    return `<p class="wl-note wl-notice" data-wl-source="${esc(source.id)}">${esc(text)}</p>`;
+  }
+
+  function activityFrame(activity, source) {
     return `${backButton()}
       <header class="wl-activity-head">
         <p class="wl-kicker">${esc(activity.group.title)}</p>
@@ -1053,7 +1198,8 @@ export function mountWorkplace(root, options) {
           <p class="wl-activity-english" lang="en">${esc(activity.english)}</p>
         </div>
         <p class="wl-activity-skill">${esc(activity.skill)}</p>
-      </header>`;
+      </header>
+      ${sourceGuide(activity, source)}`;
   }
 
   function linkedRecord(label, records, missing) {
@@ -1072,12 +1218,15 @@ export function mountWorkplace(root, options) {
     const activity = ACTIVITIES.get(record.activityId);
     const source = record.sourceId ? findRecord(record.sourceId) : null;
     const revisions = unsaved ? [] : store.records.filter(item => item.sourceId === record.id);
+    // The suggestion waits until the record is on the device; until then retrying stays the main action.
+    const next = unsaved ? '' : nextStep(activity.id);
     return `${backButton()}
       <article class="wl-review" data-wl-record="${esc(record.id)}" aria-labelledby="wl-review-title">
         <header class="wl-review-head">
           <p class="wl-kicker">${esc(activity.group.title)} · ${esc(activity.title)}</p>
           <h1 id="wl-review-title" tabindex="-1">${esc(record.title)}</h1>
           <p class="wl-review-date"><time datetime="${esc(record.date)}">${esc(formatWith(dateTimeFormat, record.date))}</time> 완료</p>
+          ${next ? `<p class="wl-note wl-review-cue">연습한 것 · ${esc(activity.skill)}</p>` : ''}
         </header>
         ${
           unsaved
@@ -1087,9 +1236,10 @@ export function mountWorkplace(root, options) {
         </div>`
             : ''
         }
+        ${next}
         ${record.sourceId ? linkedRecord('원본 기록', source ? [source] : [], '삭제되어 더 이상 볼 수 없어요.') : ''}
         ${revisions.length ? linkedRecord('이 기록을 바탕으로 한 기록', revisions, '') : ''}
-        <dl class="wl-rows">${record.rows
+        <dl class="wl-rows">${reviewRows(record)
           .map(
             row => `<div class="wl-rows-item">
           <dt>${esc(row.label)}</dt><dd>${esc(row.text)}</dd></div>`,
@@ -1100,8 +1250,9 @@ export function mountWorkplace(root, options) {
           <p class="wl-note">자동 채점은 하지 않아요. 연습하며 남긴 답변과 점검 내용을 그대로 보여 줍니다.</p>
         </div>
         <div class="wl-review-actions">
-          <button type="button" class="wl-primary" data-wl-retry="${esc(activity.id)}">${icon('repeat', 16)}이 연습 다시 하기</button>
+          <button type="button" class="${next ? 'wl-secondary' : 'wl-primary'}" data-wl-retry="${esc(activity.id)}">${icon('repeat', 16)}이 연습 다시 하기</button>
           <button type="button" class="wl-secondary" data-wl-history="${esc(activity.id)}">${icon('history', 16)}지난 기록 보기</button>
+          <button type="button" class="wl-secondary" data-wl-back>${icon('arrow-left', 16)}목록으로</button>
           ${unsaved ? '' : `<span class="wl-review-delete">${recordDeleteTool(record, '이 기록 삭제')}</span>`}
         </div>
       </article>`;
@@ -1147,7 +1298,10 @@ export function mountWorkplace(root, options) {
       }`;
   }
 
-  paint();
+  // Only a known activity opens directly; a missing or unknown ID shows the full list.
+  const initial = host.initialActivityId;
+  if (typeof initial === 'string' && ACTIVITIES.has(initial)) openActivity(initial);
+  else paint();
 
   return function unmountWorkplace() {
     if (disposed) return;

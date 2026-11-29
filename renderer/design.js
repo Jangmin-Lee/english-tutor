@@ -1,4 +1,5 @@
 import { icon } from './icons.js';
+import { homeJourney } from './journey.js';
 
 /* ---------- helpers ---------- */
 
@@ -68,10 +69,22 @@ const weekDots = weekDays => `
 
 /* ---------- shell ---------- */
 
-export function shellView({ page, dateLabel, goal, weekDays, weekCount } = {}) {
+/* The sidebar week on its own, so the shell can redraw it without touching the page. */
+export function railWeekView({ goal, weekDays, weekCount } = {}) {
   const goalDays = Math.min(7, Math.max(1, Math.round(num(goal, 1))));
   const count = Math.max(0, Math.round(num(weekCount)));
 
+  return `<section class="cd-rail-week" aria-label="이번 주 연습">
+        <div class="cd-rail-week-head">
+          <span class="cd-rail-week-title">이번 주 연습</span>
+          <span class="cd-rail-week-count"><strong>${count}</strong> / ${goalDays}일</span>
+        </div>
+        ${weekDots(weekDays)}
+        <p class="cd-rail-week-note">${weekGoalText(count, goalDays)}</p>
+      </section>`;
+}
+
+export function shellView({ page, dateLabel, goal, weekDays, weekCount } = {}) {
   const navButton = (item, variant) => `
     <button type="button" class="cd-${variant}-item" data-nav="${item.key}"${
       page === item.key ? ' aria-current="page"' : ''
@@ -90,14 +103,7 @@ export function shellView({ page, dateLabel, goal, weekDays, weekCount } = {}) {
     </nav>
 
     <div class="cd-rail-foot">
-      <section class="cd-rail-week" aria-label="이번 주 연습">
-        <div class="cd-rail-week-head">
-          <span class="cd-rail-week-title">이번 주 연습</span>
-          <span class="cd-rail-week-count"><strong>${count}</strong> / ${goalDays}일</span>
-        </div>
-        ${weekDots(weekDays)}
-        <p class="cd-rail-week-note">${weekGoalText(count, goalDays)}</p>
-      </section>
+      ${railWeekView({ goal, weekDays, weekCount })}
 
       <button type="button" class="cd-rail-item cd-rail-settings" data-action="settings">
         ${icon('settings', 18)}
@@ -179,53 +185,21 @@ function scenarioCard(scenario, bookmarks) {
 
 /* ---------- home ---------- */
 
-function heroBlock(featured) {
-  if (!featured) {
-    return `
-<section class="cd-hero" aria-label="추천 세션">
-  <div class="cd-hero-media" aria-hidden="true"></div>
-  <div class="cd-hero-copy">
-    <p class="cd-hero-eyebrow">${icon('sparkles', 15)}오늘의 연습</p>
-    <h2 class="cd-hero-title">말해 볼 장면을 골라 보세요</h2>
-    <p class="cd-hero-goal">회의, 면접, 일상 대화 중에서 지금 필요한 상황을 선택할 수 있습니다.</p>
-    <button type="button" class="cd-hero-cta" data-nav="explore">${icon('compass', 18)}시나리오 둘러보기</button>
-  </div>
-</section>`;
-  }
+/* A lesson generated from the learner's own answers has no scenario card, so it keeps a way in here. */
+function lessonBlock(lesson) {
+  if (!lesson || !lesson.id || !lesson.title) return '';
 
-  const minutes = num(featured.minutes);
   return `
-<section class="cd-hero" aria-label="오늘의 추천 세션">
-  <div class="cd-hero-media" aria-hidden="true"></div>
-  <div class="cd-hero-copy">
-    <p class="cd-hero-eyebrow">${icon('sparkles', 15)}오늘의 추천 세션</p>
-    <h2 class="cd-hero-title">${esc(featured.title)}</h2>
-    ${featured.english ? `<p class="cd-hero-english" lang="en">${esc(featured.english)}</p>` : ''}
-    ${
-      featured.goal
-        ? `<p class="cd-hero-goal"><span class="sr-only">연습 목표: </span>${esc(featured.goal)}</p>`
-        : ''
-    }
-    <ul class="cd-hero-meta">
-      ${minutes > 0 ? `<li>${icon('clock', 15)}${minutes}분</li>` : ''}
-      ${featured.category ? `<li>${icon('message-circle', 15)}${esc(featured.category)}</li>` : ''}
-      ${featured.level ? `<li>${icon('signal', 15)}${esc(featured.level)}</li>` : ''}
-    </ul>
-    <button type="button" class="cd-hero-cta" data-start="${esc(featured.id)}">${icon('mic', 18)}지금 말하기 시작</button>
+<section class="cd-section" aria-labelledby="cd-lesson-title">
+  <div class="cd-section-head">
+    <div>
+      <h2 id="cd-lesson-title">내 답변으로 만든 맞춤 수업</h2>
+      <p>${esc(lesson.title)}${lesson.goal ? ` · ${esc(lesson.goal)}` : ''}</p>
+    </div>
+    <button type="button" class="cd-link" data-start="${esc(lesson.id)}" aria-label="${esc(lesson.title)} 수업 시작">수업 시작${icon('arrow-right', 16)}</button>
   </div>
 </section>`;
 }
-
-/* One row into the workplace hub; styled in workplace.css. */
-const workplaceEntry = () => `
-<button type="button" class="wl-home" data-nav="workplace">
-  <span class="wl-home-mark">${icon('briefcase', 21)}</span>
-  <span class="wl-home-copy">
-    <span class="wl-home-title">업무 영어 연습</span>
-    <span class="wl-home-desc">인수인계 브리핑, 이메일 초안, 숫자·날짜 전달까지 업무 과제 열 가지를 바로 시작합니다.</span>
-  </span>
-  <span class="wl-home-go"><span>열기</span>${icon('arrow-right', 16)}</span>
-</button>`;
 
 function dailyBlock(phrase, saved) {
   if (!phrase || !phrase.text) return '';
@@ -289,7 +263,10 @@ function weekBlock({ weekDays, weekCount, goal, saved, sessions }) {
 }
 
 export function homeView({
+  suggestion,
+  dateLabel,
   featured,
+  lesson,
   scenarios,
   phrase,
   saved,
@@ -304,19 +281,9 @@ export function homeView({
 
   return `
 <div class="cd-view cd-home">
-  <div class="cd-topline">
-    ${heading('영어 연습 스튜디오', '회의 상황을 말과 글로 연습하고, 내 답변을 리뷰하세요.')}
-    <div class="cd-quick" role="group" aria-label="바로 가기">
-      <button type="button" class="cd-button cd-button--line" data-nav="meeting" data-mode="speaking">${icon('mic', 17)}Speaking 연습</button>
-      <button type="button" class="cd-button cd-button--line" data-nav="meeting" data-mode="writing">${icon('keyboard', 17)}Writing 연습</button>
-      <button type="button" class="cd-button cd-button--solid" data-start="free-chat">${icon('messages-square', 17)}자유대화 시작</button>
-      <button type="button" class="cd-button cd-button--line" data-nav="learning">${icon('target', 17)}맞춤 학습</button>
-    </div>
-  </div>
+  ${homeJourney({ suggestion, dateLabel, featured })}
 
-  ${heroBlock(featured)}
-
-  ${workplaceEntry()}
+  ${lessonBlock(lesson)}
 
   ${
     firstThree.length

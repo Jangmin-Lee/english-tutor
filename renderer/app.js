@@ -1,12 +1,13 @@
 import { icon } from './icons.js';
 import { scenarios, expressions, freeConversation } from './scenarios.js';
 import { meetingBriefs } from './meeting-data.js';
-import { shellView, heading, homeView, exploreView } from './design.js';
+import { shellView, railWeekView, heading, homeView, exploreView } from './design.js';
 import { mountPractice } from './practice.js';
 import { createVoicePlayer, narratorLabel, voiceId } from './voice.js';
 import { showNotebook, showHistory, showSavedMeetingReview } from './review.js';
 import { createLearningController } from './learning-controller.js';
-import { mountWorkplace } from './workplace.js';
+import { mountWorkplace, getWorkplaceJourneyState } from './workplace.js';
+import { chooseJourney } from './journey.js';
 
 const app = document.querySelector('#app');
 const modalLayer = document.querySelector('#modal-layer');
@@ -80,7 +81,8 @@ function persist() {
   }
 }
 
-function weekProgress() {
+// A day counts once, however many conversations or workplace tasks were finished on it.
+function weekProgress(workplaceRecords = []) {
   const now = new Date();
   const monday = new Date(
     now.getFullYear(),
@@ -88,6 +90,7 @@ function weekProgress() {
     now.getDate() - ((now.getDay() + 6) % 7),
   );
   const practiced = new Set(state.sessions.map(s => new Date(s.date).toDateString()));
+  for (const record of workplaceRecords) practiced.add(new Date(record.date).toDateString());
   const weekDays = ['월', '화', '수', '목', '금', '토', '일'].map((label, index) => {
     const day = new Date(monday);
     day.setDate(monday.getDate() + index);
@@ -98,6 +101,17 @@ function weekProgress() {
     };
   });
   return { weekDays, weekCount: weekDays.filter(day => day.active).length };
+}
+
+// Saved workplace records changed while the hub is open: only the sidebar week is redrawn,
+// so the review or list on screen keeps its place and focus.
+function refreshWeekRail() {
+  const rail = app.querySelector('.cd-rail-week');
+  if (rail)
+    rail.outerHTML = railWeekView({
+      goal: state.goal,
+      ...weekProgress(getWorkplaceJourneyState().records),
+    });
 }
 
 function dailyExpression() {
@@ -188,11 +202,13 @@ function render(next = page, scenarioId, requestedMode) {
   workplaceCleanup = undefined;
   voicePlayer.stop();
   page = next;
+  // Read after the cleanups above, so a draft saved while leaving an activity is included.
+  const workplace = getWorkplaceJourneyState();
   const context = {
     page,
     dateLabel: todayFormat.format(new Date()),
     goal: state.goal,
-    ...weekProgress(),
+    ...weekProgress(workplace.records),
   };
   app.innerHTML = shellView(context);
   const main = app.querySelector('#page-content');
@@ -213,7 +229,9 @@ function render(next = page, scenarioId, requestedMode) {
       )[0];
     main.innerHTML = homeView({
       ...context,
+      suggestion: chooseJourney({ drafts: workplace.drafts, records: workplace.records }),
       featured,
+      lesson: suggested.includes(featured) ? featured : undefined,
       scenarios,
       phrase: dailyExpression(),
       saved: state.saved,
@@ -231,6 +249,8 @@ function render(next = page, scenarioId, requestedMode) {
       speak,
       notify: toast,
       stopSpeech: () => voicePlayer.stop(),
+      initialActivityId: scenarioId,
+      onRecordsChanged: refreshWeekRail,
     });
   } else if (page === 'saved-review') {
     savedReviewId = scenarioId || savedReviewId;
@@ -331,7 +351,8 @@ app.addEventListener('click', event => {
   const { nav, start, bookmark, category: filter, action } = el.dataset;
   if (nav) {
     if (nav === 'explore') category = '전체';
-    render(nav, undefined, el.dataset.mode);
+    // A journey target only travels to the workplace hub, which opens it if it is a known activity.
+    render(nav, nav === 'workplace' ? el.dataset.journeyId : undefined, el.dataset.mode);
     return;
   }
   if (start) {
