@@ -1,0 +1,23 @@
+# Both hooks run the Prettier that npm ci installed from package-lock.json.
+# Everything is local: nothing is downloaded when the hooks are installed or run.
+minimum_pre_commit_version: '3.2.0'
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: local
+    hooks:
+      # Rewrites only the staged files it is handed. Fixes are left unstaged for review.
+      - id: prettier
+        name: Prettier (format staged files)
+        language: system
+        entry: node scripts/format.cjs --write
+        types: [text]
+        stages: [pre-commit]
+      # Same whole-worktree check as the CI gate, before the push leaves the machine.
+      - id: prettier-check
+        name: Prettier (check whole worktree)
+        language: system
+        entry: node scripts/format.cjs --check
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

@@ -1,0 +1,1378 @@
+/* ==========================================================================
+   Cadence — 업무 영어 연습
+   Home entry, hub, activity frame, standalone review, and the shared .wl- kit
+   the three activity modules render with. Loaded last; reuses the :root tokens
+   from app.css. Layout responds to the hub's own width (container `wl`).
+   ========================================================================== */
+
+/* Tab bar: seven equal columns now (learning.css sets the column model).
+   A four-character label still fits at 360px; below 375px it tightens rather
+   than truncating. */
+@media (max-width: 899px) {
+  .cd-tab-item {
+    gap: 2px;
+  }
+}
+
+@media (max-width: 374px) {
+  .cd-tab-item {
+    font-size: 10.5px;
+    letter-spacing: -0.05em;
+  }
+}
+
+/* ==========================================================================
+   Home entry
+   ========================================================================== */
+
+.wl-home {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 18px 14px 14px;
+  border: 1px solid var(--cd-line);
+  border-radius: 18px;
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+  text-align: left;
+  box-shadow: var(--cd-shadow-1);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.wl-home:hover {
+  border-color: #c9c5b8;
+  box-shadow: var(--cd-shadow-2);
+}
+
+.wl-home-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--cd-teal-800);
+  color: var(--cd-mint);
+}
+
+.wl-home-copy {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.wl-home-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.wl-home-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cd-ink-2);
+}
+
+.wl-home-go {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--cd-teal-600);
+  transition: gap 0.15s;
+}
+
+.wl-home:hover .wl-home-go {
+  gap: 9px;
+}
+
+@container cd-view (max-width: 479px) {
+  .wl-home-go span {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Hub scaffold
+   ========================================================================== */
+
+.wl {
+  container: wl / inline-size;
+  min-width: 0;
+  color: var(--cd-ink);
+}
+
+.wl :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+
+.wl :where(button, input, select, textarea) {
+  font: inherit;
+}
+
+.wl :where(button, summary, select) {
+  cursor: pointer;
+}
+
+.wl :where(svg) {
+  flex: none;
+}
+
+/* Headings are focused by script after a view change; they are not controls. */
+.wl :where(h1, h2)[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Two classes so the shared .wl-note role further down cannot mute it. */
+.wl-note.wl-notice {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--cd-warm-soft);
+  box-shadow: inset 0 0 0 1px var(--cd-warm-line);
+  color: #6f3412;
+  font-weight: 600;
+}
+
+/* Group shortcuts: only while the three groups are stacked. */
+.wl-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.wl-jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #c4c0b4;
+  border-radius: 99px;
+  background: var(--cd-surface);
+  color: var(--cd-ink-2);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.wl-jump-link:hover {
+  border-color: var(--cd-teal-600);
+  color: var(--cd-ink);
+}
+
+.wl-jump-link span {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-ink-3);
+}
+
+/* Groups ---------------------------------------------------------------------
+   Each group is a desk folder: a serif tab on a ruled sheet. Stacked sheets
+   on narrow and midsize widths, three folders side by side when wide.
+   ------------------------------------------------------------------------ */
+
+.wl-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+
+.wl-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.wl-group-tab {
+  padding: 5px 16px 4px;
+  border-radius: 12px 12px 0 0;
+  background: var(--cd-teal-800);
+  color: var(--cd-mint-bright);
+  font-family: var(--cd-serif);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.wl-group-sheet {
+  flex: 1;
+  align-self: stretch;
+  overflow: hidden;
+  border: 1px solid var(--cd-line);
+  border-top: 3px solid var(--cd-teal-800);
+  border-radius: 0 20px 20px 20px;
+  background: var(--cd-surface);
+  box-shadow: var(--cd-shadow-1);
+}
+
+.wl-group-head {
+  padding: 16px 18px 14px;
+}
+
+.wl-group-head h2 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 112px;
+}
+
+.wl-group-head p {
+  margin-top: 3px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cd-ink-2);
+}
+
+.wl-list {
+  padding: 0;
+  list-style: none;
+}
+
+.wl-item {
+  border-top: 1px solid var(--cd-line);
+}
+
+/* Activity entry: one button starts (or resumes) the activity. */
+.wl-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 12px 14px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--cd-ink);
+  text-align: left;
+  scroll-margin: 76px 0 104px;
+  transition: background-color 0.15s;
+}
+
+.wl-entry:hover {
+  background: rgba(12, 95, 94, 0.05);
+}
+
+/* The sheet clips its corners, so the ring is drawn inside the row. */
+.wl-entry:focus-visible {
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.wl-entry-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cd-mint-soft);
+  color: var(--cd-teal-800);
+}
+
+.wl-entry-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wl-entry-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.wl-entry-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.wl-entry-english {
+  font-family: var(--cd-serif);
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--cd-ink-2);
+}
+
+.wl-entry-skill {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--cd-ink-2);
+}
+
+.wl-entry-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-ink-3);
+}
+
+.wl-chip {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: var(--cd-warm-soft);
+  box-shadow: inset 0 0 0 1px var(--cd-warm-line);
+  color: var(--cd-warm);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.wl-entry-go {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 40px;
+  color: var(--cd-teal-600);
+  transition: transform 0.15s;
+}
+
+.wl-entry:hover .wl-entry-go {
+  transform: translateX(3px);
+}
+
+/* Saved draft: stated under its entry, with its own delete control. */
+.wl-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 16px 14px 70px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 12px;
+  background: var(--cd-warm-soft);
+  box-shadow: inset 0 0 0 1px var(--cd-warm-line);
+  color: #6f3412;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.wl-draft-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* Small controls: delete, confirm, cancel. */
+.wl-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid var(--cd-line-strong);
+  border-radius: 10px;
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.wl-mini:hover {
+  border-color: var(--cd-ink-2);
+  background: rgba(16, 32, 31, 0.05);
+}
+
+.wl-mini--danger {
+  border-color: #d9a39c;
+  color: var(--cd-danger);
+}
+
+.wl-mini--danger:hover {
+  border-color: var(--cd-danger);
+  background: #fdf0ee;
+}
+
+@media (pointer: coarse) {
+  .wl-mini {
+    min-height: 44px;
+  }
+}
+
+.wl-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cd-ink);
+}
+
+.wl-draft .wl-confirm {
+  flex: 1;
+  justify-content: space-between;
+  color: inherit;
+}
+
+/* Midsize: a ledger line per activity — name, then the skill it trains. */
+@container wl (min-width: 640px) and (max-width: 999.98px) {
+  .wl-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    padding: 16px 22px 14px;
+  }
+
+  .wl-group-head p {
+    margin-top: 0;
+  }
+
+  .wl-entry {
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px 12px 22px;
+  }
+
+  .wl-entry-text {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 2px 20px;
+  }
+
+  .wl-entry-name {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .wl-entry-state {
+    grid-column: 2;
+    margin-top: 0;
+  }
+
+  .wl-draft {
+    margin-left: 76px;
+  }
+}
+
+/* Wide: three folders side by side, equal height, nothing to jump to. */
+@container wl (min-width: 1000px) {
+  .wl-jump {
+    display: none;
+  }
+
+  .wl-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@container wl (max-width: 479px) {
+  .wl-entry {
+    padding-left: 14px;
+  }
+
+  .wl-entry-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .wl-draft {
+    margin: 0 12px 12px 14px;
+  }
+}
+
+/* Recent attempts + record lists ---------------------------------------------- */
+
+.wl-recent {
+  margin-top: 32px;
+}
+
+.wl-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  margin-bottom: 10px;
+}
+
+.wl-recent-head h2 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.wl-link {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  min-height: 40px;
+  margin-right: -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cd-teal-600);
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wl-link:hover {
+  background: var(--cd-mint-soft);
+  color: var(--cd-teal-800);
+}
+
+.wl-link-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.wl-records {
+  padding: 0;
+  list-style: none;
+}
+
+.wl-record {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--cd-line);
+  border-radius: 16px;
+  background: var(--cd-surface);
+}
+
+.wl-record-open {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 12px 12px 16px;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--cd-ink);
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.wl-record-open:hover {
+  background: rgba(12, 95, 94, 0.05);
+}
+
+.wl-record-open > svg {
+  color: var(--cd-ink-3);
+}
+
+.wl-record-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wl-record-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.wl-record-meta {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-ink-3);
+}
+
+.wl-record-preview {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--cd-ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.wl-record-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  max-width: 60%;
+  padding: 8px 10px 8px 0;
+}
+
+.wl-records--recent {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+
+.wl-records--full {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-width: 60rem;
+}
+
+@container wl (max-width: 479px) {
+  .wl-records--full .wl-record {
+    flex-direction: column;
+  }
+
+  .wl-records--full .wl-record-tools {
+    justify-content: flex-end;
+    max-width: none;
+    padding: 0 10px 10px;
+  }
+}
+
+/* ==========================================================================
+   Activity frame, review, history
+   ========================================================================== */
+
+.wl-top {
+  margin-bottom: 8px;
+}
+
+.wl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-left: -8px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cd-ink-2);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.wl-back:hover {
+  background: rgba(16, 32, 31, 0.06);
+  color: var(--cd-ink);
+}
+
+.wl-kicker {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cd-teal-600);
+}
+
+.wl-activity-head {
+  display: grid;
+  gap: 2px;
+  max-width: 58rem;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cd-line);
+}
+
+.wl-activity-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+}
+
+.wl-activity-title h1,
+.wl-review-head h1 {
+  font-size: clamp(24px, 2.2vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.wl-activity-english {
+  font-family: var(--cd-serif);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--cd-ink-2);
+}
+
+.wl-activity-skill {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--cd-ink-2);
+}
+
+/* Standalone review ---------------------------------------------------------- */
+
+.wl-review {
+  max-width: 54rem;
+}
+
+.wl-review-head {
+  display: grid;
+  gap: 2px;
+}
+
+.wl-review-date {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-ink-3);
+}
+
+.wl-unsaved {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.wl-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 3px solid var(--cd-teal-600);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cd-ink-2);
+}
+
+.wl-origin-label {
+  font-weight: 800;
+  color: var(--cd-ink);
+}
+
+.wl-inline-link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--cd-teal-600);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.wl-inline-link:hover {
+  color: var(--cd-teal-800);
+}
+
+.wl-rows {
+  margin-top: 18px;
+  border-top: 1px solid var(--cd-ink);
+}
+
+.wl-rows-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cd-line);
+}
+
+.wl-rows dt {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--cd-teal-600);
+}
+
+/* Answers are kept as typed: line breaks stay, long strings wrap. */
+.wl-rows dd {
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@container wl (min-width: 640px) {
+  .wl-rows-item {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+
+  .wl-rows dt {
+    padding-top: 2px;
+  }
+}
+
+.wl-review-notes {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.wl-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.wl-review-actions .wl-review-delete {
+  display: flex;
+  margin-left: auto;
+}
+
+@container wl (max-width: 479px) {
+  .wl-review-actions > :where(.wl-primary, .wl-secondary) {
+    flex: 1 1 100%;
+  }
+}
+
+/* History -------------------------------------------------------------------- */
+
+.wl-history-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  max-width: 60rem;
+  margin-bottom: 14px;
+}
+
+.wl-history-filter {
+  flex: 0 1 20rem;
+}
+
+/* ==========================================================================
+   Shared kit — everything an activity module renders inside .wl-body
+   Contract classes: .wl-panel .wl-stack .wl-row .wl-field .wl-options
+   .wl-prompt .wl-example .wl-note .wl-error .wl-primary .wl-secondary
+   Element defaults sit in :where() so the classes always win.
+   ========================================================================== */
+
+.wl-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 58rem;
+  font-size: 15.5px;
+  line-height: 1.65;
+  accent-color: var(--cd-teal-800);
+}
+
+.wl-body :where(h2) {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.wl-body :where(h3) {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.wl-body :where(h4) {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--cd-teal-600);
+}
+
+.wl-body :where(ul, ol) {
+  padding-left: 1.3em;
+}
+
+.wl-body :where(li + li) {
+  margin-top: 4px;
+}
+
+.wl-body :where(dt) {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--cd-teal-600);
+}
+
+.wl-body :where(dd + dt) {
+  margin-top: 10px;
+}
+
+.wl-body :where(strong, b) {
+  font-weight: 800;
+}
+
+.wl-body :where(small) {
+  font-size: 13px;
+  color: var(--cd-ink-3);
+}
+
+.wl-body :where(mark, ins) {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--cd-mint-soft);
+  color: inherit;
+  text-decoration: none;
+}
+
+.wl-body :where(del) {
+  color: var(--cd-ink-3);
+}
+
+.wl-body :where(hr) {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--cd-line);
+}
+
+.wl-body :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.wl-body :where(th, td) {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--cd-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wl-body :where(th) {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cd-teal-600);
+}
+
+.wl-body :where(progress) {
+  width: 100%;
+  height: 8px;
+}
+
+.wl-body :where(fieldset) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wl-body :where(legend) {
+  padding: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.wl-body :where(label) {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Reference answers stay closed until the learner asks for them. */
+.wl-body :where(details) {
+  border-top: 1px solid var(--cd-line);
+  border-bottom: 1px solid var(--cd-line);
+}
+
+.wl-body :where(summary) {
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--cd-teal-600);
+}
+
+.wl-body :where(details > :last-child:not(summary)) {
+  margin-bottom: 14px;
+}
+
+/* Plain wrappers still get a reading rhythm; the layout classes set their own. */
+.wl-body
+  :where(div, section, article, form, fieldset, header, footer, aside, blockquote):where(
+    :not(.wl-panel, .wl-stack, .wl-row, .wl-options, [style])
+  )
+  > :where(* + *) {
+  margin-top: 12px;
+}
+
+/* Layout ----------------------------------------------------------------------- */
+
+.wl-panel,
+.wl-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wl-panel {
+  padding: clamp(18px, 3cqi, 26px);
+  border: 1px solid var(--cd-line);
+  border-radius: 20px;
+  background: var(--cd-surface);
+}
+
+:is(.wl-panel, .wl-stack) > :where(button, a) {
+  justify-self: start;
+}
+
+.wl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.wl-row > :where(.wl-field) {
+  flex: 1 1 14rem;
+}
+
+/* Text roles --------------------------------------------------------------------- */
+
+.wl-prompt {
+  font-family: var(--cd-serif);
+  font-size: clamp(18px, 16px + 0.6cqi, 21px);
+  font-weight: 500;
+  line-height: 1.55;
+  word-break: normal;
+  text-wrap: pretty;
+  color: var(--cd-ink);
+}
+
+.wl-example {
+  margin: 0;
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid #9ccdbd;
+  font-size: 15.5px;
+  line-height: 1.6;
+  word-break: normal;
+  color: var(--cd-ink);
+}
+
+.wl-note {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--cd-ink-2);
+}
+
+.wl-error {
+  padding: 10px 14px;
+  border: 1px solid #e7b9b3;
+  border-radius: 12px;
+  background: #fdf0ee;
+  color: var(--cd-danger);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.wl-error:empty {
+  display: none;
+}
+
+/* Fields --------------------------------------------------------------------------- */
+
+.wl-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cd-ink);
+}
+
+.wl-field:has(> input[type='checkbox'], > input[type='radio']) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:is(.wl-body, .wl-field)
+  :where(textarea, select, input:not([type='checkbox'], [type='radio'], [type='range'])) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--cd-line-strong);
+  border-radius: 12px;
+  background-color: #fff;
+  color: var(--cd-ink);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+:is(.wl-body, .wl-field) :where(textarea) {
+  display: block;
+  min-height: 8.5rem;
+  max-height: 70vh;
+  resize: vertical;
+  field-sizing: content;
+}
+
+:is(.wl-body, .wl-field) :where(textarea, input)::placeholder {
+  color: var(--cd-ink-3);
+}
+
+:is(.wl-body, .wl-field)
+  :where(textarea, select, input:not([type='checkbox'], [type='radio'], [type='range'])):hover {
+  border-color: var(--cd-ink-2);
+}
+
+:is(.wl-body, .wl-field)
+  :where(
+    textarea,
+    select,
+    input:not([type='checkbox'], [type='radio'], [type='range'])
+  ):focus-visible {
+  border-color: var(--cd-teal-600);
+  outline: 3px solid rgba(12, 95, 94, 0.35);
+  outline-offset: 0;
+}
+
+:is(.wl-body, .wl-field) :where(textarea, select, input):disabled,
+:is(.wl-body, .wl-field) :where(textarea, input)[readonly] {
+  background-color: var(--cd-canvas);
+  color: var(--cd-ink-2);
+}
+
+.wl-body :where(input[type='checkbox'], input[type='radio']) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+}
+
+/* Buttons ---------------------------------------------------------------------------
+   A bare <button> in an activity already reads as a secondary action. */
+
+.wl-body :where(button),
+.wl-primary,
+.wl-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--cd-line-strong);
+  border-radius: 12px;
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.wl-body :where(button:enabled):hover,
+.wl-secondary:where(:enabled, a):hover {
+  border-color: var(--cd-teal-600);
+  background: var(--cd-mint-soft);
+  color: var(--cd-ink);
+}
+
+.wl-body
+  :where(button[aria-pressed='true'], button[aria-checked='true'], button[aria-selected='true']) {
+  border-color: var(--cd-teal-800);
+  background: var(--cd-teal-800);
+  color: #fff;
+}
+
+.wl-body
+  :where(
+    button[aria-pressed='true'],
+    button[aria-checked='true'],
+    button[aria-selected='true']
+  ):hover {
+  border-color: var(--cd-teal-950);
+  background: var(--cd-teal-950);
+  color: #fff;
+}
+
+.wl-primary {
+  border-color: var(--cd-teal-800);
+  background: var(--cd-teal-800);
+  color: #fff;
+}
+
+.wl-primary svg {
+  color: var(--cd-mint);
+}
+
+.wl-primary:where(:enabled, a):hover {
+  border-color: var(--cd-teal-950);
+  background: var(--cd-teal-950);
+  color: #fff;
+}
+
+.wl-secondary svg {
+  color: var(--cd-teal-600);
+}
+
+.wl-body :where(button):disabled,
+.wl-primary:disabled,
+.wl-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Options: radio/checkbox labels or choice buttons, one clear row each. */
+.wl-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+.wl-options > :where(legend) {
+  margin-bottom: 8px;
+}
+
+.wl-options :where(li) {
+  margin: 0;
+}
+
+.wl-options :where(button) {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 11px 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.wl-options :where(label) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--cd-line);
+  border-radius: 12px;
+  background: var(--cd-surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.wl-options :where(label):hover {
+  border-color: var(--cd-teal-600);
+}
+
+.wl-options :where(label):has(:checked) {
+  border-color: var(--cd-teal-800);
+  background: var(--cd-mint-soft);
+}
+
+.wl-options :where(label):has(:focus-visible) {
+  outline: 3px solid var(--cd-teal-600);
+  outline-offset: 2px;
+}
+
+.wl-options :where(label) :where(input):focus-visible {
+  outline: none;
+}
+
+@container wl (max-width: 479px) {
+  .wl-panel {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .wl-row > :where(button, .wl-primary, .wl-secondary) {
+    flex: 1 1 auto;
+  }
+
+  :is(.wl-panel, .wl-stack) > :where(button, a) {
+    justify-self: stretch;
+  }
+}
+
+/* ==========================================================================
+   Preferences
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-home,
+  .wl-home *,
+  .wl * {
+    transition: none !important;
+  }
+
+  .wl-entry:hover .wl-entry-go {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .wl-body
+    :where(button[aria-pressed='true'], button[aria-checked='true'], button[aria-selected='true']),
+  .wl-options :where(label):has(:checked) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .wl-group-tab,
+  .wl-chip,
+  .wl-draft,
+  .wl-notice {
+    border: 1px solid CanvasText;
+  }
+}

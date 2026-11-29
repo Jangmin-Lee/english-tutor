@@ -1,0 +1,602 @@
+/* ==========================================================================
+   Cadence — journey
+   The home lead (one activity to do now, then the other ways to practise) and
+   the band that closes a workplace review. Reuses the :root tokens from app.css.
+
+   Both share one device: a two-stop rail. The filled stop is the activity the
+   button starts; the open stop is the one on the other side of it. It is drawn
+   only because the activities really do come in that order (see journey.js).
+   ========================================================================== */
+
+.jr-home,
+.jr-next {
+  /* Backdrop colour of assets/studio.jpg, so that photograph has no edge. */
+  --jr-panel: #093a3e;
+  --jr-on-panel: #f1fbf7;
+  --jr-mint: var(--cd-mint, #8cf2d0);
+  --jr-mint-bright: var(--cd-mint-bright, #a8f7dd);
+  min-width: 0;
+}
+
+.jr-home :where(h1, p),
+.jr-next :where(h2, p) {
+  margin: 0;
+}
+
+.jr-home :where(svg) {
+  flex: none;
+}
+
+.jr-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Rail
+   .jr-route draws the line from its first stop to its bottom edge; the last
+   stop paints over the part of the line that would run on below its own dot,
+   so a title that wraps never leaves a tail.
+   ========================================================================== */
+
+.jr-route {
+  --jr-rail: 26px;
+  position: relative;
+  padding-left: var(--jr-rail);
+}
+
+.jr-route::before {
+  content: '';
+  position: absolute;
+  top: var(--jr-line-top);
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  background: rgba(140, 242, 208, 0.42);
+}
+
+.jr-route--single::before {
+  display: none;
+}
+
+/* --jr-center: distance from the stop's top edge to the middle of its first line. */
+.jr-stop {
+  --jr-center: 10.5px;
+  --jr-dot: 12px;
+  position: relative;
+}
+
+.jr-stop::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--jr-center) - var(--jr-dot) / 2);
+  left: calc(8px - var(--jr-dot) / 2 - var(--jr-rail));
+  width: var(--jr-dot);
+  height: var(--jr-dot);
+  border: 2px solid rgba(140, 242, 208, 0.8);
+  border-radius: 50%;
+  background: var(--jr-panel);
+}
+
+.jr-stop--now {
+  --jr-center: calc(var(--jr-title) * 0.6);
+  --jr-dot: 16px;
+}
+
+.jr-stop--now::after {
+  border: 0;
+  background: var(--jr-mint);
+  box-shadow: 0 0 0 5px rgba(140, 242, 208, 0.2);
+}
+
+.jr-stop--last::before {
+  content: '';
+  position: absolute;
+  top: var(--jr-center);
+  bottom: 0;
+  left: calc(4px - var(--jr-rail));
+  width: 8px;
+  background: var(--jr-panel);
+}
+
+.jr-label {
+  margin-right: 6px;
+  font-weight: 800;
+  color: var(--jr-mint);
+}
+
+.jr-english {
+  margin-top: 4px;
+  font-family: var(--cd-serif, Georgia, serif);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--jr-mint-bright);
+}
+
+/* The one filled button on either screen. */
+.jr-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--jr-mint);
+  color: #05242a;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.jr-cta:hover {
+  background: var(--jr-mint-bright);
+}
+
+.jr-cta:focus-visible,
+.jr-quiet:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Home lead
+   ========================================================================== */
+
+.jr-home {
+  container: jr / inline-size;
+}
+
+/* The shell already prints the date directly above the page; where it does,
+   this copy is not painted. Where it does not, this one stands in for it. */
+.cd-date + #page-content .jr-date {
+  display: none;
+}
+
+.jr-lead {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--jr-panel);
+  color: var(--jr-on-panel);
+  box-shadow: 0 18px 36px -26px rgba(9, 58, 62, 0.7);
+}
+
+/* Photograph ------------------------------------------------------------------
+   Default: the studio photograph (3:1, microphone in its right half), painted
+   at the strip's full height from the right edge. With a featured workplace
+   scene, that scene covers it. Narrow: a strip above the copy. Wide: a column.
+   ------------------------------------------------------------------------ */
+
+.jr-lead-media {
+  --jr-strip: clamp(96px, 30cqi, 132px);
+  position: relative;
+  height: var(--jr-strip);
+  background: var(--jr-panel) url('./assets/studio.jpg') right center / auto 100% no-repeat;
+}
+
+.jr-lead-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Fades the strip into the panel below it, and the studio photograph's left
+   edge (it is three strip-heights wide) into the panel beside it. */
+.jr-lead-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(9, 58, 62, 0) 55%, var(--jr-panel) 100%),
+    linear-gradient(
+      90deg,
+      var(--jr-panel) calc(100% - var(--jr-strip) * 2.9),
+      rgba(9, 58, 62, 0) calc(100% - var(--jr-strip) * 2.1)
+    );
+}
+
+.jr-lead--photo .jr-lead-media::after {
+  background: linear-gradient(to bottom, rgba(9, 58, 62, 0) 40%, var(--jr-panel) 100%);
+}
+
+/* Copy ------------------------------------------------------------------------ */
+
+.jr-lead-copy {
+  min-width: 0;
+  padding: 4px 20px 22px;
+}
+
+.jr-home .jr-route {
+  --jr-title: clamp(26px, 7.4cqi, 30px);
+  --jr-line-top: calc(var(--jr-title) * 0.6);
+}
+
+.jr-lead-title {
+  font-size: var(--jr-title);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  color: #fff;
+}
+
+.jr-lead-reason {
+  max-width: 33em;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: rgba(241, 251, 247, 0.9);
+}
+
+/* Narrow: the button and the link each take the full row. */
+.jr-lead-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-top: 18px;
+}
+
+.jr-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #d7f5ea;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-color: rgba(140, 242, 208, 0.6);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.jr-quiet:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+
+.jr-lead-after {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgba(241, 251, 247, 0.86);
+}
+
+@container jr (min-width: 480px) {
+  .jr-lead-copy {
+    padding: 6px 28px 26px;
+  }
+
+  .jr-lead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 20px;
+  }
+
+  .jr-lead-after {
+    margin-top: 18px;
+  }
+}
+
+/* Split: copy on the left, photograph as the right-hand column. */
+@container jr (min-width: 720px) {
+  .jr-lead {
+    grid-template-columns: minmax(0, 1fr) 40%;
+    min-height: 304px;
+  }
+
+  /* 90% keeps the whole microphone inside the column at every column width. */
+  .jr-lead-media {
+    grid-area: 1 / 2;
+    height: auto;
+    background-position: 90% center;
+  }
+
+  .jr-lead-media::after {
+    background: linear-gradient(90deg, var(--jr-panel) 0%, rgba(9, 58, 62, 0) 28%);
+  }
+
+  .jr-lead--photo .jr-lead-media::after {
+    background: linear-gradient(
+      90deg,
+      var(--jr-panel) 0%,
+      rgba(9, 58, 62, 0.55) 16%,
+      rgba(9, 58, 62, 0) 48%
+    );
+  }
+
+  .jr-lead-photo {
+    object-position: center;
+  }
+
+  .jr-lead-copy {
+    grid-area: 1 / 1;
+    align-self: center;
+    padding: 32px 8px 30px 32px;
+  }
+
+  .jr-home .jr-route {
+    --jr-rail: 30px;
+    --jr-title: clamp(30px, 4.2cqi, 34px);
+  }
+
+  .jr-lead-reason {
+    font-size: 15.5px;
+  }
+}
+
+@container jr (min-width: 1000px) {
+  .jr-lead {
+    grid-template-columns: minmax(0, 1fr) 42%;
+    min-height: 336px;
+  }
+
+  .jr-lead-copy {
+    padding: 40px 16px 38px 44px;
+  }
+
+  .jr-home .jr-route {
+    --jr-rail: 34px;
+    --jr-title: clamp(36px, 3.6cqi, 42px);
+  }
+
+  .jr-home .jr-english {
+    font-size: 19px;
+  }
+
+  .jr-lead-reason {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .jr-lead-actions {
+    margin-top: 24px;
+  }
+
+  .jr-lead-after {
+    margin-top: 22px;
+  }
+}
+
+/* Other ways to practise --------------------------------------------------------
+   Four equal, quiet buttons on the canvas: a 2 × 2 grid when narrow, one line
+   with its label when there is room.
+   ------------------------------------------------------------------------ */
+
+.jr-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.jr-modes-label {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cd-ink-3, #5a6865);
+}
+
+.jr-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1.5px solid #c4c0b4;
+  border-radius: 12px;
+  background: var(--cd-surface, #fffefb);
+  color: var(--cd-ink, #10201f);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.jr-mode svg {
+  color: var(--cd-teal-600, #0c5f5e);
+}
+
+.jr-mode:hover {
+  border-color: var(--cd-teal-600, #0c5f5e);
+  background: var(--cd-mint-soft, #dcf5ea);
+}
+
+@container jr (min-width: 600px) {
+  .jr-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .jr-modes-label {
+    margin-right: 6px;
+  }
+
+  .jr-mode {
+    padding: 8px 16px;
+  }
+}
+
+/* ==========================================================================
+   Review: next step
+   ========================================================================== */
+
+.jr-next {
+  container: jr-next / inline-size;
+  flex: 1 1 100%;
+  margin-top: 28px;
+}
+
+.jr-next-panel {
+  padding: 20px 20px 22px;
+  border-radius: 20px;
+  background: var(--jr-panel);
+  color: var(--jr-on-panel);
+}
+
+.jr-next .jr-route {
+  --jr-title: 22px;
+  --jr-line-top: 10.5px;
+}
+
+.jr-next-from {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgba(241, 251, 247, 0.86);
+}
+
+.jr-next-to {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.jr-next-title {
+  font-size: var(--jr-title);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  color: #fff;
+}
+
+.jr-next-reason {
+  max-width: 34em;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: rgba(241, 251, 247, 0.9);
+}
+
+@container jr-next (min-width: 600px) {
+  .jr-next-panel {
+    padding: 24px 28px 26px;
+  }
+
+  .jr-next .jr-route {
+    --jr-rail: 30px;
+    --jr-title: 25px;
+  }
+
+  .jr-next-to {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 28px;
+  }
+
+  .jr-next-to .jr-cta {
+    align-self: center;
+  }
+}
+
+/* With a next step on the page, "이 연습 다시 하기" is the alternative rather
+   than the main action, so it drops to the outline weight of the button beside
+   it. The control itself is untouched. */
+.wl:has(.jr-next) .wl-review-actions .wl-primary {
+  border-color: var(--cd-line-strong);
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+}
+
+.wl:has(.jr-next) .wl-review-actions .wl-primary svg {
+  color: var(--cd-teal-600);
+}
+
+.wl:has(.jr-next) .wl-review-actions .wl-primary:hover {
+  border-color: var(--cd-teal-600);
+  background: var(--cd-mint-soft);
+  color: var(--cd-ink);
+}
+
+/* ==========================================================================
+   Preferences
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .jr-cta,
+  .jr-quiet,
+  .jr-mode {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .jr-lead,
+  .jr-next-panel {
+    border: 1px solid CanvasText;
+  }
+
+  .jr-cta {
+    border: 2px solid ButtonText;
+  }
+
+  .jr-lead-media::after {
+    display: none;
+  }
+
+  .jr-route::before {
+    background: CanvasText;
+  }
+
+  .jr-stop::after {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .jr-stop--now::after {
+    background: CanvasText;
+  }
+
+  .jr-stop--last::before {
+    background: Canvas;
+  }
+}

@@ -1,0 +1,9 @@
+# Build output and installed packages (also git-ignored)
+dist/
+node_modules/
+
+# Written by npm only
+package-lock.json
+
+# Upstream skills under their own licenses: kept byte-for-byte as shipped
+.claude/skills/
