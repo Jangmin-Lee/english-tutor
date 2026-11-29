@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="117" viewBox="0 0 420 117" role="img" aria-labelledby="title desc">
   <title id="title">저장소 사용 언어</title>
-  <desc id="desc">JavaScript 90.47%, CSS 9.44%, HTML 0.09%</desc>
+  <desc id="desc">JavaScript 90.48%, CSS 9.43%, HTML 0.09%</desc>
   <style>
     .panel { fill: #f6f8fa; stroke: #d1d9e0; }
     .key { stroke: #1f2328; stroke-opacity: .28; }
@@ -13,14 +13,14 @@
   </style>
   <rect class="panel" x=".5" y=".5" width="419" height="116" rx="8"/>
   <defs><clipPath id="bar"><rect x="16" y="12" width="388" height="9" rx="4.5"/></clipPath></defs>
-  <g clip-path="url(#bar)"><rect x="16" y="12" width="351.0354570655556" height="9" fill="#f1e05a"/><rect x="367.0354570655556" y="12" width="36.631668624560305" height="9" fill="#663399"/><rect x="403.6671256901159" y="12" width="0.3328743098840905" height="9" fill="#e34c26"/></g>
+  <g clip-path="url(#bar)"><rect x="16" y="12" width="351.0559378661441" height="9" fill="#f1e05a"/><rect x="367.0559378661441" y="12" width="36.610801283199194" height="9" fill="#663399"/><rect x="403.6667391493433" y="12" width="0.33326085065669303" height="9" fill="#e34c26"/></g>
   <g>
     <circle cx="20" cy="40" r="5" fill="#f1e05a" class="key"/>
     <text x="34" y="45">JavaScript</text>
-    <text x="404" y="45" text-anchor="end">90.47%</text>
+    <text x="404" y="45" text-anchor="end">90.48%</text>
     <circle cx="20" cy="66" r="5" fill="#663399" class="key"/>
     <text x="34" y="71">CSS</text>
-    <text x="404" y="71" text-anchor="end">9.44%</text>
+    <text x="404" y="71" text-anchor="end">9.43%</text>
     <circle cx="20" cy="92" r="5" fill="#e34c26" class="key"/>
     <text x="34" y="97">HTML</text>
     <text x="404" y="97" text-anchor="end">0.09%</text>
