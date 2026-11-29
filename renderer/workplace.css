@@ -142,6 +142,11 @@
   font-weight: 600;
 }
 
+/* Suggested task: stays clear of the shortcuts, or the folder tabs, right below it. */
+.wl-guide {
+  margin-block-end: 16px;
+}
+
 /* Group shortcuts: only while the three groups are stacked. */
 .wl-jump {
   display: flex;

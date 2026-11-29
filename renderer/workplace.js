@@ -372,11 +372,27 @@ function sanitizeDraft(value) {
   const state = { clipped: false };
   const draft = draftValue(value, 0, state);
   if (!Object.keys(draft).length) return { draft: null, clipped: false, tooLarge: false };
+  // The save time is not the learner's text, so it never counts against the size limit.
   return {
     draft,
     clipped: state.clipped,
-    tooLarge: JSON.stringify(draft).length > LIMIT.draftChars,
+    tooLarge: JSON.stringify(draftFields(draft)).length > LIMIT.draftChars,
   };
+}
+
+// updatedAt is the hub's own save time, read by the journey to offer the newest draft first.
+// Everything else belongs to the module; drafts saved before the stamp existed simply have none.
+function draftFields(draft) {
+  const fields = { ...draft };
+  delete fields.updatedAt;
+  return fields;
+}
+
+// A new or changed draft gets a fresh save time. Saving the same fields again keeps the stored
+// draft as it is, so a flush on the way out never moves an untouched draft ahead of a newer one.
+function stampDraft(fields, previous) {
+  const same = previous && JSON.stringify(draftFields(previous)) === JSON.stringify(fields);
+  return same ? previous : { ...fields, updatedAt: Date.now() };
 }
 
 /* ---------- recall schedule ---------- */
@@ -563,11 +579,17 @@ function guideId(store) {
 }
 
 // Minutes: the learner's own verdict leads the review, ahead of the long notes and key answers.
+// Email: the learner's own subject, then body, lead ahead of the scenario details.
 // Display order only; the stored record keeps the order it was saved in.
 function reviewRows(record) {
-  if (record.activityId !== 'minutes') return record.rows;
-  const own = record.rows.filter(row => row.label.includes('자기 점검'));
-  return own.length ? [...own, ...record.rows.filter(row => !own.includes(row))] : record.rows;
+  const { rows } = record;
+  const lead =
+    record.activityId === 'minutes'
+      ? rows.filter(row => row.label.includes('자기 점검'))
+      : record.activityId === 'email'
+        ? ['내 제목', '내 본문'].flatMap(prefix => rows.filter(row => row.label.startsWith(prefix)))
+        : [];
+  return lead.length ? [...lead, ...rows.filter(row => !lead.includes(row))] : rows;
 }
 
 // The suggestion on a saved review. Without usable markup the review keeps its own actions.
@@ -679,14 +701,16 @@ export function mountWorkplace(root, options) {
       records,
       preferredSourceId: current.sourceId,
       sourceRecordId: current.sourceId,
+      // The module gets back exactly the fields it saved, without the hub's save time.
       draft: hasOwn(store.drafts, current.id)
-        ? JSON.parse(JSON.stringify(store.drafts[current.id]))
+        ? draftFields(JSON.parse(JSON.stringify(store.drafts[current.id])))
         : {},
       schedule,
 
       saveDraft(value) {
         if (!usable() || current.done) return false;
-        const result = sanitizeDraft(value);
+        // An updatedAt sent by the module is dropped first: only an edit moves the save time.
+        const result = sanitizeDraft(isPlainObject(value) ? draftFields(value) : value);
         if (!result) {
           warnOnce('초안 형식을 읽을 수 없어 저장하지 못했어요.');
           return false;
@@ -696,7 +720,8 @@ export function mountWorkplace(root, options) {
           return false;
         }
         const drafts = { ...store.drafts };
-        if (result.draft) drafts[current.id] = result.draft;
+        if (result.draft)
+          drafts[current.id] = stampDraft(result.draft, readOwn(store.drafts, current.id));
         else delete drafts[current.id];
         if (!commit({ ...store, drafts })) {
           warnOnce('기기 저장 공간이 부족해 초안을 저장하지 못했어요.');

@@ -17,3 +17,7 @@
 22:51 KST GitHub의 기존 main 보호 규칙과 ruleset이 비어 있음을 확인했다. PR에서 Gate (format, unit tests), Renderer smoke (macOS arm64), Bundle (macOS arm64)의 세 상태 검사를 통과하도록 main에 적용했다.
 
 23:00 KST 첫 호스팅 검사. 첫 통합 스냅샷의 Linux 포맷·단위 검사는 통과했다. 새 홈 추천의 미연결을 렌더러 검사가 발견했다. macOS PR에서 electron-builder가 서명을 자동 생략한다는 로그도 확인했다. 원본 및 ZIP에서 동일한 서명 오류가 재현돼, 인증서나 비밀이 없는 읽기 전용 패키징 단계에서 명시적인 ad-hoc 서명을 허용하고 검증 실패 시 명령을 종료하도록 Claude가 수정했다. [실패를 포착한 검사](https://github.com/Jangmin-Lee/english-tutor/actions/runs/46270241250)
+
+23:07 KST 첫 배포 완료. [PR 1](https://github.com/Jangmin-Lee/english-tutor/pull/1)에서 세 필수 검사 통과 후 main에 병합했다. [main 실행](https://github.com/Jangmin-Lee/english-tutor/actions/runs/46270794464)이 ZIP을 만들고 자체 서명 검사와 실행, 공개 전 재다운로드 검사를 거쳐 릴리즈를 게시했다. 인증 헤더 없는 최신 다운로드 URL에서 122,321,225바이트의 ZIP과 SHA-256 파일을 내려받았다. shasum, ditto 압축 해제, codesign --verify --deep --strict, 번들 버전 및 커밋 태그가 모두 일치했다. [검증된 1.4.0 릴리즈](https://github.com/Jangmin-Lee/english-tutor/releases/tag/v1.4.0-e9dc9718ea4d)
+
+1.4.1은 최종 시각 검토에서 반영한 홈·이메일 리뷰 변경을 포함한다. 로컬 ZIP에서 앱의 창과 홈이 열렸고, 그 패키지의 10개 과제와 저장·복원을 재확인했다. 이후 main 병합마다 같은 워크플로가 버전과 커밋별 태그에 첨부 파일을 생성하며, 다음 링크가 게시 결과를 가리킨다. [최근 배포](https://github.com/Jangmin-Lee/english-tutor/releases/latest) · [Apple Silicon ZIP](https://github.com/Jangmin-Lee/english-tutor/releases/latest/download/Cadence-mac-arm64.zip) · [체크섬](https://github.com/Jangmin-Lee/english-tutor/releases/latest/download/Cadence-mac-arm64.zip.sha256)
