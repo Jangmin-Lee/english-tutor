@@ -8,6 +8,8 @@ import { showNotebook, showHistory, showSavedMeetingReview } from './review.js';
 import { createLearningController } from './learning-controller.js';
 import { mountWorkplace, getWorkplaceJourneyState } from './workplace.js';
 import { chooseJourney } from './journey.js';
+import { phraseCatalog } from './phrase-catalog.js';
+import { showPhraseLibrary } from './phrase-view.js';
 
 const app = document.querySelector('#app');
 const modalLayer = document.querySelector('#modal-layer');
@@ -24,6 +26,8 @@ let state = loadState();
 let page = 'home';
 let savedReviewId;
 let category = '전체';
+const phraseBrowseState = { query: '', category: '', topic: '', page: 0 };
+const dailyPhrases = [...phraseCatalog.search(), ...expressions];
 let practiceCleanup;
 let workplaceCleanup;
 let toastTimeout;
@@ -76,8 +80,10 @@ function toast(message) {
 function persist() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
+    return true;
   } catch {
     toast('기기 저장 공간이 부족해 이번 변경을 보관하지 못했어요.');
+    return false;
   }
 }
 
@@ -120,7 +126,7 @@ function dailyExpression() {
     (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(2026, 10, 29)) /
       86400000,
   );
-  return expressions[((offset % expressions.length) + expressions.length) % expressions.length];
+  return dailyPhrases[((offset % dailyPhrases.length) + dailyPhrases.length) % dailyPhrases.length];
 }
 
 function saveExpression(item) {
@@ -129,15 +135,25 @@ function saveExpression(item) {
     return;
   }
   const full = expressions.find(p => p.text === item.text) || {};
-  state.saved.unshift({ ...full, ...item });
-  persist();
+  const previous = state.saved;
+  state.saved = [{ ...full, ...item }, ...previous];
+  if (!persist()) {
+    state.saved = previous;
+    return false;
+  }
   toast('표현 노트에 저장했어요.');
+  return true;
 }
 
 function removeExpression(text) {
+  const previous = state.saved;
   state.saved = state.saved.filter(item => item.text !== text);
-  persist();
+  if (!persist()) {
+    state.saved = previous;
+    return false;
+  }
   toast('표현 노트에서 지웠어요.');
+  return true;
 }
 
 function speak(text) {
@@ -210,7 +226,7 @@ function render(next = page, scenarioId, requestedMode) {
     goal: state.goal,
     ...weekProgress(workplace.records),
   };
-  app.innerHTML = shellView(context);
+  app.innerHTML = shellView({ ...context, page: page === 'phrase-library' ? 'notebook' : page });
   const main = app.querySelector('#page-content');
   if (page === 'home') {
     const lastPractice = new Map();
@@ -309,11 +325,23 @@ function render(next = page, scenarioId, requestedMode) {
       getProductionEnabled: () => learning.adaptive.enabled,
       onObservation: learning.observe,
     });
-  } else if (page === 'notebook' || page === 'history') {
-    main.innerHTML =
-      page === 'notebook'
-        ? heading('표현 노트', '저장한 표현을 듣고, 뜻을 떠올려 보세요.')
-        : heading('학습 기록', '지난 대화와 피드백을 다시 확인하세요.');
+  } else if (['notebook', 'phrase-library', 'history'].includes(page)) {
+    if (page === 'history')
+      main.innerHTML = heading('학습 기록', '지난 대화와 피드백을 다시 확인하세요.');
+    else {
+      const library = page === 'phrase-library';
+      main.innerHTML =
+        (library
+          ? heading(
+              '업무 표현 사전',
+              '하고 싶은 말을 찾아 듣고, 다시 쓸 표현을 내 노트에 담아 보세요.',
+            )
+          : heading('표현 노트', '저장한 표현을 듣고, 뜻을 떠올려 보세요.')) +
+        `<nav class="cd-phrase-switch" aria-label="표현 학습">
+          <button type="button" data-nav="notebook" ${library ? '' : 'aria-current="page"'}>내가 저장한 표현</button>
+          <button type="button" data-nav="phrase-library" ${library ? 'aria-current="page"' : ''}>업무 표현 사전</button>
+        </nav>`;
+    }
     const view = document.createElement('div');
     main.append(view);
     if (page === 'notebook')
@@ -321,7 +349,17 @@ function render(next = page, scenarioId, requestedMode) {
         saved: state.saved,
         onRemove: removeExpression,
         onSpeak: speak,
-        onExplore: () => render('explore'),
+      });
+    else if (page === 'phrase-library')
+      showPhraseLibrary(view, {
+        catalog: phraseCatalog,
+        getSaved: () => state.saved,
+        onToggle: item =>
+          state.saved.some(p => p.text === item.text)
+            ? removeExpression(item.text)
+            : saveExpression(item),
+        onSpeak: speak,
+        browseState: phraseBrowseState,
       });
     else
       showHistory(view, {
