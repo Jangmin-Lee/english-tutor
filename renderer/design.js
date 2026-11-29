@@ -36,8 +36,8 @@ const FILTERS = [
 
 const brandMark = size => `
   <svg class="cd-mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <rect width="32" height="32" rx="9.5" fill="#0a3238"/>
-    <g stroke="#8cf2d0" stroke-width="2.6" stroke-linecap="round">
+    <rect width="32" height="32" rx="8" fill="var(--cd-ink)"/>
+    <g stroke="var(--cd-on-panel)" stroke-width="2.6" stroke-linecap="round">
       <path d="M8 13.5v5"/><path d="M12 9.5v13"/><path d="M16 12.5v7"/><path d="M20 6.5v19"/><path d="M24 14.5v3"/>
     </g>
   </svg>`;
@@ -289,9 +289,11 @@ export function homeView({
 
   ${lessonBlock(lesson)}
 
+  <div class="cd-home-practice">
+  ${daily}
   ${
     firstThree.length
-      ? `<section class="cd-section" aria-labelledby="cd-scenarios-title">
+      ? `<section class="cd-home-scenarios" aria-labelledby="cd-scenarios-title">
           <div class="cd-section-head">
             <div>
               <h2 id="cd-scenarios-title">실전 시나리오</h2>
@@ -305,11 +307,8 @@ export function homeView({
         </section>`
       : ''
   }
-
-  <div class="cd-duo${daily ? '' : ' cd-duo--single'}">
-    ${daily}
-    ${weekBlock({ weekDays, weekCount, goal, saved, sessions })}
   </div>
+  ${weekBlock({ weekDays, weekCount, goal, saved, sessions })}
 </div>`;
 }
 

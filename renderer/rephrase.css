@@ -50,7 +50,7 @@
 
 .rp-purpose {
   max-width: 38rem;
-  margin-top: 0.375rem;
+  margin-top: 0.5rem;
   color: var(--cd-ink-2);
 }
 
@@ -61,7 +61,7 @@
 }
 
 .rp-tally strong {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   font-weight: 700;
 }
 
@@ -82,27 +82,27 @@
 
 .rp-slab {
   padding: 1.25rem;
-  border-radius: 14px;
-  background: var(--cd-teal-950);
-  color: var(--cd-mint-soft);
+  border-radius: 8px;
+  background: var(--cd-panel);
+  color: var(--cd-tint);
 }
 
 .rp-category {
-  color: var(--cd-mint);
+  color: var(--cd-on-panel-muted);
   font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .rp-title {
   margin-top: 0.125rem;
-  color: #fff;
+  color: var(--cd-on-panel);
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.35;
 }
 
 .rp-situation {
-  margin-top: 0.625rem;
+  margin-top: 0.5rem;
   font-size: 1rem;
 }
 
@@ -120,9 +120,9 @@
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0.5rem 0.875rem;
+  padding: 0.5rem 1rem;
   border-radius: 10px;
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   font-size: 0.9375rem;
   font-weight: 600;
   list-style: none;
@@ -144,12 +144,12 @@
 }
 
 .rp-picker-body {
-  padding: 0.25rem 0.875rem 0.875rem;
+  padding: 0.25rem 1rem 1rem;
 }
 
 .rp-label {
   display: block;
-  margin-bottom: 0.375rem;
+  margin-bottom: 0.5rem;
   color: var(--cd-ink-2);
   font-size: 0.875rem;
   font-weight: 600;
@@ -169,7 +169,7 @@
 }
 
 .rp-hint {
-  margin-top: 0.375rem;
+  margin-top: 0.5rem;
   color: var(--cd-ink-3);
   font-size: 0.8125rem;
 }
@@ -210,16 +210,16 @@
 }
 
 .rp-result:hover {
-  background: var(--cd-mint-soft);
+  background: var(--cd-tint);
 }
 
 .rp-result[aria-current='true'] {
-  box-shadow: inset 3px 0 0 var(--cd-teal-600);
-  background: var(--cd-mint-soft);
+  box-shadow: inset 3px 0 0 var(--cd-ink-2);
+  background: var(--cd-tint);
 }
 
 .rp-result-category {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -279,7 +279,7 @@
 }
 
 .rp-phrase {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
@@ -294,12 +294,14 @@
 
 .rp-sentence mark {
   padding: 0 0.1em;
-  background: linear-gradient(transparent 58%, var(--cd-mint) 58%);
+  background: var(--cd-tint);
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
   color: inherit;
 }
 
 .rp-cue {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.5;
@@ -308,8 +310,8 @@
 /* ---- 표현 목록 (compare / done) ---------------------------------------- */
 
 .rp-variants {
-  margin-top: 0.875rem;
-  border-top: 2px solid var(--cd-teal-800);
+  margin-top: 1rem;
+  border-top: 2px solid var(--cd-ink);
 }
 
 .rp-variant {
@@ -322,7 +324,7 @@
     'mine mine';
   column-gap: 0.75rem;
   align-items: start;
-  padding: 1.125rem 0 1.25rem;
+  padding: 1.25rem 0 1.25rem;
   border-bottom: 1px solid var(--cd-line);
 }
 
@@ -337,7 +339,7 @@
 
 .rp-variant > .rp-sentence {
   grid-area: sentence;
-  margin-top: 0.625rem;
+  margin-top: 0.5rem;
 }
 
 .rp-variant > .rp-listen {
@@ -348,13 +350,13 @@
   grid-area: mine;
   max-width: 40rem;
   margin-top: 0.75rem;
-  padding: 0.625rem 0.875rem;
-  border-left: 3px solid var(--cd-mint);
-  background: var(--cd-mint-soft);
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--cd-on-panel-muted);
+  background: var(--cd-tint);
 }
 
 .rp-mine-label {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -369,11 +371,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0.5rem 1.125rem;
+  padding: 0.5rem 1.25rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 6px;
   font: inherit;
   font-size: 1rem;
   font-weight: 600;
@@ -384,43 +386,50 @@
 .rp-btn--primary {
   min-height: 3rem;
   padding-inline: 1.5rem;
-  background: var(--cd-teal-800);
-  color: #fff;
+  background: var(--cd-ink);
+  color: var(--cd-on-panel);
 }
 
 .rp-btn--primary:hover {
-  background: var(--cd-teal-950);
+  background: var(--cd-panel);
 }
 
 .rp-btn--secondary {
   border-color: var(--cd-line-strong);
   background: var(--cd-surface);
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
 }
 
 .rp-btn--secondary:hover {
-  border-color: var(--cd-teal-600);
-  background: var(--cd-mint-soft);
+  border-color: var(--cd-ink-2);
+  background: var(--cd-tint);
 }
 
 .rp-btn--quiet {
   padding-inline: 0.75rem;
   background: transparent;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   font-size: 0.9375rem;
 }
 
 .rp-btn--quiet:hover {
-  background: var(--cd-mint-soft);
-  color: var(--cd-teal-800);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
+}
+
+.rp-page .rp-btn:disabled {
+  background: var(--cd-tint);
+  border-color: var(--cd-line);
+  color: var(--cd-ink-3);
+  cursor: not-allowed;
 }
 
 .rp-page :is(.rp-btn, .rp-result, .rp-input, .rp-picker > summary):focus-visible {
-  outline: 3px solid var(--cd-teal-600);
+  outline: 3px solid var(--cd-ink-2);
   outline-offset: 2px;
 }
 
-.rp-result:focus-visible {
+.rp-page .rp-result:focus-visible {
   outline-offset: -3px;
 }
 
@@ -432,7 +441,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem 1rem;
+  gap: 0.5rem 1rem;
   padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
   background: var(--cd-canvas);
   box-shadow: 0 -1px 0 var(--cd-line);
@@ -447,7 +456,7 @@
 .rp-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.625rem;
+  gap: 0.5rem;
   margin-top: 1.25rem;
   padding-bottom: 2rem;
 }
@@ -474,7 +483,7 @@
 }
 
 .rp-progress-text strong {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   font-size: 1.125rem;
 }
 
@@ -491,12 +500,12 @@
 }
 
 .rp-step.is-past {
-  background: var(--cd-teal-600);
+  background: var(--cd-ink-2);
 }
 
 .rp-step.is-now {
-  background: var(--cd-mint);
-  box-shadow: inset 0 0 0 1.5px var(--cd-teal-600);
+  background: var(--cd-on-panel-muted);
+  box-shadow: inset 0 0 0 1.5px var(--cd-ink-2);
 }
 
 .rp-progress > .rp-btn {
@@ -507,7 +516,7 @@
 .rp-cue--lead {
   max-width: 34rem;
   margin-top: 0.5rem;
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.4;
@@ -516,32 +525,28 @@
 .rp-plate {
   max-width: 44rem;
   margin-top: 1.25rem;
-  padding: 1.125rem 1.25rem;
+  padding: 1.25rem 1.25rem;
   border-radius: 12px;
 }
 
 .rp-plate--covered {
   border: 1.5px dashed var(--cd-line-strong);
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--cd-surface) 0 10px,
-    var(--cd-mint-soft) 10px 20px
-  );
+  background: repeating-linear-gradient(-45deg, var(--cd-surface) 0 10px, var(--cd-tint) 10px 20px);
   color: var(--cd-ink-2);
   font-size: 0.9375rem;
 }
 
 .rp-plate--covered > p {
   display: inline;
-  padding: 0.125rem 0.375rem;
+  padding: 0.125rem 0.5rem;
   background: var(--cd-surface);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
 .rp-plate--open {
-  border: 1.5px solid var(--cd-mint);
-  background: var(--cd-mint-soft);
+  border: 1.5px solid var(--cd-on-panel-muted);
+  background: var(--cd-tint);
   animation: rp-uncover 0.24s ease-out;
 }
 
@@ -551,7 +556,7 @@
 }
 
 .rp-plate--open > .rp-listen {
-  margin: 0.5rem 0 -0.375rem -0.75rem;
+  margin: 0.5rem 0 -0.5rem -0.75rem;
 }
 
 @keyframes rp-uncover {
@@ -576,7 +581,7 @@
 .rp-mic-controls {
   display: grid;
   justify-items: start;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .rp-mic-controls audio {
@@ -589,30 +594,23 @@
 }
 
 .rp-personal {
-  margin-block: 0.8rem;
+  margin-block: 0.75rem;
 }
 
 .rp-personal summary,
 .rp-prior summary {
-  padding-block: 0.4rem;
-  color: var(--cd-teal-800);
+  padding-block: 0.5rem;
+  color: var(--cd-ink);
   font-weight: 600;
   cursor: pointer;
 }
 
 .rp-prior {
-  margin-top: 0.8rem;
-}
-
-@media (max-width: 540px) {
-  .cd-tab-item[data-nav='rephrase'] span {
-    white-space: normal;
-    line-height: 1.1;
-  }
+  margin-top: 0.75rem;
 }
 
 .rp-personal label {
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
 }
 
 .rp-personal textarea {

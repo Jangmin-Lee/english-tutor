@@ -225,7 +225,7 @@ function openWindow() {
     minWidth: 750,
     minHeight: 600,
     title: 'Cadence',
-    backgroundColor: '#f7f8f5',
+    backgroundColor: '#f6f6f6',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

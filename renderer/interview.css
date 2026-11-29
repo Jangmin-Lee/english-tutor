@@ -1,7 +1,5 @@
 /* renderer/interview.css — interview desk. All selectors are iv- prefixed. */
 .iv {
-  --iv-danger: #8a2a1c;
-  --iv-danger-soft: #fbece8;
   --iv-edge: color-mix(in srgb, var(--cd-ink-3) 80%, var(--cd-surface));
   box-sizing: border-box;
   max-width: 76rem;
@@ -52,9 +50,9 @@
   content: counter(iv-step) '. ';
 }
 .iv-steps li[aria-current='step'] {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   font-weight: 700;
-  border-bottom-color: var(--cd-teal-600);
+  border-bottom-color: var(--cd-ink-2);
 }
 .iv-title {
   font-family: var(--cd-serif);
@@ -71,7 +69,7 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   margin-bottom: 0.5rem;
 }
 
@@ -104,14 +102,15 @@
   white-space: pre-wrap;
 }
 .iv-msg-error {
-  color: var(--iv-danger);
-  background: var(--iv-danger-soft);
-  border-color: var(--iv-danger);
+  color: var(--cd-ink);
+  background: var(--cd-tint);
+  border-color: var(--cd-ink);
+  border-inline-start-width: 4px;
 }
 .iv-msg-notice {
-  color: var(--cd-teal-800);
-  background: var(--cd-mint-soft);
-  border-color: var(--cd-teal-600);
+  color: var(--cd-ink);
+  background: var(--cd-tint);
+  border-color: var(--cd-ink-2);
 }
 .iv-msg-key {
   display: flex;
@@ -198,10 +197,10 @@
   border-radius: 10px;
 }
 .iv-mode[aria-pressed='true'] {
-  background: var(--cd-mint-soft);
-  border-color: var(--cd-teal-800);
-  box-shadow: inset 0 0 0 1px var(--cd-teal-800);
-  color: var(--cd-teal-800);
+  background: var(--cd-tint);
+  border-color: var(--cd-ink);
+  box-shadow: inset 0 0 0 1px var(--cd-ink);
+  color: var(--cd-ink);
 }
 .iv-mode-text {
   flex: 1 1 auto;
@@ -214,7 +213,7 @@
   color: var(--cd-ink-3);
 }
 .iv-mode[aria-pressed='true'] .iv-mode-text span {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
 }
 .iv-ico {
   display: inline-flex;
@@ -229,7 +228,7 @@
   padding: clamp(1rem, 3vw, 1.5rem);
   background: var(--cd-surface);
   border: 1px solid var(--cd-line);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .iv-panel .iv-h2 {
   margin-bottom: 0;
@@ -255,7 +254,7 @@
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
-  accent-color: var(--cd-teal-600);
+  accent-color: var(--cd-ink-2);
 }
 .iv-history {
   display: flex;
@@ -279,46 +278,48 @@
   line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  border: 1px solid var(--cd-teal-800);
+  border: 1px solid var(--cd-ink);
   border-radius: 8px;
 }
 .iv-btn-primary {
   color: var(--cd-surface);
-  background: var(--cd-teal-800);
+  background: var(--cd-ink);
 }
 .iv-btn-primary:hover:not(:disabled) {
-  background: var(--cd-teal-600);
-  border-color: var(--cd-teal-600);
+  background: var(--cd-ink-2);
+  border-color: var(--cd-ink-2);
 }
 .iv-btn-secondary {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   background: var(--cd-surface);
 }
 .iv-btn-secondary:hover:not(:disabled),
 .iv-mode:hover:not(:disabled) {
-  background: var(--cd-mint-soft);
+  background: var(--cd-tint);
 }
 .iv-btn-quiet {
   padding-inline: 0.5rem;
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   background: transparent;
   border-color: transparent;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .iv-btn-quiet:hover:not(:disabled) {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 .iv-btn:disabled,
 .iv-mode:disabled {
-  opacity: 0.5;
+  background: var(--cd-tint);
+  border-color: var(--cd-line);
+  color: var(--cd-ink-3);
   cursor: not-allowed;
 }
 .iv-btn:focus-visible,
 .iv-mode:focus-visible,
 .iv-input:focus-visible,
 .iv-check input:focus-visible {
-  outline: 3px solid var(--cd-teal-600);
+  outline: 3px solid var(--cd-ink-2);
   outline-offset: 2px;
 }
 
@@ -332,7 +333,7 @@
   font-family: var(--cd-sans);
   font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   margin: 0;
 }
 .iv-progress {
@@ -349,7 +350,7 @@
   background: var(--cd-line);
 }
 .iv-progress::-webkit-progress-value {
-  background: var(--cd-teal-600);
+  background: var(--cd-ink-2);
 }
 .iv-question {
   max-width: 30em;
@@ -358,7 +359,7 @@
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
   text-wrap: balance;
   word-break: normal;
   white-space: pre-wrap;
@@ -375,7 +376,31 @@
   font-size: 0.875rem;
 }
 .iv-source strong {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
+}
+
+/* The active question stays beside the writing desk; review uses a lighter reading surface. */
+.iv-phase-interview .iv-ask {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 8px;
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
+}
+.iv-phase-interview .iv-ask :is(.iv-question, .iv-source strong) {
+  color: var(--cd-on-panel);
+}
+.iv-phase-interview .iv-ask :is(.iv-count, .iv-source, .iv-empty) {
+  color: var(--cd-on-panel-muted);
+}
+.iv-phase-interview .iv-progress,
+.iv-phase-interview .iv-progress::-webkit-progress-bar {
+  background: var(--cd-ink-3);
+}
+.iv-phase-interview .iv-progress::-webkit-progress-value {
+  background: var(--cd-on-panel);
+}
+.iv-phase-interview .iv-ask :focus-visible {
+  outline-color: var(--cd-on-panel);
 }
 
 /* Answer desk */
@@ -394,7 +419,7 @@
   display: none;
 }
 .iv-mic-live {
-  color: var(--iv-danger);
+  color: var(--cd-ink);
   font-weight: 700;
 }
 .iv-mic-live::before {
@@ -404,7 +429,7 @@
   height: 0.625rem;
   margin-right: 0.5rem;
   border-radius: 50%;
-  background: var(--iv-danger);
+  background: var(--cd-ink);
   animation: iv-pulse 1.4s ease-in-out infinite;
 }
 @keyframes iv-pulse {
@@ -421,8 +446,8 @@
 .iv-tip {
   padding: 1rem 1.125rem;
   border-radius: 10px;
-  background: var(--cd-mint-soft);
-  color: var(--cd-teal-800);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
 }
 .iv-compare {
   display: grid;
@@ -435,7 +460,7 @@
   word-break: normal;
 }
 .iv-answer-new {
-  border-left-color: var(--cd-teal-600);
+  border-left-color: var(--cd-ink-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

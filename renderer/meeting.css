@@ -4,19 +4,12 @@
 
 .mt-brief,
 .mt-feedback {
-  --mt-ink: #102b2b;
-  --mt-ink-soft: #4a5f5d;
-  --mt-accent: #0b4242;
-  --mt-mint: #e2f0e9;
-  --mt-rule: #ddd6c9;
-  --mt-paper: #faf7f1;
-
   box-sizing: border-box;
   width: 100%;
   max-width: 40rem;
   min-width: 0;
   margin: 0;
-  color: var(--mt-ink);
+  color: var(--cd-ink);
   font: inherit;
   line-height: 1.6;
   word-break: keep-all;
@@ -41,13 +34,13 @@
 .sp-meeting-workspace .mt-feedback {
   max-width: none;
   padding: clamp(1.1rem, 2.4vw, 2rem);
-  border: 1px solid var(--mt-rule);
-  border-radius: 1rem;
-  background: var(--cd-surface, #fffefa);
+  border: 1px solid var(--cd-line);
+  border-radius: 8px;
+  background: var(--cd-surface);
 }
 
 .sp-meeting-workspace .mt-brief {
-  border-top: 3px solid var(--mt-accent);
+  border-top: 3px solid var(--cd-ink);
 }
 .sp-meeting-workspace .sp-conversation .sp-composer {
   border-top: 0;
@@ -76,7 +69,7 @@
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.02em;
-  color: var(--mt-accent);
+  color: var(--cd-ink);
 }
 
 .mt-feedback .mt-label {
@@ -84,7 +77,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--mt-ink-soft);
+  color: var(--cd-ink-2);
 }
 
 .mt-brief .mt-sub,
@@ -92,7 +85,7 @@
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--mt-ink-soft);
+  color: var(--cd-ink-2);
 }
 
 /* ---------- Brief (before answering) ---------- */
@@ -111,7 +104,7 @@
   gap: 0.5rem 0.75rem;
   margin-top: 1.25rem;
   padding-top: 0.875rem;
-  border-top: 1px solid var(--mt-rule);
+  border-top: 1px solid var(--cd-line);
 }
 
 .mt-brief .mt-term-list {
@@ -138,13 +131,13 @@
 .mt-brief .mt-term-ko {
   padding: 0.0625rem 0.5rem;
   border-radius: 0.25rem;
-  background: var(--mt-mint);
-  color: var(--mt-accent);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
   font-weight: 500;
 }
 
 .mt-brief .mt-term-en {
-  color: var(--mt-ink-soft);
+  color: var(--cd-ink-2);
 }
 
 .mt-brief .mt-hint-btn {
@@ -152,10 +145,10 @@
   min-height: 2.25rem;
   margin: 0;
   padding: 0.25rem 0.75rem;
-  border: 1px solid var(--mt-rule);
+  border: 1px solid var(--cd-line);
   border-radius: 0.375rem;
   background: transparent;
-  color: var(--mt-accent);
+  color: var(--cd-ink);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -164,26 +157,26 @@
 }
 
 .mt-brief .mt-hint-btn:hover {
-  border-color: var(--mt-accent);
+  border-color: var(--cd-ink);
 }
 
 .mt-brief .mt-hint-btn[aria-expanded='true'] {
-  border-color: var(--mt-accent);
-  background: var(--mt-mint);
+  border-color: var(--cd-ink);
+  background: var(--cd-tint);
 }
 
 .mt-brief .mt-call {
   margin: 1rem 0 0;
   font-size: 0.9375rem;
   font-weight: 500;
-  color: var(--mt-accent);
+  color: var(--cd-ink);
 }
 
 /* ---------- Feedback (after answering) ---------- */
 
 .mt-feedback {
   padding-top: 1.25rem;
-  border-top: 1px solid var(--mt-rule);
+  border-top: 1px solid var(--cd-line);
 }
 
 .mt-feedback .mt-title + .mt-sub {
@@ -199,7 +192,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--mt-rule);
+  border-top: 1px solid var(--cd-line);
 }
 
 .mt-feedback .mt-point {
@@ -208,7 +201,7 @@
   align-items: start;
   gap: 0.75rem;
   padding: 0.625rem 0;
-  border-bottom: 1px solid var(--mt-rule);
+  border-bottom: 1px solid var(--cd-line);
 }
 
 .mt-feedback .mt-point-text {
@@ -231,26 +224,26 @@
 }
 
 .mt-feedback .mt-point[data-status='covered'] .mt-status {
-  border-color: var(--mt-mint);
-  background: var(--mt-mint);
-  color: var(--mt-accent);
+  border-color: var(--cd-tint);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
 }
 
 .mt-feedback .mt-point[data-status='partial'] .mt-status {
-  border-color: var(--mt-accent);
-  color: var(--mt-accent);
+  border-color: var(--cd-ink);
+  color: var(--cd-ink);
 }
 
 .mt-feedback .mt-point[data-status='missing'] .mt-status {
-  border-color: var(--mt-ink);
-  background: var(--mt-ink);
-  color: var(--mt-paper);
+  border-color: var(--cd-ink);
+  background: var(--cd-ink);
+  color: var(--cd-surface);
 }
 
 .mt-feedback .mt-point[data-status='unknown'] .mt-status {
-  border-color: var(--mt-rule);
+  border-color: var(--cd-line);
   border-style: dashed;
-  color: var(--mt-ink-soft);
+  color: var(--cd-ink-2);
 }
 
 .mt-feedback .mt-note {
@@ -259,15 +252,15 @@
   line-height: 1.65;
 }
 
-/* Revision: built from what the learner said — mint, short, part of the feedback. */
+/* Revision built from the learner’s own answer. */
 .mt-feedback .mt-revision {
   padding: 0.875rem 1rem;
   border-radius: 0.375rem;
-  background: var(--mt-mint);
+  background: var(--cd-tint);
 }
 
 .mt-feedback .mt-revision .mt-label {
-  color: var(--mt-accent);
+  color: var(--cd-ink);
 }
 
 .mt-feedback .mt-revision-text {
@@ -279,7 +272,7 @@
 
 /* Guide mode self-check */
 .mt-feedback .mt-check {
-  border-bottom: 1px solid var(--mt-rule);
+  border-bottom: 1px solid var(--cd-line);
 }
 
 .mt-feedback .mt-check-label {
@@ -296,14 +289,14 @@
   width: 1.125rem;
   height: 1.125rem;
   margin: 0.1875rem 0 0;
-  accent-color: var(--mt-accent);
+  accent-color: var(--cd-ink);
 }
 
 /* Sample: pre-written reference — closed by default, ruled rather than filled. */
 .mt-feedback .mt-sample {
   margin-top: 1.25rem;
-  border-top: 1px solid var(--mt-rule);
-  border-bottom: 1px solid var(--mt-rule);
+  border-top: 1px solid var(--cd-line);
+  border-bottom: 1px solid var(--cd-line);
 }
 
 .mt-feedback .mt-sample-summary {
@@ -312,14 +305,14 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--mt-accent);
+  color: var(--cd-ink);
   cursor: pointer;
 }
 
 .mt-feedback .mt-sample-body {
   margin: 0 0 0.875rem;
   padding-left: 0.875rem;
-  border-left: 2px solid var(--mt-rule);
+  border-left: 2px solid var(--cd-line);
 }
 
 .mt-feedback .mt-sample-text {
@@ -333,7 +326,7 @@
 .mt-brief .mt-hint-btn:focus-visible,
 .mt-feedback .mt-sample-summary:focus-visible,
 .mt-feedback .mt-check-box:focus-visible {
-  outline: 2px solid var(--mt-accent);
+  outline: 2px solid var(--cd-ink);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }

@@ -8,6 +8,7 @@ const Module = require('node:module');
 const { spawn } = require('node:child_process');
 const electron = require('electron');
 const { app, BrowserWindow } = electron;
+const checkCompactNavigation = require('./compact-navigation.cjs');
 const source = path.resolve(process.env.CADENCE_TEST_APP_SOURCE || path.join(__dirname, '..'));
 const stageIndex = process.argv.indexOf('--workplace-stage');
 const trainingKey = 'cadence:workplace:v1';
@@ -981,21 +982,7 @@ async function responsive(web, ui, label, captures) {
       }).map(el=>el.outerHTML.slice(0,100))`);
       assert.deepEqual(nameless, [], 'Controls without accessible names in ' + label);
       if (label === 'workplace-hub' && width === 390) {
-        const tabs = await ui.run(
-          'Array.from(document.querySelectorAll(".cd-tabs [data-nav]"),el=>{const r=el.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom]})',
-        );
-        assert.ok(
-          tabs.length >= 7 &&
-            tabs.every(
-              ([left, right, top, bottom]) =>
-                left >= 0 && right <= width + 1 && right > left && top >= 0 && bottom <= 901,
-            ),
-          'Mobile navigation should remain within the viewport',
-        );
-        assert.ok(
-          tabs.slice(1).every(([left], i) => left >= tabs[i][1] - 1),
-          'Mobile navigation items should not overlap',
-        );
+        await checkCompactNavigation(ui);
       }
       if (captures) {
         await ui.until(

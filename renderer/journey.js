@@ -257,23 +257,19 @@ export function homeJourney(input) {
   return `
 <header class="jr-home">
   ${date ? `<p class="cd-date jr-date">${icon('calendar-days', 15)}<span>${esc(date)}</span></p>` : ''}
-  <div class="jr-lead${photo ? ' jr-lead--photo' : ''}">
-    <div class="jr-lead-media" aria-hidden="true">
-      ${photo ? `<img class="jr-lead-photo" src="${esc(photo)}" alt="" decoding="async">` : ''}
-    </div>
+  <div class="jr-lead">
+    <div class="jr-lead-media" aria-hidden="true"><img src="${esc(photo || './assets/studio.jpg')}" alt="" decoding="async"></div>
     <div class="jr-lead-copy">
-      <div class="jr-route">
-        <h1 class="jr-lead-title jr-stop jr-stop--now" id="jr-home-title"><span class="jr-sr">지금 할 연습: </span>${esc(offered.title)}</h1>
-        <p class="jr-english" lang="en">${esc(stop.english)}</p>
-        ${offered.reason ? `<p class="jr-lead-reason">${esc(offered.reason)}</p>` : ''}
-        <div class="jr-lead-actions">
-          <button type="button" class="jr-cta" data-nav="workplace" data-journey-id="${esc(offered.id)}"
-            aria-describedby="jr-home-title">${esc(offered.action)}</button>
-          <button type="button" class="jr-quiet" data-nav="workplace">업무 영어 연습 전체 보기</button>
-        </div>
-        <p class="jr-lead-after jr-stop jr-stop--last"><span class="jr-label">그다음</span> ${esc(following(stop).title)}</p>
-      </div>
+      <h1 class="jr-lead-title" id="jr-home-title"><span class="sr-only">지금 할 연습: </span>${esc(offered.title)}</h1>
+      <p class="jr-english" lang="en">${esc(stop.english)}</p>
     </div>
+    <div class="jr-lead-actions">
+      <button type="button" class="jr-cta" data-nav="workplace" data-journey-id="${esc(offered.id)}"
+        aria-describedby="jr-home-title">${esc(offered.action)}</button>
+      <button type="button" class="jr-quiet" data-nav="workplace">업무 영어 연습 전체 보기</button>
+    </div>
+    ${offered.reason ? `<p class="jr-lead-reason">${esc(offered.reason)}</p>` : ''}
+    <p class="jr-lead-after"><span>그다음</span><strong>${esc(following(stop).title)}</strong></p>
   </div>
   <div class="jr-modes" role="group" aria-labelledby="jr-modes-label">
     <p class="jr-modes-label" id="jr-modes-label">다른 방식으로 연습</p>
@@ -298,17 +294,15 @@ export function reviewJourney(activityId) {
   return `
 <section class="jr-next" aria-labelledby="jr-next-title">
   <div class="jr-next-panel">
-    <div class="jr-route${done ? '' : ' jr-route--single'}">
-      ${done ? `<p class="jr-next-from jr-stop"><span class="jr-label">이 연습</span> ${esc(done.title)}</p>` : ''}
-      <div class="jr-next-to jr-stop jr-stop--now jr-stop--last">
-        <div class="jr-next-text">
-          <h2 class="jr-next-title" id="jr-next-title"><span class="jr-sr">${done ? '다음 연습' : '추천 연습'}: </span>${esc(next.title)}</h2>
-          <p class="jr-english" lang="en">${esc(stop.english)}</p>
-          <p class="jr-next-reason">${esc(next.reason)}</p>
-        </div>
-        <button type="button" class="jr-cta" data-wl-next="${esc(next.id)}"
-          aria-describedby="jr-next-title">${esc(next.action)}</button>
+    ${done ? `<p class="jr-next-from">${icon('check', 16)}<span>이 연습</span> ${esc(done.title)}</p>` : ''}
+    <div class="jr-next-to">
+      <div class="jr-next-text">
+        <h2 class="jr-next-title" id="jr-next-title"><span class="sr-only">${done ? '다음 연습' : '추천 연습'}: </span>${esc(next.title)}</h2>
+        <p class="jr-english" lang="en">${esc(stop.english)}</p>
+        <p class="jr-next-reason">${esc(next.reason)}</p>
       </div>
+      <button type="button" class="jr-cta" data-wl-next="${esc(next.id)}"
+        aria-describedby="jr-next-title">${esc(next.action)}</button>
     </div>
   </div>
 </section>`;

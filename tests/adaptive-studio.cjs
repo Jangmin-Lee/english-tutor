@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { app } = require('electron');
+const checkCompactNavigation = require('./compact-navigation.cjs');
 
 const phrases = [
   'My customer demo is called Project Harbor.',
@@ -296,18 +297,14 @@ async function captureLearning(ui, web, folder, empty = false) {
         'Learning screen overflows at ' + width + ' pixels',
       );
       if (width === 390) {
-        const hitTargets = await ui.run(`(() => {
-          const hit = el => {const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));};
-          const nav = [...document.querySelectorAll('.cd-tabs [data-nav]')].filter(hit).map(el => el.dataset.nav);
-          return {nav, chat:hit(document.querySelector('[data-start="free-chat"]'))};
+        await checkCompactNavigation(ui);
+        const chatReceivesInput = await ui.run(`(() => {
+          const button = document.querySelector('[data-start="free-chat"]');
+          const {left, top, width, height} = button.getBoundingClientRect();
+          return button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
         })()`);
-        assert.deepEqual(
-          hitTargets.nav,
-          ['home', 'free', 'learning', 'explore', 'workplace', 'notebook', 'history'],
-          'All seven mobile navigation buttons can receive a real pointer click',
-        );
         assert.equal(
-          hitTargets.chat,
+          chatReceivesInput,
           true,
           'The free-chat button can be reached on the narrow learning screen',
         );
