@@ -1,6 +1,7 @@
 // Run with Electron. CADENCE_TEST_ASAR may point at the packaged app.asar or its main.cjs.
 // Set CADENCE_REPHRASE_SHOTS to a directory to keep desktop and mobile capture evidence.
 const assert = require('node:assert/strict');
+const { primary, section, checkCurrent } = require('./grouped-navigation.cjs');
 const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const Module = require('node:module');
@@ -169,7 +170,10 @@ async function responsive(web, ui, name, checkLayout) {
 const action = name => '[data-rp="' + name + '"]';
 const results = '[data-rp-matches] [data-rp=pick]';
 const chosen = '[data-rp=pick][data-id=delivery-escalate]';
-const nav = '[data-nav=rephrase]';
+async function openRephrasing(ui) {
+  await ui.click(primary('workplace'));
+  await ui.click(section('rephrase'));
+}
 const field = 'textarea[data-rp=answer]';
 const category = name => '[data-rp=category][data-rp-category="' + name + '"]';
 const resultIds = ui =>
@@ -283,7 +287,7 @@ async function inspectLibrary(web, ui) {
   }
   await assertCatalogPosition('Back from practice');
   await ui.click('[data-nav=home]');
-  await ui.click(nav);
+  await openRephrasing(ui);
   await assertCatalogPosition('Back from home');
 
   await ui.input(query, '보고서 취합');
@@ -418,12 +422,12 @@ async function verifyResume(web, ui, { noteField, workNote, secondDraft, models 
     (await elapsed()) - before < 300000,
     'Library time must not be logged as speaking time',
   );
-  await ui.click(nav);
+  await openRephrasing(ui);
   await assertSecondPrompt();
   const loaded = new Promise(resolve => web.once('did-finish-load', resolve));
   web.reload();
   await loaded;
-  await ui.click(nav);
+  await openRephrasing(ui);
   await assertSecondPrompt();
 }
 
@@ -436,7 +440,7 @@ async function exercise() {
   const ui = controls(web);
   await ui.wait(() => Boolean(document.querySelector('#page-content h1')), 'First visit home');
   assert.equal(web.getURL(), 'cadence://studio/index.html');
-  await ui.click(nav);
+  await openRephrasing(ui);
   await inspectLibrary(web, ui);
   await responsive(web, ui, 'compare');
   const workNote = '분기 말에 미처리된 정산 문제를 매니저에게 보고했다.';
@@ -508,7 +512,8 @@ async function exercise() {
     }
   }
   await responsive(web, ui, 'done');
-  await ui.click('[data-nav=history]');
+  await ui.click(primary('learning'));
+  await ui.click(section('history'));
   await ui.click('[data-action=expand]');
   const history = await ui.page();
   assert.ok(history.includes(workNote), 'History should include the personal work note');
@@ -518,6 +523,7 @@ async function exercise() {
     'History must escape markup',
   );
   await ui.click('[data-nav=rephrase][data-rephrase-id=delivery-escalate]');
+  await checkCurrent(web, 'workplace', 'rephrase');
   assert.equal(
     await valueOf(ui, noteField),
     workNote,
@@ -568,7 +574,7 @@ async function exercise() {
   const restored = new Promise(resolve => web.once('did-finish-load', resolve));
   web.reload();
   await restored;
-  await ui.click(nav);
+  await openRephrasing(ui);
   assert.ok(await ui.visible(action('query')), 'Empty legacy comparison opens the library');
   assert.doesNotMatch(await ui.page(), /표현 이어서|연습 완료|메모 있음/);
   assert.deepEqual(externalRequests, [], 'Offline practice should make no external requests');

@@ -10,6 +10,7 @@ const { spawn } = require('node:child_process');
 const electron = require('electron');
 const { app, BrowserWindow } = electron;
 const checkCompactNavigation = require('./compact-navigation.cjs');
+const { primary, section, checkCurrent, checkGroupedMenus } = require('./grouped-navigation.cjs');
 const source = path.resolve(process.env.CADENCE_TEST_APP_SOURCE || path.join(__dirname, '..'));
 const stageIndex = process.argv.indexOf('--workplace-stage');
 const trainingKey = 'cadence:workplace:v1';
@@ -131,7 +132,7 @@ function controls(web) {
 
 async function enterHub(ui, fromHome = false) {
   await ui.click(
-    (fromHome ? '#page-content ' : '') + '[data-nav=workplace]:not([data-journey-id])',
+    fromHome ? '#page-content [data-nav=workplace]:not([data-journey-id])' : primary('workplace'),
   );
   const ids = await ui.until(
     '(()=>{const cards=Array.from(document.querySelectorAll("[data-wl-open]"),card=>card.dataset.wlOpen);return cards.length ? cards : false})()',
@@ -159,6 +160,7 @@ async function checkHub(web, ui, captures) {
   assert.ok(activities.includes(suggested), 'Empty profile should recommend an available activity');
   await responsive(web, ui, 'workplace-home', captures);
   await ui.click(journey);
+  await checkCurrent(web, 'workplace', 'workplace');
   assert.equal(
     await ui.count('[data-wl-root]'),
     1,
@@ -292,7 +294,8 @@ async function saveNotebookExpression(ui) {
 const libraryPhrase = 'We can do the status updates in writing.';
 const libraryMeaning = '진행 상황은 서면으로 공유해도 됩니다.';
 async function checkLibrary(web, ui, captures) {
-  await ui.click('[data-nav=phrase-library]');
+  await ui.click('#page-content [data-nav=phrase-library]');
+  await checkCurrent(web, 'learning', 'phrase-library');
   const size = await ui.count('[data-lib-row]');
   assert.ok(size > 1 && size <= 30, 'Paginate the catalog');
   const first = await ui.text('[data-lib-row]');
@@ -341,7 +344,8 @@ async function checkLibrary(web, ui, captures) {
 }
 
 async function reopenLibrary(ui) {
-  await ui.click('[data-nav=notebook]');
+  await ui.click(primary('learning'));
+  await ui.click(section('notebook'));
   assert.equal(await ui.text('.review-flash-phrase h2'), libraryPhrase);
   await ui.click('[data-action=flip]');
   assert.equal(await ui.text('.review-meaning'), libraryMeaning);
@@ -350,8 +354,8 @@ async function reopenLibrary(ui) {
   await ui.input('[name=attempt]', libraryPhrase);
   await ui.click('[data-wl-action=check]');
   assert.equal(await ui.text('[data-wl-reference]'), libraryPhrase);
-  await ui.click('[data-nav=notebook]');
-  await ui.click('[data-nav=phrase-library]');
+  await ui.click(primary('learning'));
+  await ui.click(section('phrase-library'));
   await ui.input('[data-lib-query]', libraryPhrase);
   await ui.click('[data-lib-save]');
   await ui.click('[data-nav=notebook]');
@@ -538,10 +542,12 @@ async function reopen(web, ui, captures) {
     initial.records.length,
     'Every completed attempt should keep its own stable ID',
   );
-  await ui.click('[data-nav=history]');
+  await ui.click(primary('learning'));
+  await ui.click(section('history'));
   const workplaceRows = '[data-action="open-workplace-review"]';
   assert.equal(await ui.count(workplaceRows), initial.records.length);
   await ui.click(workplaceRows);
+  await checkCurrent(web, 'workplace', 'workplace');
   assert.equal(await ui.text('#wl-review-title'), initial.records[0].title);
   assert.ok(
     (await ui.text('.wl-rows')).includes(initial.records[0].rows[0].text),
@@ -995,6 +1001,7 @@ async function responsive(web, ui, label, captures) {
       if (label === 'workplace-hub' && width === 390) {
         await checkCompactNavigation(ui);
       }
+      if (label === 'workplace-home' && width !== 900) await checkGroupedMenus(web, ui);
       if (captures) {
         await ui.until(
           'Number(getComputedStyle(document.querySelector("#toast")).opacity)===0',

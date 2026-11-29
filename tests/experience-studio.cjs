@@ -1,5 +1,6 @@
 // Exercise the real app and IPC with a private test profile, synthetic time, and synthetic API responses.
 const assert = require('node:assert/strict');
+const { checkCurrent } = require('./grouped-navigation.cjs');
 const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -210,6 +211,7 @@ async function exercise(web) {
 
   await clock(17);
   await click(enter);
+  await checkCurrent(web, 'interview', 'experience');
   if (await available(action('start'))) {
     await click(action('start'));
     await shown('입력');

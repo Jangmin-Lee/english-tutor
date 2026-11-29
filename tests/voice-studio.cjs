@@ -36,8 +36,10 @@ ipcMain.handle('cadence:freeReply', (_event, turn) => {
 async function exercise(step, fixtureReply, saved) {
   const $ = selector => document.querySelector(selector);
   const click = selector => {
-    const button = $(selector);
-    if (!button || button.disabled) throw Error('Expected enabled control ' + selector);
+    const button = [...document.querySelectorAll(selector)].find(
+      el => el.checkVisibility() && !el.disabled,
+    );
+    if (!button) throw Error('Expected enabled control ' + selector);
     button.click();
   };
   const wait = async condition => {
@@ -100,10 +102,12 @@ async function exercise(step, fixtureReply, saved) {
   click('[data-action="hear-daily"]');
   const expression = spoken.at(-1);
   click('[data-action="save-daily"]');
-  click('[data-nav="notebook"]');
+  click(':is(.cd-rail-nav, .cd-tabs) [data-nav="learning"]');
+  click('.cd-section-nav [data-nav="notebook"]');
   click('[data-action="speak"]');
   const notebook = spoken.at(-1);
-  click('[data-nav="free"]');
+  click(':is(.cd-rail-nav, .cd-tabs) [data-nav="explore"]');
+  click('.cd-section-nav [data-nav="free"]');
   await wait(
     () => spoken.at(-1)?.text.includes('mind') && $('.sp-mode')?.textContent.includes('AI'),
   );

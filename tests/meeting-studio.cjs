@@ -1,6 +1,7 @@
 // Exercise two real app launches with the same isolated profile. Only outbound OpenAI
 // responses, microphone input, and window visibility are controlled by this fixture.
 const assert = require('node:assert/strict');
+const { primary, section, checkCurrent } = require('./grouped-navigation.cjs');
 const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -175,11 +176,12 @@ function controls(web) {
     throw Error(description + (notice ? ' — ' + notice : ''));
   };
   const click = async selector => {
-    await wait(
-      query(selector) + ' && !' + query(selector) + '.disabled',
-      'Expected enabled ' + selector,
-    );
-    return run(query(selector) + '.click()');
+    const target =
+      'Array.from(document.querySelectorAll(' +
+      JSON.stringify(selector) +
+      ')).find(el => el.checkVisibility() && !el.disabled)';
+    await wait('Boolean(' + target + ')', 'Expected visible enabled ' + selector);
+    return run(target + '.click()');
   };
   const text = selector => run(query(selector) + '?.innerText || ""');
   return { run, query, wait, click, text };
@@ -273,6 +275,11 @@ async function record(ui) {
     '/^\\d+:0[2-9]$/.test(document.querySelector(".sp-clock")?.textContent)',
     'Synthetic microphone did not start',
   );
+  await ui.click(section('meeting'));
+  assert.ok(
+    await ui.run('document.querySelector(\'[data-act="stop"]\')?.checkVisibility()'),
+    'Reselecting the meeting section keeps the active recording',
+  );
   await ui.click('[data-act="stop"]');
 }
 
@@ -341,7 +348,7 @@ async function exercise(win, calls, profile, captureFolder) {
     'document.querySelector("#voice").checked=false; document.querySelector("dialog form").requestSubmit()',
   );
   await ui.wait('!document.querySelector("dialog[open]")', 'Settings did not close');
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   await ui.wait(
     'document.querySelector("#production-enabled") && !document.querySelector("#production-form [type=submit]").disabled',
     'Production settings did not initialize',
@@ -502,7 +509,8 @@ async function exercise(win, calls, profile, captureFolder) {
     (await ui.text('.mt-brief')).includes(scenario.brief.paragraph),
     'Situation rotation should wrap after a complete set',
   );
-  await ui.click('[data-nav="history"]');
+  await ui.click(primary('learning'));
+  await ui.click(section('history'));
   await ui.click('[data-action="expand"]');
   assert.ok((await ui.text('.review-record-detail')).includes('Speaking'));
   assert.equal((await records(ui)).length, 5);
@@ -587,13 +595,15 @@ async function exercise(win, calls, profile, captureFolder) {
 async function reopen(win, calls, profile) {
   const saved = JSON.parse(fs.readFileSync(path.join(profile, 'meeting-fixture.json')));
   const ui = controls(win.webContents);
-  await ui.click('[data-nav="history"]');
+  await ui.click(primary('learning'));
+  await ui.click(section('history'));
   const savedRows = await records(ui);
   const speakingIndex = savedRows.findIndex(
     s => s.meetingReview.mode === 'speaking' && s.meetingReview.result?.rubric?.overall === null,
   );
   await ui.click('[data-action="expand"][data-index="' + speakingIndex + '"]');
   await ui.click('[data-action="open-meeting-review"]');
+  await checkCurrent(win.webContents, 'learning', 'history');
   const detail = await ui.text('main');
   for (const value of [recorded, coaching.feedback, coaching.revision])
     assert.ok(detail.includes(value), 'Missing saved attempt/feedback ' + value);
@@ -602,7 +612,7 @@ async function reopen(win, calls, profile) {
   const writingIndex = savedRows.findIndex(
     s => s.meetingReview.mode === 'writing' && s.meetingReview.answer === written,
   );
-  await ui.click('[data-nav="history"]');
+  await ui.click('#page-content [data-nav="history"]');
   await ui.click('[data-action="expand"][data-index="' + writingIndex + '"]');
   await ui.click('[data-action="open-meeting-review"]');
   const writingDetail = await ui.text('main');
@@ -612,7 +622,7 @@ async function reopen(win, calls, profile) {
       writingDetail.includes('6.5'),
     'A specific writing score and original text should reopen from its own history entry',
   );
-  await ui.click('[data-nav="history"]');
+  await ui.click('#page-content [data-nav="history"]');
   await ui.run(
     'Array.from(document.querySelectorAll("[data-action=expand]")).find(b=>b.innerText.includes("이전 회의 연습")).click()',
   );
@@ -626,15 +636,17 @@ async function reopen(win, calls, profile) {
     false,
     'An older assessment must retain its original feedback without invented bands',
   );
-  await ui.click('[data-nav="free"]');
+  await ui.click(primary('explore'));
+  await ui.click(section('free'));
   await ui.wait(
     'document.querySelector(".sp-mode")?.textContent.includes("가이드") && !document.querySelector(".mt-brief")',
     'Free conversation failed to remain independent',
   );
-  await ui.click('[data-nav="explore"]');
+  await ui.click(primary('explore'));
   await ui.click('[data-start="weekly-update"]');
+  await checkCurrent(win.webContents, 'explore', 'explore');
   assert.ok(!(await ui.run('!!document.querySelector(".mt-brief")')));
-  await ui.click('[data-nav="learning"]');
+  await ui.click(primary('learning'));
   await ui.click('[data-start="' + saved.personalized.id + '"]');
   assert.ok(
     (await ui.text('.mt-brief')).includes(saved.personalized.brief.paragraph),
@@ -649,7 +661,8 @@ async function reopen(win, calls, profile) {
     '!!document.querySelector(".mt-feedback")',
     'Personalized brief should produce the same offline self-check',
   );
-  await ui.click('[data-nav="history"]');
+  await ui.click(primary('learning'));
+  await ui.click(section('history'));
   await ui.click('[data-action="expand"]');
   await ui.click('[data-action="open-meeting-review"]');
   assert.ok((await ui.text('main')).includes('Could we agree on Wednesday?'));

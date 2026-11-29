@@ -1,5 +1,6 @@
 // Real renderer, preload, main IPC and stores. Only the clock, OS delivery and OpenAI are fixtures.
 const assert = require('node:assert/strict');
+const { primary, section } = require('./grouped-navigation.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -216,7 +217,8 @@ async function exercise(web) {
   assert.equal(await visible('[data-daily-ack]'), false);
 
   process.env.OPENAI_API_KEY = 'sk-daily-fixture';
-  await click('[data-nav=experience]');
+  await click(primary('interview'));
+  await click(section('experience'));
   await fill('[data-ew-field=experience]', 'A team tried a new handover process.');
   await click('[data-ew-action=start]');
   await fill('[data-ew-field=draft]', 'I asked the team for feedback before the trial.');
@@ -261,7 +263,7 @@ async function exercise(web) {
   assert.equal(new Set(ids).size, 3);
   const lessonAction = (i, act) =>
     '[data-lesson-id="' + ids[i] + '"][data-lesson-action="' + act + '"]';
-  await click('[data-nav=learning]');
+  await click(primary('learning'));
   await until(() => visible('main [data-action=daily-review]'), 'Pending review link in learning');
   assert.ok(!(await visible('[data-start="' + ids[0] + '"]')));
   await open();
@@ -344,7 +346,8 @@ async function exercise(web) {
   await read('[data-result-detail]', '결정의 근거');
   assert.ok((await daily()).notices.find(n => n.id === feedback.id).read);
   await close();
-  await click('[data-nav=experience]');
+  await click(primary('interview'));
+  await click(section('experience'));
   now = new Date(2026, 5, 18, 9, 3);
   powerMonitor.emit('resume');
   await until(async () => (await daily()).date === '2026-06-18', 'Main clock rolled over');

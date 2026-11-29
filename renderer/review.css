@@ -420,26 +420,6 @@
   font-size: 13px;
   line-height: 1.6;
 }
-.cd-phrase-switch {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 24px;
-  border-bottom: 1px solid var(--cd-line);
-}
-.cd-phrase-switch button {
-  padding: 8px 16px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  color: var(--cd-ink-2);
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-.cd-phrase-switch button[aria-current] {
-  border-bottom-color: var(--cd-ink-2);
-  color: var(--cd-ink);
-  font-weight: 750;
-}
 .review-list-head,
 .cd-daily-head {
   display: flex;

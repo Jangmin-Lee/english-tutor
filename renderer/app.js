@@ -279,7 +279,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     goal: state.goal,
     ...weekProgress(workplace.records),
   };
-  app.innerHTML = shellView({ ...context, page: page === 'phrase-library' ? 'notebook' : page });
+  app.innerHTML = shellView({ ...context, scenarioId });
   revealCurrentTab();
   const main = app.querySelector('#page-content');
   if (page === 'home') {
@@ -411,21 +411,13 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     });
   } else if (['notebook', 'phrase-library', 'history'].includes(page)) {
     if (page === 'history')
-      main.innerHTML = heading('학습 기록', '대화와 업무 영어 연습을 날짜순으로 다시 확인하세요.');
-    else {
-      const library = page === 'phrase-library';
-      main.innerHTML =
-        (library
-          ? heading(
-              '업무 표현 사전',
-              '하고 싶은 말을 찾아 듣고, 다시 쓸 표현을 내 노트에 담아 보세요.',
-            )
-          : heading('표현 노트', '저장한 표현을 듣고, 뜻을 떠올려 보세요.')) +
-        `<nav class="cd-phrase-switch" aria-label="표현 학습">
-          <button type="button" data-nav="notebook" ${library ? '' : 'aria-current="page"'}>내가 저장한 표현</button>
-          <button type="button" data-nav="phrase-library" ${library ? 'aria-current="page"' : ''}>업무 표현 사전</button>
-        </nav>`;
-    }
+      main.innerHTML = heading('연습 기록', '대화와 업무 영어 연습을 날짜순으로 다시 확인하세요.');
+    else if (page === 'phrase-library')
+      main.innerHTML = heading(
+        '업무 표현 사전',
+        '하고 싶은 말을 찾아 듣고, 다시 쓸 표현을 내 노트에 담아 보세요.',
+      );
+    else main.innerHTML = heading('표현 노트', '저장한 표현을 듣고, 뜻을 떠올려 보세요.');
     const view = document.createElement('div');
     main.append(view);
     if (page === 'notebook')
@@ -476,6 +468,15 @@ app.addEventListener('click', event => {
   if (!el) return;
   const { nav, start, bookmark, category: filter, action } = el.dataset;
   if (nav) {
+    // A second click on the open activity must keep its recording or draft alive.
+    // Workplace uses its section button to return from an activity to the list.
+    if (
+      nav === page &&
+      el.closest('nav') &&
+      (['free', 'meeting', 'rephrase', 'experience', 'learning'].includes(page) ||
+        (page === 'interview' && interviewCleanup))
+    )
+      return;
     if (nav === 'explore') category = '전체';
     render(
       nav,
