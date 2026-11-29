@@ -1,6 +1,7 @@
 export default [
   {
     id: 'reporting-weekly-reports',
+    aliases: ['보고서 취합', '업무 보고 모으기', '주간 실적 정리'],
     title: '세 팀의 주간 보고 합치기',
     situation: '세 팀의 주간 보고를 한 문서로 모았어요. 팀장에게 이번 주에 한 일을 설명해 보세요.',
     variants: [
@@ -28,6 +29,7 @@ export default [
   },
   {
     id: 'reporting-explain-forecast',
+    aliases: ['전망이 달라진 이유', '예상치 수정 이유 설명'],
     title: '예측을 바꾼 이유 풀어 설명하기',
     situation:
       '회의에서 이미 언급한 문의량 예측을 다시 꺼내, 무료 체험 연장으로 다음 달 예상 문의량을 높인 이유를 자세히 설명했어요.',
@@ -60,6 +62,7 @@ export default [
   },
   {
     id: 'reporting-interview-takeaways',
+    aliases: ['고객 인터뷰 요약', '인터뷰 핵심 정리'],
     title: '인터뷰 결과를 세 가지로 요약하기',
     situation: '고객 인터뷰 결과가 길어서 팀에 전할 핵심을 세 가지로 줄였어요.',
     variants: [
@@ -88,6 +91,7 @@ export default [
   },
   {
     id: 'reporting-compare-estimates',
+    aliases: ['견적 비교', '업체별 비용 비교'],
     title: '두 추정치의 차이 비교하기',
     situation: '구매 검토 자료에서 두 업체의 설치비 추정치를 나란히 놓고 차이를 살펴봤어요.',
     variants: [
@@ -119,6 +123,7 @@ export default [
   },
   {
     id: 'reporting-reconcile-totals',
+    aliases: ['정산 금액 대조', '장부 차액 맞추기'],
     title: '별도 장부의 금액 맞추기',
     situation:
       '장부와 은행 명세서의 월말 금액이 달랐어요. 누락된 이체 한 건을 장부에 반영해 금액을 맞췄어요.',
@@ -151,6 +156,7 @@ export default [
   },
   {
     id: 'reporting-renewal-pattern',
+    aliases: ['계약 갱신 추세', '재계약 패턴 분석'],
     title: '갱신 시점의 패턴 발견하기',
     situation:
       '월별 데이터를 보니 소규모 고객은 분기 마지막 달에 갱신하는 경향이 있었어요. 이 패턴을 처음 찾아냈어요.',
@@ -183,6 +189,7 @@ export default [
   },
   {
     id: 'reporting-tag-feedback',
+    aliases: ['고객 피드백 분류', '설문 응답 정리'],
     title: '고객 의견을 주제별로 묶기',
     situation: '설문에 적힌 자유 응답에 주제 라벨을 붙여, 배송과 결제 같은 주제별로 묶었어요.',
     variants: [
@@ -212,6 +219,7 @@ export default [
   },
   {
     id: 'reporting-find-cause',
+    aliases: ['데이터 이상 원인 분석', '가입자 급증 이유 조사'],
     title: '수치 급증의 원인 찾기',
     situation:
       '보고서의 신규 가입 수가 갑자기 뛰었어요. 데이터를 조사해 중복 이벤트가 원인임을 알아냈어요.',
@@ -242,6 +250,7 @@ export default [
   },
   {
     id: 'reporting-estimate-savings',
+    aliases: ['절감 시간 예상', '자동화 효과 추산'],
     title: '자동화로 아낄 시간 추산하기',
     situation:
       '파일 처리 자동화 시범 결과를 바탕으로, 매달 약 열 시간을 아낄 수 있다고 추산했어요.',
@@ -274,6 +283,7 @@ export default [
   },
   {
     id: 'reporting-limit-claim',
+    aliases: ['분석 결과의 한계', '결과 적용 범위 제한'],
     title: '결론이 적용되는 범위 밝히기',
     situation:
       '시험 결과는 데스크톱 사용자에게서만 나온 것이어서, 보고서에서 결론의 적용 대상을 데스크톱 사용자로 한정했어요.',
@@ -305,6 +315,7 @@ export default [
   },
   {
     id: 'reporting-graph-demand',
+    aliases: ['문의량 시각화', '시간대별 통계 그래프'],
     title: '시간대별 문의량을 그래프로 보여 주기',
     situation: '오후 3시의 문의량 정점을 한눈에 볼 수 있게 시간대별 문의 건수를 그래프로 그렸어요.',
     variants: [
@@ -333,6 +344,7 @@ export default [
   },
   {
     id: 'reporting-define-active',
+    aliases: ['지표 정의', '활성 사용자 기준 정하기'],
     title: '활성 사용자의 집계 기준 명시하기',
     situation:
       '대시보드 안내문에 지난 30일 동안 한 번이라도 로그인한 사람을 활성 사용자로 센다고 명시했어요.',
@@ -365,6 +377,7 @@ export default [
   },
   {
     id: 'reporting-verify-invoices',
+    aliases: ['비용 증빙 확인', '청구 내역 대조'],
     title: '청구서로 비용 표본 검증하기',
     situation:
       '비용 표에서 무작위로 스무 건을 뽑아 원본 청구서에 적힌 금액과 일치하는지 확인했어요.',
@@ -397,6 +410,7 @@ export default [
   },
   {
     id: 'reporting-source-trail',
+    aliases: ['자료 출처 표시', '원본 데이터 링크'],
     title: '매출 수치의 출처 남기기',
     situation:
       '분기 요약본의 매출 수치가 나온 원본 시트를 다른 사람도 찾아볼 수 있도록 링크를 남겼어요.',
@@ -429,6 +443,7 @@ export default [
   },
   {
     id: 'reporting-redact-names',
+    aliases: ['개인정보 가리기', '고객 이름 삭제'],
     title: '공유용 문서에서 이름 지우기',
     situation: '외부 공유용 사례 보고서 사본에서 고객 이름을 모두 삭제했어요.',
     variants: [
@@ -459,6 +474,7 @@ export default [
   },
   {
     id: 'reporting-plain-language',
+    aliases: ['전문 용어 풀어쓰기', '쉬운 말로 설명'],
     title: '기술 설명을 쉬운 말로 고치기',
     situation: '신입용 가이드의 로그인 오류 설명에 기술 용어가 많아서 일상적인 말로 고쳐 썼어요.',
     variants: [
@@ -489,6 +505,7 @@ export default [
   },
   {
     id: 'reporting-checklist',
+    aliases: ['마감 점검표 만들기', '업무 절차 목록 정리'],
     title: '마감 절차를 체크리스트로 바꾸기',
     situation: '문단으로 적혀 있던 월말 마감 절차를 순서대로 확인할 수 있는 체크리스트로 바꿨어요.',
     variants: [
@@ -520,6 +537,7 @@ export default [
   },
   {
     id: 'reporting-revise-draft',
+    aliases: ['피드백 반영', '검토 후 초안 수정'],
     title: '검토 의견을 초안에 반영하기',
     situation:
       '법무팀이 초안의 환불 조건을 더 명확히 써 달라고 해서, 그 의견을 반영해 해당 문단을 고쳤어요.',
@@ -549,6 +567,7 @@ export default [
   },
   {
     id: 'reporting-annotate-chart',
+    aliases: ['그래프에 주석 달기', '이상치 설명'],
     title: '차트의 특이값에 설명 붙이기',
     situation:
       '거래량 차트의 6월 급등 지점에 메모를 붙여, 한 번뿐인 대량 주문 때문이었다고 설명했어요.',
@@ -581,6 +600,7 @@ export default [
   },
   {
     id: 'reporting-log-decision',
+    aliases: ['회의록 작성', '회의 결과 정리', '결정 사항 기록'],
     title: '회의에서 결정된 내용을 기록하기',
     situation:
       '회의에서 재고 실사를 다음 달로 옮기기로 했어요. 회의록에 그 결정과 이유인 창고 이전을 적었어요.',
@@ -613,6 +633,7 @@ export default [
   },
   {
     id: 'reporting-evidence',
+    aliases: ['제안 근거 보강', '설문 결과 인용'],
     title: '제안서에 설문 근거 덧붙이기',
     situation:
       '주말 고객 응대를 늘리자는 제안의 근거로, 주말 응답을 원한다는 고객 설문 결과를 제안서에 넣었어요.',
@@ -645,6 +666,7 @@ export default [
   },
   {
     id: 'reporting-quantify-time',
+    aliases: ['업무 개선 효과 측정', '처리 시간 단축 성과'],
     title: '처리 시간이 얼마나 줄었는지 재기',
     situation:
       '신청 양식을 개편한 뒤 완료 시간을 전후로 비교했더니 평균 이 분이 줄었어요. 이 변화를 수치로 제시했어요.',
@@ -676,6 +698,7 @@ export default [
   },
   {
     id: 'reporting-date-format',
+    aliases: ['날짜 표기 통일', '보고서 서식 맞추기'],
     title: '보고서의 날짜 형식 통일하기',
     situation: '보고서 표마다 날짜 표기가 달라서 연도, 월, 일 순서로 표시 형식을 모두 맞췄어요.',
     variants: [
@@ -706,6 +729,7 @@ export default [
   },
   {
     id: 'reporting-replace-duplicates',
+    aliases: ['이메일 중복 제거', '메일 주소록 정리'],
     title: '메일링 목록에서 중복 주소 정리하기',
     situation:
       '행사 안내 메일을 보내기 전에, 목록에서 같은 이메일 주소가 여러 번 나오는 경우 한 건만 남겼어요.',

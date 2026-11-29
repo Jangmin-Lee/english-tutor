@@ -129,8 +129,7 @@ function controls(web) {
   return { run, wait, visible, click, input, page };
 }
 
-async function responsive(web, ui, name) {
-  web.debugger.attach();
+async function responsive(web, ui, name, checkLayout) {
   try {
     for (const width of [1440, 390]) {
       await web.debugger.sendCommand('Emulation.setDeviceMetricsOverride', {
@@ -148,6 +147,7 @@ async function responsive(web, ui, name) {
         await ui.run(() => document.documentElement.scrollWidth <= innerWidth + 1),
         name + ' overflows at ' + width,
       );
+      if (checkLayout) await checkLayout(width);
       if (shots) {
         fs.mkdirSync(shots, { recursive: true });
         const frame = await web.debugger.sendCommand('Page.captureScreenshot', {
@@ -162,38 +162,160 @@ async function responsive(web, ui, name) {
     }
   } finally {
     await web.debugger.sendCommand('Emulation.clearDeviceMetricsOverride');
-    web.debugger.detach();
   }
 }
 
 const action = name => '[data-rp="' + name + '"]';
-const picker = 'details[data-rp-picker]';
+const results = '[data-rp-matches] [data-rp=pick]';
 const chosen = '[data-rp=pick][data-id=delivery-escalate]';
 const nav = '[data-nav=rephrase]';
 const field = 'textarea[data-rp=answer]';
+const category = name => '[data-rp=category][data-rp-category="' + name + '"]';
+const resultIds = ui =>
+  ui.run(selector => [...document.querySelectorAll(selector)].map(el => el.dataset.id), results);
+const valueOf = (ui, selector) => ui.run(css => document.querySelector(css)?.value, selector);
 
-async function openPicker(ui) {
-  if (!(await ui.visible(action('query')))) await ui.click(picker + ' summary');
+async function openLibrary(ui) {
+  if (!(await ui.visible(action('query')))) await ui.click(action('browse'));
 }
 
 async function selectScenario(ui) {
-  await openPicker(ui);
-  const count = () =>
-    ui.run(
-      () =>
-        [...document.querySelectorAll('[data-rp=pick]')].filter(el => el.checkVisibility()).length,
+  await openLibrary(ui);
+  await ui.click(category(''));
+  await ui.input(action('query'), '상사에게 보고');
+  await ui.click(chosen);
+}
+
+async function chooseWithKeyboard(web, ui, selector) {
+  const press = async (key, code) => {
+    const event = { key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code };
+    const text = key === 'Enter' ? '\r' : '';
+    await web.debugger.sendCommand('Input.dispatchKeyEvent', {
+      type: 'keyDown',
+      text,
+      unmodifiedText: text,
+      ...event,
+    });
+    await web.debugger.sendCommand('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
+  };
+  // Begin at the search input, then use ordinary Tab and Enter through both screens.
+  await ui.run(() => document.querySelector('[data-rp=query]').focus());
+  for (const target of [selector, action('browse')]) {
+    for (let i = 0; i < 40; i++) {
+      if (await ui.run(css => document.activeElement?.matches(css), target)) break;
+      await press('Tab', 9);
+    }
+    assert.ok(
+      await ui.run(css => document.activeElement?.matches(css), target),
+      'Tab reaches ' + target,
     );
-  await ui.input(action('query'), '');
-  const unfiltered = await count();
-  await ui.input(action('query'), 'Elaborate');
-  const matches = await count();
+    await press('Enter', 13);
+  }
   assert.ok(
-    matches > 0 && matches < unfiltered,
-    'English collocation search should narrow the choices',
+    await ui.run(css => document.activeElement?.matches(css), selector),
+    'Keyboard return focuses selected row',
   );
-  await ui.input(action('query'), 'no-matching-scenario-xyz');
-  assert.equal(await count(), 0, 'Empty search results');
-  await ui.input(action('query'), '결제');
+}
+
+async function inspectLibrary(web, ui) {
+  const query = action('query');
+  assert.match(await ui.page(), /어떤 일을 영어로 설명하고 싶으세요\?/);
+  assert.ok(!(await ui.visible(action('start'))), 'First visit should show situation choices');
+  assert.ok(
+    !/표현 이어서|연습 완료|메모 있음/.test(await ui.page()),
+    'First visit should not mark any work in progress',
+  );
+  await responsive(web, ui, 'discovery', async width => {
+    await ui.run(() => window.scrollTo(0, 0));
+    const visibleInFirstScreen = await ui.run(
+      (search, rows) => {
+        return [search, '[data-rp=category]', rows].every(css => {
+          const el = document.querySelector(css);
+          const rect = el?.getBoundingClientRect();
+          return el?.checkVisibility() && rect.top >= 0 && rect.bottom <= innerHeight;
+        });
+      },
+      query,
+      results,
+    );
+    assert.ok(
+      visibleInFirstScreen,
+      'Search, categories and first result on first screen at ' + width,
+    );
+  });
+  assert.match(
+    await ui.run(() => document.querySelector('[data-rp-status]').textContent),
+    /^상황 \d+개$/,
+  );
+  const firstPageCount = (await resultIds(ui)).length;
+  assert.equal(firstPageCount, 8, 'Initial library page');
+  await ui.click(category('보고·분석'));
+  await ui.click(action('more'));
+  const extended = await resultIds(ui);
+  assert.equal(extended.length, firstPageCount + 8);
+  assert.ok(
+    extended.every(id => id.startsWith('reporting-')),
+    'More should respect the category',
+  );
+  const scrolled = await ui.run(selector => {
+    const row = document.querySelectorAll(selector)[15];
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { scroll: window.scrollY, id: row.dataset.id };
+  }, results);
+  assert.ok(scrolled.scroll > 0, 'Deep result is below initial fold');
+  await ui.click('[data-rp=pick][data-id="' + scrolled.id + '"]');
+  await ui.click(action('browse'));
+  async function assertCatalogPosition(reason) {
+    await ui.wait(
+      (id, scroll) =>
+        document.activeElement?.dataset.id === id && Math.abs(window.scrollY - scroll) <= 2,
+      reason + ' restores keyboard focus and scroll',
+      scrolled.id,
+      scrolled.scroll,
+    );
+    assert.deepEqual(
+      await resultIds(ui),
+      extended,
+      reason + ' keeps category and expanded results',
+    );
+  }
+  await assertCatalogPosition('Back from practice');
+  await ui.click('[data-nav=home]');
+  await ui.click(nav);
+  await assertCatalogPosition('Back from home');
+
+  await ui.input(query, '보고서 취합');
+  assert.ok(
+    (await resultIds(ui)).slice(0, 3).includes('reporting-weekly-reports'),
+    'Korean report intent',
+  );
+  await chooseWithKeyboard(web, ui, '[data-rp=pick][data-id=reporting-weekly-reports]');
+  assert.equal(await valueOf(ui, query), '보고서 취합', 'Returning keeps the search');
+  await ui.click(category(''));
+  await ui.input(query, 'no-matching-scenario-xyz');
+  assert.deepEqual(await resultIds(ui), []);
+  assert.equal(
+    await ui.run(() => document.querySelector('[data-rp-status]').textContent),
+    '검색 결과 0개',
+  );
+  await ui.click(action('clear'));
+  assert.equal(await valueOf(ui, query), '');
+  assert.equal((await resultIds(ui)).length, firstPageCount, 'Reset restores initial results');
+  await ui.click(category('보고·분석'));
+  await ui.input(query, 'escalate an issue to a manager');
+  assert.deepEqual(await resultIds(ui), [], 'English target is outside the selected category');
+  await ui.click(action('widen'));
+  assert.equal(await valueOf(ui, query), 'escalate an issue to a manager');
+  assert.ok((await resultIds(ui)).includes('delivery-escalate'), 'Widen searches all categories');
+  await ui.input(query, 'Elaborate');
+  assert.ok((await resultIds(ui)).includes('reporting-explain-forecast'), 'English expression');
+  await ui.input(query, '상사에게 보고');
+  assert.ok(
+    (await resultIds(ui)).slice(0, 3).includes('delivery-escalate'),
+    'Korean manager intent',
+  );
+  await responsive(web, ui, 'discovery-search');
   await ui.click(chosen);
 }
 
@@ -247,21 +369,76 @@ async function recordTake(ui) {
   return url;
 }
 
+async function verifyResume(web, ui, { noteField, workNote, secondDraft, models }) {
+  async function assertSecondPrompt() {
+    assert.match(await ui.page(), /2\s*\/\s*4/);
+    assert.equal(await valueOf(ui, field), secondDraft);
+    assert.equal(await valueOf(ui, noteField), workNote);
+    const text = await ui.page();
+    assert.ok(
+      models.every(sentence => !text.includes(sentence)),
+      'Prompt remains covered',
+    );
+    assert.ok(!(await ui.run(() => Boolean(document.querySelector('work')))), 'Escaped draft');
+  }
+  await ui.click(action('browse'));
+  const library = await ui.page();
+  assert.match(
+    await ui.run(css => document.querySelector(css).innerText, chosen),
+    /두 번째 표현 이어서/,
+  );
+  assert.ok(!library.includes(workNote) && !library.includes(secondDraft), 'Library hides drafts');
+  assert.ok(
+    models.every(sentence => !library.includes(sentence)),
+    'Library hides model answers',
+  );
+  const elapsed = () =>
+    ui.run(
+      () =>
+        JSON.parse(localStorage.getItem('cadence:work-rephrasing:v1')).rounds['delivery-escalate']
+          .elapsedMs,
+    );
+  const before = await elapsed();
+  await ui.run(() => {
+    // Simulate five minutes of browsing without delaying the suite.
+    const clock = performance.now.bind(performance);
+    Object.defineProperty(performance, 'now', {
+      value: () => clock() + 300000,
+      configurable: true,
+    });
+  });
+  await ui.input(action('query'), '보고서 취합');
+  await ui.click('[data-rp=pick][data-id=reporting-weekly-reports]');
+  await ui.click(action('browse'));
+  await selectScenario(ui);
+  await assertSecondPrompt();
+  await ui.click('[data-nav=home]');
+  assert.ok(
+    (await elapsed()) - before < 300000,
+    'Library time must not be logged as speaking time',
+  );
+  await ui.click(nav);
+  await assertSecondPrompt();
+  const loaded = new Promise(resolve => web.once('did-finish-load', resolve));
+  web.reload();
+  await loaded;
+  await ui.click(nav);
+  await assertSecondPrompt();
+}
+
 async function exercise() {
   const web = await launch();
+  // A hidden window needs focus emulation to dispatch the same focusin events as a visible app.
+  web.debugger.attach();
+  await web.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
   const ui = controls(web);
   await ui.wait(() => Boolean(document.querySelector('#page-content h1')), 'First visit home');
   assert.equal(web.getURL(), 'cadence://studio/index.html');
   await ui.click(nav);
-  assert.equal(
-    await ui.run(() => document.querySelector('#page-content h1').textContent.trim()),
-    '업무 바꿔 말하기',
-  );
+  await inspectLibrary(web, ui);
   await responsive(web, ui, 'compare');
-  await selectScenario(ui);
   const workNote = '분기 말에 미처리된 정산 문제를 매니저에게 보고했다.';
   const noteField = action('work-note');
-  const valueOf = selector => ui.run(css => document.querySelector(css)?.value, selector);
   await ui.click('.rp-personal summary');
   await ui.input(noteField, workNote);
   const models = await ui.run(() =>
@@ -289,29 +466,6 @@ async function exercise() {
     await ui.run(css => document.querySelector(css)?.value, field),
     draft,
     'Draft on return from comparison',
-  );
-  await ui.click('[data-nav=home]');
-  await ui.click(nav);
-  assert.equal(
-    await ui.run(css => document.querySelector(css)?.value, field),
-    draft,
-    'Draft on tab return',
-  );
-  assert.equal(await valueOf(noteField), workNote, 'Personal work note on tab return');
-
-  const loaded = new Promise(resolve => web.once('did-finish-load', resolve));
-  web.reload();
-  await loaded;
-  await ui.click(nav);
-  assert.equal(
-    await ui.run(css => document.querySelector(css)?.value, field),
-    draft,
-    'Draft after reloading the app window',
-  );
-  assert.equal(await valueOf(noteField), workNote, 'Personal work note after reloading');
-  assert.ok(
-    !(await ui.run(() => Boolean(document.querySelector('work')))),
-    'Typed markup must be displayed literally',
   );
   await responsive(web, ui, 'recall');
   const clip = await recordTake(ui);
@@ -346,6 +500,9 @@ async function exercise() {
         !(await ui.visible('.rp-recorder audio')),
         'The previous recording should not follow the learner',
       );
+      const secondDraft = 'I asked for a decision on extra support.';
+      await ui.input(field, secondDraft);
+      await verifyResume(web, ui, { noteField, workNote, secondDraft, models });
     }
   }
   await responsive(web, ui, 'done');
@@ -359,31 +516,62 @@ async function exercise() {
     'History must escape markup',
   );
   await ui.click('[data-nav=rephrase][data-rephrase-id=delivery-escalate]');
-  assert.equal(await valueOf(noteField), workNote, 'History should reopen the original situation');
+  assert.equal(
+    await valueOf(ui, noteField),
+    workNote,
+    'History should reopen the original situation',
+  );
   assert.ok(await ui.visible(action('restart')), 'Same situation can be repeated after completion');
+  const nextLabel = await ui.run(css => document.querySelector(css).innerText, action('next'));
   await ui.click(action('next'));
+  const nextTitle = await ui.run(() => document.querySelector('.rp-title').innerText);
+  assert.ok(nextLabel.includes(nextTitle), 'Next control names the upcoming situation');
   const next = await ui.page();
   assert.ok(
     models.every(sentence => !next.includes(sentence)),
     'Next situation must change the model examples',
   );
-  await selectScenario(ui);
+  await openLibrary(ui);
+  await ui.input(action('query'), '상사에게 보고');
+  assert.match(await ui.run(css => document.querySelector(css).innerText, chosen), /연습 완료/);
+  await ui.click(chosen);
   await ui.click(action('restart'));
   if (await ui.visible(action('start'))) await ui.click(action('start'));
   assert.ok(await ui.visible(action('reveal')), 'Restart should begin a new recall round');
   assert.equal(
-    await valueOf(field),
+    await valueOf(ui, field),
     draft,
     'Restart should keep the previous English answer available to revise',
   );
   assert.equal(
-    await valueOf(noteField),
+    await valueOf(ui, noteField),
     workNote,
     'Restart should preserve the personal work note',
   );
+  // Older builds saved a compare-stage round even when nobody had started speaking.
+  await ui.click('[data-nav=home]');
+  await ui.run(() => {
+    const id = 'reporting-weekly-reports';
+    localStorage.setItem(
+      'cadence:work-rephrasing:v1',
+      JSON.stringify({
+        selected: id,
+        rounds: {
+          [id]: { stage: 'compare', index: 0, revealed: false, answers: ['', '', '', ''] },
+        },
+        completed: [],
+      }),
+    );
+  });
+  const restored = new Promise(resolve => web.once('did-finish-load', resolve));
+  web.reload();
+  await restored;
+  await ui.click(nav);
+  assert.ok(await ui.visible(action('query')), 'Empty legacy comparison opens the library');
+  assert.doesNotMatch(await ui.page(), /표현 이어서|연습 완료|메모 있음/);
   assert.deepEqual(externalRequests, [], 'Offline practice should make no external requests');
   console.log(
-    'Passed rephrasing search, four-way comparisons, recall, retry, recording, draft restoration, completion, restart and next situation.',
+    'Passed situation discovery, category paging, search recovery, focus and scroll restoration, four-way recall, local recording, second-prompt resume, history and next situation.',
   );
   if (shots) console.log('Screenshots: ' + path.resolve(shots));
 }

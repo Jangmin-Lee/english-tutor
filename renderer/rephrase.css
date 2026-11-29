@@ -65,6 +65,41 @@
   font-weight: 700;
 }
 
+/* 연습 화면 머리: 목록으로 돌아가는 길 하나와 진행 요약만 둔다 */
+.rp-head--practice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+}
+
+.rp-head--practice .rp-tally {
+  margin-top: 0;
+}
+
+.rp-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-left: -0.5rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.375rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cd-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rp-browse:hover {
+  background: var(--cd-tint);
+}
+
 /* ---- 배치 -------------------------------------------------------------- */
 
 .rp-body {
@@ -106,45 +141,111 @@
   font-size: 1rem;
 }
 
-/* ---- 상황 고르기 ------------------------------------------------------- */
+/* ---- 상황 목록 (첫 화면) -----------------------------------------------
+   페이지 전체가 하나의 스크롤이다. 목록 안에 따로 스크롤 영역을 두지 않는다. */
 
-.rp-picker {
-  margin-top: 0.5rem;
-  border: 1px solid var(--cd-line);
-  border-radius: 10px;
-  background: var(--cd-surface);
+.rp-page--library {
+  padding-bottom: 3rem;
 }
 
-.rp-picker > summary {
+.rp-page--library .rp-h1 {
+  max-width: 22em;
+  font-size: 1.625rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.rp-page--library .rp-tally {
+  max-width: 38rem;
+  margin-top: 0.5rem;
+  color: var(--cd-ink-2);
+  font-size: 0.9375rem;
+}
+
+.rp-search {
+  position: relative;
+  max-width: 40rem;
+  margin-top: 1.25rem;
+}
+
+.rp-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 0.875rem;
+  transform: translateY(-50%);
+  color: var(--cd-ink-2);
+  pointer-events: none;
+}
+
+.rp-search > .rp-input {
+  min-height: 3.25rem;
+  padding-left: 2.75rem;
+  border-width: 1.5px;
+  border-color: var(--cd-ink);
+}
+
+.rp-search > .rp-input::placeholder {
+  color: var(--cd-ink-3);
+  opacity: 1;
+}
+
+.rp-library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.rp-library > .rp-matches {
+  min-width: 0;
+  margin-top: 0;
+}
+
+/* 분야: 좁은 폭에서는 2×2로 한눈에, 넓은 폭에서는 왼쪽 세로 목록 */
+.rp-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.rp-filter {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 6px;
+  background: var(--cd-surface);
   color: var(--cd-ink);
+  font: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
-  list-style: none;
+  line-height: 1.3;
+  text-align: left;
   cursor: pointer;
 }
 
-.rp-picker > summary::-webkit-details-marker {
-  display: none;
+.rp-filter:hover {
+  border-color: var(--cd-ink);
+  background: var(--cd-tint);
 }
 
-.rp-picker-chevron {
-  display: inline-flex;
-  margin-left: auto;
-  transition: transform 0.15s ease;
+.rp-filter-count {
+  color: var(--cd-ink-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-.rp-picker[open] .rp-picker-chevron {
-  transform: rotate(180deg);
+.rp-filter[aria-pressed='true'] {
+  border-color: var(--cd-ink);
+  background: var(--cd-ink);
+  color: var(--cd-on-panel);
 }
 
-.rp-picker-body {
-  padding: 0.25rem 1rem 1rem;
+.rp-filter[aria-pressed='true'] .rp-filter-count {
+  color: var(--cd-on-panel-muted);
 }
 
 .rp-label {
@@ -179,75 +280,138 @@
 }
 
 .rp-count {
-  color: var(--cd-ink-3);
-  font-size: 0.8125rem;
+  color: var(--cd-ink-2);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .rp-results {
-  max-height: min(22rem, 50vh);
-  margin-top: 0.25rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-top: 1px solid var(--cd-line);
+  margin-top: 0.5rem;
+  border-top: 2px solid var(--cd-ink);
 }
 
 .rp-results > li {
   border-bottom: 1px solid var(--cd-line);
 }
 
+/* 한 줄 = 버튼 하나. 제목과 미리보기는 자르지 않고 줄바꿈한다. */
 .rp-result {
   display: grid;
-  gap: 0.0625rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title go'
+    'preview go'
+    'meta go';
+  column-gap: 0.75rem;
+  row-gap: 0.125rem;
+  align-items: start;
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.5rem 0.5rem;
+  padding: 0.875rem 0.25rem;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  scroll-margin-block: 1rem;
 }
 
 .rp-result:hover {
   background: var(--cd-tint);
 }
 
-.rp-result[aria-current='true'] {
-  box-shadow: inset 3px 0 0 var(--cd-ink-2);
-  background: var(--cd-tint);
-}
-
-.rp-result-category {
-  color: var(--cd-ink-2);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 .rp-result-title {
+  grid-area: title;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rp-result-preview {
+  grid-area: preview;
+  color: var(--cd-ink-2);
   font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.55;
 }
 
-.rp-result-now {
-  margin-left: 0.25rem;
-  color: var(--cd-ink-3);
-  font-size: 0.75rem;
-  font-weight: 400;
+.rp-result-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin-top: 0.25rem;
+  color: var(--cd-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
-.rp-result-phrases {
+.rp-result-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* 이어서 할 자리는 굵은 글씨와 채운 점으로, 마친 상황은 체크로 구분한다(색에만 기대지 않음) */
+.rp-result-state--recall {
+  color: var(--cd-ink);
+  font-weight: 700;
+}
+
+.rp-result-state--recall::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.rp-result-go {
+  grid-area: go;
+  display: inline-flex;
+  align-self: center;
   color: var(--cd-ink-3);
-  font-family: var(--cd-serif);
+}
+
+.rp-result:hover .rp-result-go {
+  color: var(--cd-ink);
+}
+
+.rp-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.rp-more-note {
+  color: var(--cd-ink-2);
   font-size: 0.875rem;
-  line-height: 1.4;
-  word-break: normal;
-  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
-.rp-page--recall .rp-result[aria-current='true'] .rp-result-phrases {
-  display: none;
+.rp-none {
+  max-width: 34rem;
+  padding: 1.25rem 0;
+  border-top: 2px solid var(--cd-ink);
+}
+
+.rp-none-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rp-none-detail {
+  margin-top: 0.25rem;
+  color: var(--cd-ink-2);
+  font-size: 0.9375rem;
+}
+
+.rp-none > .rp-btn {
+  margin-top: 1rem;
 }
 
 .rp-empty {
@@ -424,7 +588,25 @@
   cursor: not-allowed;
 }
 
-.rp-page :is(.rp-btn, .rp-result, .rp-input, .rp-picker > summary):focus-visible {
+/* 듣기: 내용에 대한 동작이라 테두리를 준다. 테두리 없는 조용한 버튼은 되돌아가는 길에만 쓴다. */
+.rp-btn.rp-listen {
+  border-color: var(--cd-line-strong);
+  background: var(--cd-surface);
+  color: var(--cd-ink);
+}
+
+.rp-btn.rp-listen:hover {
+  border-color: var(--cd-ink-2);
+  background: var(--cd-tint);
+}
+
+/* 다음 상황 제목이 길어도 버튼 안에서 줄바꿈한다 */
+.rp-btn--next {
+  max-width: 100%;
+  text-align: left;
+}
+
+.rp-page :is(.rp-btn, .rp-result, .rp-input, .rp-filter, .rp-browse, summary):focus-visible {
   outline: 3px solid var(--cd-ink-2);
   outline-offset: 2px;
 }
@@ -556,7 +738,7 @@
 }
 
 .rp-plate--open > .rp-listen {
-  margin: 0.5rem 0 -0.5rem -0.75rem;
+  margin: 0.75rem 0 0;
 }
 
 @keyframes rp-uncover {
@@ -636,6 +818,45 @@
     font-size: 2rem;
   }
 
+  .rp-page--library .rp-h1 {
+    font-size: 2.25rem;
+    line-height: 1.25;
+  }
+
+  .rp-page--library .rp-head {
+    margin-bottom: 2rem;
+  }
+
+  .rp-filters {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .rp-filter {
+    gap: 0.75rem;
+  }
+
+  /* 분야·진행 상태는 오른쪽 고정 폭 열에 모아 줄마다 같은 자리에서 읽힌다 */
+  .rp-result {
+    grid-template-columns: minmax(0, 1fr) 10.5rem auto;
+    grid-template-areas:
+      'title meta go'
+      'preview meta go';
+    column-gap: 1.5rem;
+    padding: 1rem 0.5rem;
+  }
+
+  .rp-result-preview {
+    max-width: 40rem;
+  }
+
+  .rp-result-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin-top: 0.1875rem;
+  }
+
   .rp-body {
     grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
     gap: 2.5rem;
@@ -659,6 +880,34 @@
 }
 
 @container rp (min-width: 64rem) {
+  .rp-library {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .rp-filters {
+    position: sticky;
+    top: 1rem;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.125rem;
+  }
+
+  .rp-filter {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .rp-filter:hover {
+    border-color: transparent;
+  }
+
+  .rp-filter[aria-pressed='true'] {
+    border-color: var(--cd-ink);
+    background: var(--cd-ink);
+  }
+
   .rp-variant {
     grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr) auto;
     grid-template-areas:
@@ -684,13 +933,20 @@
   .rp-plate--open {
     animation: none;
   }
-
-  .rp-picker-chevron {
-    transition: none;
-  }
 }
 
 @media (forced-colors: active) {
+  .rp-filter[aria-pressed='true'] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .rp-filter[aria-pressed='true'] .rp-filter-count {
+    color: HighlightText;
+  }
+
   .rp-slab,
   .rp-plate,
   .rp-btn {

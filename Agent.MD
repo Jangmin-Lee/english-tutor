@@ -53,6 +53,7 @@ Lead가 이력의 단일 작성자를 맡아 동시 편집을 피한다. 병렬 
 
 ## 디자인 및 릴리즈 인계
 
+- 새 작업은 `git fetch origin main`으로 원격 기준을 갱신한 뒤 해당 커밋에서 새 작업 브랜치를 만든다. 기존 작업 폴더에 진행 중인 변경이 있으면 별도 worktree에서 시작한다.
 - 디자인 담당은 프로젝트의 Claude 스킬 `design-critique`와 `frontend-design`을 사용한다. 첫 방문, 중단한 과제로 복귀, 완료 뒤 다음 연습을 연속해서 점검한다. 실제 사용한 스킬, 관찰한 화면 크기, 수정한 동작을 해당 작업 이력에 남긴다.
 - 개발 환경은 `npm ci`와 `pre-commit install`로 준비한다. 포맷이 자동 교정되면 변경 파일을 검토하고 다시 스테이징한다.
 - GitHub의 세 필수 검사가 Linux 포맷·단위 테스트, macOS Electron 학습 흐름, ZIP에서 다시 꺼낸 앱의 무결성과 실행을 검증한다. 배포 담당은 main에 해당하는 릴리즈 링크와 체크섬을 이력에 남긴다. [CI/CD 이력](history/CAD-007-github-release.md)
