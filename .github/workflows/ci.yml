@@ -63,6 +63,9 @@ jobs:
       - name: Studio smoke
         run: npm run test:studio
         timeout-minutes: 10
+      - name: Work rephrasing studio smoke
+        run: npm run test:rephrase
+        timeout-minutes: 10
       - name: Resume and job description interview smoke
         run: npm run test:interview
         timeout-minutes: 5

@@ -1,4 +1,5 @@
 import { icon } from './icons.js';
+import { mountRephrasing } from './rephrase.js';
 import { scenarios, expressions, freeConversation } from './scenarios.js';
 import { meetingBriefs } from './meeting-data.js';
 import { shellView, railWeekView, heading, homeView, exploreView } from './design.js';
@@ -31,6 +32,7 @@ const dailyPhrases = [...phraseCatalog.search(), ...expressions];
 let practiceCleanup;
 let interviewCleanup;
 let workplaceCleanup;
+let rephraseCleanup;
 let toastTimeout;
 const learning = createLearningController(window.cadence, {
   notify: toast,
@@ -212,6 +214,8 @@ function render(next = page, scenarioId, requestedMode) {
     );
   if (next === 'practice' && (archived || allBriefs.some(brief => brief.id === scenarioId)))
     next = 'meeting';
+  rephraseCleanup?.();
+  rephraseCleanup = undefined;
   learning.unmount();
   practiceCleanup?.();
   practiceCleanup = undefined;
@@ -256,6 +260,18 @@ function render(next = page, scenarioId, requestedMode) {
       saved: state.saved,
       bookmarks: state.bookmarks,
       sessions: state.sessions,
+    });
+  } else if (page === 'rephrase') {
+    rephraseCleanup = mountRephrasing(main, {
+      initialId: scenarioId,
+      onComplete: record => {
+        writeSession(record);
+        refreshWeekRail();
+      },
+      speak,
+      stopSpeech: () => voicePlayer.stop(),
+      setCapturing: active => voicePlayer.setCaptureActive(active),
+      notify: toast,
     });
   } else if (page === 'explore') {
     main.innerHTML = exploreView({ scenarios, category, bookmarks: state.bookmarks });
@@ -407,8 +423,7 @@ app.addEventListener('click', event => {
   const { nav, start, bookmark, category: filter, action } = el.dataset;
   if (nav) {
     if (nav === 'explore') category = '전체';
-    // A journey target only travels to the workplace hub, which opens it if it is a known activity.
-    render(nav, nav === 'workplace' ? el.dataset.journeyId : undefined, el.dataset.mode);
+    render(nav, el.dataset.rephraseId || el.dataset.journeyId, el.dataset.mode);
     return;
   }
   if (start) {
@@ -592,7 +607,11 @@ function openSettings() {
       persist();
       window.dispatchEvent(new Event('cadence:settings-changed'));
       dialog.close();
-      if (!['practice', 'free', 'learning', 'meeting', 'workplace', 'interview'].includes(page))
+      if (
+        !['rephrase', 'practice', 'free', 'learning', 'meeting', 'workplace', 'interview'].includes(
+          page,
+        )
+      )
         render();
       toast('학습 설정을 저장했어요.');
     } catch (err) {
@@ -619,6 +638,7 @@ function openSettings() {
   return activeSettings;
 }
 window.addEventListener('beforeunload', () => {
+  rephraseCleanup?.();
   interviewCleanup?.();
   practiceCleanup?.();
   workplaceCleanup?.();

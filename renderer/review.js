@@ -199,6 +199,22 @@ export function showSavedMeetingReview(container, entry, onPractice) {
   root.querySelector('[data-review-repeat]').onclick = () => onPractice(entry.scenarioId, mode);
 }
 
+function rephrasingDetail({ workNote, variants, setId }) {
+  const practiced = Array.isArray(variants) ? variants.filter(item => item?.phrase) : [];
+  return `<div class="review-transcript">
+    ${workNote ? `<div class="review-dialogue"><span>내가 한 업무</span><p class="rb-saved-answer">${escapeText(workNote)}</p></div>` : ''}
+    ${practiced
+      .map(
+        item => `<div class="review-dialogue">
+      <p lang="en"><strong>${escapeText(item.phrase)}</strong></p>
+      ${item.answer ? `<p class="rb-saved-answer" lang="en">${escapeText(item.answer)}</p>` : ''}
+    </div>`,
+      )
+      .join('')}
+  </div>
+  ${setId ? `<button type="button" class="review-primary" data-nav="rephrase" data-rephrase-id="${escapeText(setId)}">${icon('repeat', 15)} 같은 상황 다시 연습하기</button>` : ''}`;
+}
+
 export function showHistory(container, { sessions, onStart, onReview, onExplore }) {
   const root = makeView(container);
   const entries = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -228,13 +244,17 @@ export function showHistory(container, { sessions, onStart, onReview, onExplore 
           const active = open === i;
           const messages = Array.isArray(entry.history) ? entry.history : [];
           const hasDialogue = messages.some(message => message?.role === 'user');
+          let activity = `대화 ${Number(entry.turns) || 0}회`;
+          if (entry.rephrasing) activity = '업무 바꿔 말하기';
+          else if (entry.meetingReview) activity = skillLabel(entry.meetingReview.mode);
           return `<li class="review-history-item">
           <button type="button" class="review-history-toggle" data-action="expand" data-index="${i}" aria-expanded="${active}" aria-controls="review-record-${i}">
             <span class="review-record-icon">${icon('message-circle', 20)}</span>
             <span class="review-record-info"><strong>${escapeText(entry.title || '스피킹 연습')}</strong>
-              <small>${escapeText(formatDate(entry.date))} · ${entry.meetingReview ? skillLabel(entry.meetingReview.mode) : `대화 ${Number(entry.turns) || 0}회`}${typeof entry.meetingReview?.result?.rubric?.overall === 'number' ? ' · 연습 밴드 ' + escapeText(entry.meetingReview.result.rubric.overall) : ''}${entry.shadowCount ? ` · 따라 말하기 ${Number(entry.shadowCount)}회` : ''}</small></span>
+              <small>${escapeText(formatDate(entry.date))} · ${activity}${typeof entry.meetingReview?.result?.rubric?.overall === 'number' ? ' · 연습 밴드 ' + escapeText(entry.meetingReview.result.rubric.overall) : ''}${entry.shadowCount ? ` · 따라 말하기 ${Number(entry.shadowCount)}회` : ''}</small></span>
             <span class="review-chevron">${icon('chevron-right', 18)}</span></button>
           <div id="review-record-${i}" class="review-record-detail" ${active ? '' : 'hidden'}>
+            ${active && entry.rephrasing ? rephrasingDetail(entry.rephrasing) : ''}
             ${active && entry.meetingReview ? `<button type="button" class="review-primary" data-action="open-meeting-review" data-index="${i}">${skillLabel(entry.meetingReview.mode)} 리뷰 열기</button>` : ''}
             ${
               active

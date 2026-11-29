@@ -15,6 +15,7 @@
     "test:interview": "node scripts/check-electron-gui.cjs && electron tests/interview-studio.cjs",
     "test:adaptive": "node scripts/check-electron-gui.cjs && electron tests/adaptive-studio.cjs",
     "test:meeting": "node scripts/check-electron-gui.cjs && electron tests/meeting-studio.cjs",
+    "test:rephrase": "node scripts/check-electron-gui.cjs && electron tests/rephrasing-studio.cjs",
     "test:workplace": "node scripts/check-electron-gui.cjs && electron tests/workplace-studio.cjs",
     "test:bundle": "node scripts/check-electron-gui.cjs && node scripts/smoke-mac.cjs",
     "package:mac": "node scripts/package-mac.cjs",

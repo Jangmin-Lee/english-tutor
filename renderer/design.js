@@ -20,6 +20,7 @@ const NAV = [
   { key: 'learning', label: '맞춤 학습', icon: 'target' },
   { key: 'explore', label: '시나리오', icon: 'compass' },
   { key: 'workplace', label: '업무 영어', icon: 'briefcase' },
+  { key: 'rephrase', label: '바꿔 말하기', icon: 'repeat' },
   { key: 'notebook', label: '표현 노트', icon: 'book-open' },
   { key: 'history', label: '연습 기록', icon: 'history' },
 ];
