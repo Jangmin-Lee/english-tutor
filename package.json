@@ -14,6 +14,7 @@
     "test:studio": "electron tests/studio-smoke.cjs",
     "test:adaptive": "electron tests/adaptive-studio.cjs",
     "test:meeting": "electron tests/meeting-studio.cjs",
+    "test:rephrase": "electron tests/rephrasing-studio.cjs",
     "test:workplace": "electron tests/workplace-studio.cjs",
     "test:bundle": "node scripts/smoke-mac.cjs",
     "package:mac": "node scripts/package-mac.cjs",
