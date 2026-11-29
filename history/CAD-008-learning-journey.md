@@ -13,3 +13,9 @@
 [frontend-design 원본](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/frontend-design) · [design-critique 원본](https://github.com/anthropics/knowledge-work-plugins/tree/5e504ae11498f2b8daa30d86b7dab97b2ecd8092/design/skills/design-critique)
 
 22:46 KST 실제 Fable 세션에서 Skill 도구의 design-critique·frontend-design 호출을 모두 확인했다. 독립 시각 검토에서 10개가 같은 비중으로 먼저 보이는 진입 화면과, 긴 회의록 리뷰에서 다음 행동이 화면 아래로 밀리는 점이 발견됐다. 홈은 하나의 시작/계속하기, 상세 리뷰는 재작성 등 구체적 후속 행동을 우선하도록 검토한다.
+
+23:02 KST 시각 검토. 실제로 생성된 첫 홈, 초안 이어하기, 전체 목록, 회의록·이메일 결과를 390, 900, 1440px에서 보았다. 홈에서는 한 번의 클릭으로 추천 또는 임시저장 과제로 들어갔다. 회의록 결과의 다음 이메일과 이메일에서 해당 원문 고쳐 쓰기가 첫 화면 안에서 작동했다. 이메일 결과의 자기 답안 표시 순서, 목록 추천 패널 여백, 홈·카탈로그에 같은 이미지가 연속으로 보이는 부분과 복수 초안의 우선순위를 마지막 디자인 수정에 배정했다.
+
+23:06 KST 최종 수락. 실제 Claude가 시각 검토 피드백을 반영해 이메일 리뷰 앞에 학습자의 제목·본문을 배치하고, 추천과 목록 사이에 16px 여백을 추가했다. 홈 브리핑 이미지를 발표 장면으로 바꾸고, 최신 실제 편집만 이어하기 순서를 바꾸도록 했다. 독립 브라우저 검사에서 두 개의 서로 다른 초안, 내용 변화 없는 재저장, 후속 변경, 재실행까지 확인했다. 실제 사람을 대상으로 한 사용성 실험은 수행하지 않았다. 1.4.1 패키지에서 첫 홈·이어하기·허브·회의록·메일 결과 5화면을 390/900/1440px에서 직접 검토했다.
+
+[첫 방문 홈](evidence/CAD-008-home.jpg) · [좁은 화면에서 이어하기](evidence/CAD-008-resume.jpg) · [이메일 리뷰](evidence/CAD-008-email-review.jpg)

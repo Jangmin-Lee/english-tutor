@@ -219,8 +219,12 @@ function readSuggestion(value) {
   };
 }
 
-// The featured scenario lends its photograph when it shows a workplace; nothing else of it
-// is repeated here, because its card already sits further down the page.
+// The handover lead has its own bundled photograph, a presenter briefing colleagues, so it never
+// repeats the featured scenario's card beside it. Like every image here, it ships with the app.
+const STOP_PHOTOS = new Map([['handover', './assets/pitch.jpg']]);
+
+// For the other stops the featured scenario lends its photograph when it shows a workplace;
+// nothing else of it is repeated here, because its card already sits further down the page.
 const WORK_SCENES = new Set(['회의', '비즈니스', '면접']);
 const LOCAL_PHOTO = /^(?:\.{1,2}\/)*[\w-]+(?:[./][\w-]+)*\.(?:jpe?g|png|webp|avif)$/i;
 
@@ -248,7 +252,7 @@ export function homeJourney(input) {
   const offered = readSuggestion(suggestion);
   const stop = STOPS.get(offered.id);
   const date = line(dateLabel);
-  const photo = workPhoto(featured);
+  const photo = STOP_PHOTOS.get(offered.id) ?? workPhoto(featured);
 
   return `
 <header class="jr-home">
