@@ -30,6 +30,7 @@ let category = '전체';
 const phraseBrowseState = { query: '', category: '', topic: '', page: 0 };
 const dailyPhrases = [...phraseCatalog.search(), ...expressions];
 let practiceCleanup;
+let interviewCleanup;
 let workplaceCleanup;
 let rephraseCleanup;
 let toastTimeout;
@@ -218,6 +219,8 @@ function render(next = page, scenarioId, requestedMode) {
   learning.unmount();
   practiceCleanup?.();
   practiceCleanup = undefined;
+  interviewCleanup?.();
+  interviewCleanup = undefined;
   workplaceCleanup?.();
   workplaceCleanup = undefined;
   voicePlayer.stop();
@@ -274,6 +277,21 @@ function render(next = page, scenarioId, requestedMode) {
     main.innerHTML = exploreView({ scenarios, category, bookmarks: state.bookmarks });
   } else if (page === 'learning') {
     learning.mount(main);
+  } else if (page === 'interview') {
+    import('./interview.js')
+      .then(({ mountInterview }) => {
+        if (main.isConnected)
+          interviewCleanup = mountInterview(main, {
+            api: window.cadence,
+            speak,
+            stopSpeech: () => voicePlayer.stop(),
+            setCapturing: active => voicePlayer.setCaptureActive(active),
+          });
+      })
+      .catch(() => {
+        if (main.isConnected)
+          main.textContent = '모의면접을 열지 못했어요. 모의면접 메뉴를 다시 선택해 주세요.';
+      });
   } else if (page === 'workplace') {
     workplaceCleanup = mountWorkplace(main, {
       saved: state.saved,
@@ -589,7 +607,11 @@ function openSettings() {
       persist();
       window.dispatchEvent(new Event('cadence:settings-changed'));
       dialog.close();
-      if (!['rephrase', 'practice', 'free', 'learning', 'meeting', 'workplace'].includes(page))
+      if (
+        !['rephrase', 'practice', 'free', 'learning', 'meeting', 'workplace', 'interview'].includes(
+          page,
+        )
+      )
         render();
       toast('학습 설정을 저장했어요.');
     } catch (err) {
@@ -617,6 +639,7 @@ function openSettings() {
 }
 window.addEventListener('beforeunload', () => {
   rephraseCleanup?.();
+  interviewCleanup?.();
   practiceCleanup?.();
   workplaceCleanup?.();
   voicePlayer.stop();

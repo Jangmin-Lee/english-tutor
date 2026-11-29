@@ -16,6 +16,7 @@ const list = value => (Array.isArray(value) ? value : []);
 const NAV = [
   { key: 'home', label: '홈', icon: 'house' },
   { key: 'free', label: '자유대화', icon: 'messages-square' },
+  { key: 'interview', label: '모의면접', icon: 'users' },
   { key: 'learning', label: '맞춤 학습', icon: 'target' },
   { key: 'explore', label: '시나리오', icon: 'compass' },
   { key: 'workplace', label: '업무 영어', icon: 'briefcase' },
