@@ -69,6 +69,9 @@ jobs:
       - name: Resume and job description interview smoke
         run: npm run test:interview
         timeout-minutes: 5
+      - name: Experience writing and next-day practice
+        run: npm run test:experience
+        timeout-minutes: 5
       - name: Adaptive studio smoke
         run: npm run test:adaptive
         timeout-minutes: 10

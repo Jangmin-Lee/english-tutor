@@ -16,6 +16,7 @@ const { createPronunciation } = require('./pronunciation.cjs');
 const { createAdaptive } = require('./adaptive.cjs');
 const { createFreeChat } = require('./free-chat.cjs');
 const { createInterview } = require('./interview.cjs');
+const { createExperienceFeedback } = require('./experience.cjs');
 
 const origin = 'cadence://studio';
 const entry = origin + '/index.html';
@@ -172,6 +173,10 @@ function configureBridge() {
     model: process.env.OPENAI_PRONUNCIATION_MODEL || undefined,
   });
   const interview = createInterview({ getKey, model: process.env.OPENAI_CHAT_MODEL || undefined });
+  const experienceFeedback = createExperienceFeedback({
+    getKey,
+    model: process.env.OPENAI_CHAT_MODEL || undefined,
+  });
   const openKeyPage = () => shell.openExternal('https://platform.openai.com/api-keys');
   const openRubricSource = mode => {
     if (mode !== 'speaking' && mode !== 'writing') throw new Error('평가 영역을 확인해 주세요.');
@@ -195,6 +200,7 @@ function configureBridge() {
     openRubricSource,
     ...coach,
     interview,
+    experienceFeedback,
     assessPronunciation,
     ...learningActions,
   })) {
