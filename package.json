@@ -1,6 +1,6 @@
 {
   "name": "cadence-studio",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Cadence 영어 스피킹 스튜디오",
   "productName": "Cadence",
   "private": true,
@@ -15,6 +15,7 @@
     "test:interview": "node scripts/check-electron-gui.cjs && electron tests/interview-studio.cjs",
     "test:experience": "node scripts/check-electron-gui.cjs && electron tests/experience-studio.cjs",
     "test:daily-review": "node scripts/check-electron-gui.cjs && electron tests/daily-review-studio.cjs",
+    "test:streak": "node scripts/check-electron-gui.cjs && electron tests/streak-studio.cjs",
     "test:adaptive": "node scripts/check-electron-gui.cjs && electron tests/adaptive-studio.cjs",
     "test:meeting": "node scripts/check-electron-gui.cjs && electron tests/meeting-studio.cjs",
     "test:rephrase": "node scripts/check-electron-gui.cjs && electron tests/rephrasing-studio.cjs",

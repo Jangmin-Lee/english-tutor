@@ -42,9 +42,22 @@ function persist() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
     storageWarning = '';
+    return true;
   } catch {
     storageWarning =
       '기기에 저장하지 못했어요. 이 창에서는 연습을 계속할 수 있어요. 창을 닫기 전에 저장 공간을 확인해 주세요.';
+    return false;
+  }
+}
+
+export function getExperiencePracticeDays() {
+  try {
+    const saved = restoreExperience(JSON.parse(localStorage.getItem(storageKey)));
+    return Object.values(saved.rounds)
+      .flatMap(round => [round.first?.practiceDay, round.second?.practiceDay])
+      .filter(Boolean);
+  } catch {
+    return [];
   }
 }
 
@@ -68,7 +81,7 @@ export function getExperienceHomeStatus() {
   return tracks[id].label + ' · ' + trackStatus(state.rounds[id], now);
 }
 
-export function mountExperience(root, { api, notify, fromHome = false } = {}) {
+export function mountExperience(root, { api, notify, onPracticeDay, fromHome = false } = {}) {
   const session = practice();
   if (fromHome && !pending) {
     const now = new Date();
@@ -206,12 +219,11 @@ export function mountExperience(root, { api, notify, fromHome = false } = {}) {
       }
       if (!recordFeedback(round, answer, feedback))
         throw new Error('재도전 가능 날짜를 다시 확인해 주세요.');
-      if (online) {
-        const id = crypto.randomUUID();
-        (transfer ? round.second : round.first).noticeId = 'feedback:' + id;
-        persist();
-        publishResult('feedback', id, 'experience');
-      } else persist();
+      const completed = transfer ? round.second : round.first;
+      const id = online ? crypto.randomUUID() : '';
+      if (id) completed.noticeId = 'feedback:' + id;
+      if (persist()) onPracticeDay?.(completed.practiceDay);
+      if (id) publishResult('feedback', id, 'experience');
     } catch (error) {
       requestError =
         error?.message || '피드백을 받지 못했어요. 같은 답안으로 다시 시도할 수 있어요.';

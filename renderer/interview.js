@@ -1,6 +1,7 @@
 import { publishResult } from './result-notices.js';
 import { interviewView } from './interview-view.js';
 import { createInterviewMic } from './interview-mic.js';
+import { isPracticeDay, practiceDay } from './streak.js';
 
 const STORAGE_KEY = 'cadence:interview:v1';
 const DOCUMENT_LIMIT = 40000;
@@ -124,7 +125,20 @@ export function interviewNotice(id) {
   if (transcript) return { title: '모의면접 대화록', text: transcript.text };
 }
 
-export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, setCapturing }) {
+export function getInterviewPracticeDays() {
+  try {
+    const saved = restoreSession(JSON.parse(localStorage.getItem(STORAGE_KEY))?.session);
+    if (saved.phase !== 'review') return [];
+    return [saved.review.practiceDay, saved.retake && saved.review.retakeDay].filter(isPracticeDay);
+  } catch {
+    return [];
+  }
+}
+
+export function mountInterview(
+  root,
+  { api, hasKey = false, speak, stopSpeech, setCapturing, onPracticeDay },
+) {
   restore();
   let mounted = true;
   let keyCheck = 0;
@@ -286,7 +300,11 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
       if (reviewing) {
         if (!validReview(result, turns))
           throw new Error('리뷰를 읽을 수 없어요. 다시 시도해 주세요.');
-        session.review = { ...result, noticeId: 'feedback:' + crypto.randomUUID() };
+        session.review = {
+          ...result,
+          noticeId: 'feedback:' + crypto.randomUUID(),
+          practiceDay: practiceDay(),
+        };
         session.phase = 'review';
         session.question = null;
       } else {
@@ -299,7 +317,7 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
       }
       session.turns = turns;
       session.draft = '';
-      persist();
+      if (persist() && reviewing) onPracticeDay?.(session.review.practiceDay);
       if (reviewing)
         publishResult('feedback', session.review.noticeId.slice('feedback:'.length), 'interview');
     } catch (cause) {
@@ -402,10 +420,11 @@ export function mountInterview(root, { api, hasKey = false, speak, stopSpeech, s
       ++draftVersion;
       releaseMic();
       session.retake = session.draft.trim();
+      session.review.retakeDay = practiceDay();
       session.draft = '';
       error = '';
       notice = '다시 말한 답변을 남겼어요. 첫 답변과 비교해 보세요.';
-      persist();
+      if (persist()) onPracticeDay?.(session.review.retakeDay);
     } else return;
     render();
   }

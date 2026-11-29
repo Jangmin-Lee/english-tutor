@@ -3,6 +3,7 @@
 // schedule and the generic review. The three activity modules never see storage:
 // they get a context object and a fresh root, and hand back an optional cleanup.
 import { icon } from './icons.js';
+import { isPracticeDay, practiceDay } from './streak.js';
 // Namespace imports keep the fixed file and export names of the contract while a
 // misnamed export degrades to an in-hub message instead of a blank shell.
 import * as meetingsModule from './workplace-meetings.js';
@@ -290,6 +291,8 @@ function normalizeRecord(value, seen) {
     rows,
     date,
   };
+  const day = readOwn(value, 'practiceDay');
+  if (isPracticeDay(day)) record.practiceDay = day;
   const sourceId = readOwn(value, 'sourceId');
   if (typeof sourceId === 'string' && ID_PATTERN.test(sourceId) && sourceId !== id)
     record.sourceId = sourceId;
@@ -304,12 +307,14 @@ function buildRecord(activityId, payload, records) {
   const { rows, clipped } = normalizeRows(readOwn(payload, 'rows'));
   if (!rows.length) return null;
   const taken = new Set(records.map(record => record.id));
+  const completed = new Date();
   const record = {
     id: newRecordId(taken),
     activityId,
     title: cleanLine(readOwn(payload, 'title'), LIMIT.title) || ACTIVITIES.get(activityId).title,
     rows,
-    date: new Date().toISOString(),
+    date: completed.toISOString(),
+    practiceDay: practiceDay(completed),
   };
   const sourceId = readOwn(payload, 'sourceId');
   if (typeof sourceId === 'string' && taken.has(sourceId)) record.sourceId = sourceId;
@@ -606,16 +611,16 @@ function nextStep(activityId) {
 /* ---------- hub ---------- */
 
 // A saved record opens its review; an activity link starts or resumes the task.
-// options.onRecordsChanged is called after the saved records change.
+// New and retried saves provide their original practice day. Deletions only refresh records.
 export function mountWorkplace(root, options) {
   const host = options ?? {};
   const hostNotify = message => {
     if (typeof host.notify === 'function') host.notify(message);
   };
-  const hostRecordsChanged = () => {
+  const hostRecordsChanged = day => {
     if (disposed || typeof host.onRecordsChanged !== 'function') return;
     try {
-      host.onRecordsChanged();
+      host.onRecordsChanged(day);
     } catch (error) {
       console.error('[workplace] onRecordsChanged failed:', error);
     }
@@ -752,7 +757,7 @@ export function mountWorkplace(root, options) {
         });
         if (!kept) hostNotify('기기 저장 공간이 부족해 이번 기록을 보관하지 못했어요.');
         go(kept ? { name: 'review', id: record.id } : { name: 'review', unsaved: record });
-        if (kept) hostRecordsChanged();
+        if (kept) hostRecordsChanged(record.practiceDay);
         return true;
       },
 
@@ -977,7 +982,7 @@ export function mountWorkplace(root, options) {
     screen = { name: 'review', id: record.id };
     hostNotify('기록을 보관했어요.');
     repaint('h1');
-    hostRecordsChanged();
+    hostRecordsChanged(record.practiceDay);
   }
 
   // The suggested next task on a saved review. A record still waiting to be saved leads

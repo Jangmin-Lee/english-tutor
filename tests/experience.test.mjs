@@ -36,6 +36,7 @@ test('one shared experience keeps three independent drafts and feedback schedule
   assert.equal(isDue(state.rounds.pm, nearMidnight), false);
   assert.equal(isDue(state.rounds.pm, followingMidnight(nearMidnight)), true);
   assert.equal(state.rounds.pm.first.dueDay, '2027-02-01');
+  assert.equal(state.rounds.pm.first.practiceDay, '2027-01-31');
   assert.deepEqual(restoreExperience(JSON.parse(JSON.stringify(state))), state);
   assert.equal(new Set(Object.values(tracks).map(t => t.transfer)).size, 3);
 });
@@ -62,8 +63,22 @@ test('same-day submissions cannot overwrite first feedback; the next local day s
   assert.equal(recordFeedback(retry, 'duplicate', feedback, tomorrow), false);
   assert.equal(retry.first.answer, written);
   assert.equal(retry.second.answer, 'I would listen to the team again.');
+  assert.equal(retry.second.practiceDay, '2028-02-29');
   assert.equal(retry.draft, '');
   assert.equal(stageFor(resumed, 'mba', tomorrow), 'done');
+});
+
+test('old experience records recover the first completion day but leave undated transfer answers alone', () => {
+  const state = newExperience();
+  Object.assign(state, { started: true, experience: 'A pilot' });
+  const round = state.rounds.pm;
+  round.first = { answer: written, feedback, dueDay: '2028-03-01' };
+  round.second = { answer: 'We changed the pilot.', feedback };
+  const restored = restoreExperience(state).rounds.pm;
+  assert.equal(restored.first.practiceDay, '2028-02-29');
+  assert.equal(restored.second.practiceDay, undefined);
+  round.first.dueDay = '2028-02-31';
+  assert.equal(restoreExperience(state).rounds.pm.first, null);
 });
 
 test('unstarted profiles and damaged track records restore independently', () => {
