@@ -5,22 +5,6 @@
    from app.css. Layout responds to the hub's own width (container `wl`).
    ========================================================================== */
 
-/* Tab bar: seven equal columns now (learning.css sets the column model).
-   A four-character label still fits at 360px; below 375px it tightens rather
-   than truncating. */
-@media (max-width: 899px) {
-  .cd-tab-item {
-    gap: 2px;
-  }
-}
-
-@media (max-width: 374px) {
-  .cd-tab-item {
-    font-size: 10.5px;
-    letter-spacing: -0.05em;
-  }
-}
-
 /* ==========================================================================
    Home entry
    ========================================================================== */
@@ -28,23 +12,21 @@
 .wl-home {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
   margin-top: 16px;
-  padding: 14px 18px 14px 14px;
+  padding: 16px 20px 16px 16px;
   border: 1px solid var(--cd-line);
-  border-radius: 18px;
+  border-radius: 8px;
   background: var(--cd-surface);
   color: var(--cd-ink);
   text-align: left;
   box-shadow: var(--cd-shadow-1);
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  transition: border-color 0.2s;
 }
 
 .wl-home:hover {
-  border-color: #c9c5b8;
+  border-color: var(--cd-line-strong);
   box-shadow: var(--cd-shadow-2);
 }
 
@@ -55,8 +37,8 @@
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  background: var(--cd-teal-800);
-  color: var(--cd-mint);
+  background: var(--cd-ink);
+  color: var(--cd-on-panel-muted);
 }
 
 .wl-home-copy {
@@ -83,15 +65,15 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  gap: 5px;
+  gap: 4px;
   font-size: 13.5px;
   font-weight: 800;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   transition: gap 0.15s;
 }
 
 .wl-home:hover .wl-home-go {
-  gap: 9px;
+  gap: 8px;
 }
 
 @container cd-view (max-width: 479px) {
@@ -134,11 +116,11 @@
 /* Two classes so the shared .wl-note role further down cannot mute it. */
 .wl-note.wl-notice {
   margin-bottom: 16px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: 12px;
-  background: var(--cd-warm-soft);
-  box-shadow: inset 0 0 0 1px var(--cd-warm-line);
-  color: #6f3412;
+  background: var(--cd-tint);
+  box-shadow: inset 0 0 0 1px var(--cd-line-strong);
+  color: var(--cd-ink);
   font-weight: 600;
 }
 
@@ -152,17 +134,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .wl-jump-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 40px;
-  padding: 0 14px;
-  border: 1.5px solid #c4c0b4;
-  border-radius: 99px;
+  padding: 0 16px;
+  border: 1.5px solid var(--cd-line-strong);
+  border-radius: 5px;
   background: var(--cd-surface);
   color: var(--cd-ink-2);
   font-size: 14px;
@@ -174,7 +156,7 @@
 }
 
 .wl-jump-link:hover {
-  border-color: var(--cd-teal-600);
+  border-color: var(--cd-ink-2);
   color: var(--cd-ink);
 }
 
@@ -192,7 +174,7 @@
 .wl-groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 26px;
+  gap: 24px;
 }
 
 .wl-group {
@@ -203,10 +185,10 @@
 }
 
 .wl-group-tab {
-  padding: 5px 16px 4px;
-  border-radius: 12px 12px 0 0;
-  background: var(--cd-teal-800);
-  color: var(--cd-mint-bright);
+  padding: 4px 16px 4px;
+  border-radius: 5px 5px 0 0;
+  background: var(--cd-ink);
+  color: var(--cd-on-panel);
   font-family: var(--cd-serif);
   font-size: 15px;
   font-style: italic;
@@ -220,14 +202,14 @@
   align-self: stretch;
   overflow: hidden;
   border: 1px solid var(--cd-line);
-  border-top: 3px solid var(--cd-teal-800);
-  border-radius: 0 20px 20px 20px;
+  border-top: 3px solid var(--cd-ink);
+  border-radius: 0 6px 6px 6px;
   background: var(--cd-surface);
   box-shadow: var(--cd-shadow-1);
 }
 
 .wl-group-head {
-  padding: 16px 18px 14px;
+  padding: 16px 20px 16px;
 }
 
 .wl-group-head h2 {
@@ -239,7 +221,7 @@
 }
 
 .wl-group-head p {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--cd-ink-2);
@@ -261,7 +243,7 @@
   align-items: start;
   gap: 12px;
   width: 100%;
-  padding: 14px 12px 14px 18px;
+  padding: 16px 12px 16px 20px;
   border: 0;
   background: transparent;
   color: var(--cd-ink);
@@ -271,7 +253,7 @@
 }
 
 .wl-entry:hover {
-  background: rgba(12, 95, 94, 0.05);
+  background: var(--cd-tint);
 }
 
 /* The sheet clips its corners, so the ring is drawn inside the row. */
@@ -286,8 +268,8 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--cd-mint-soft);
-  color: var(--cd-teal-800);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
 }
 
 .wl-entry-text {
@@ -300,7 +282,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 10px;
+  gap: 0 8px;
 }
 
 .wl-entry-title {
@@ -328,8 +310,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  margin-top: 5px;
+  gap: 4px 8px;
+  margin-top: 4px;
   font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -337,11 +319,11 @@
 }
 
 .wl-chip {
-  padding: 1px 9px;
-  border-radius: 99px;
-  background: var(--cd-warm-soft);
-  box-shadow: inset 0 0 0 1px var(--cd-warm-line);
-  color: var(--cd-warm);
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: var(--cd-tint);
+  box-shadow: inset 0 0 0 1px var(--cd-line-strong);
+  color: var(--cd-ink);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.5;
@@ -352,7 +334,7 @@
   place-items: center;
   width: 32px;
   height: 40px;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   transition: transform 0.15s;
 }
 
@@ -366,13 +348,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 12px;
-  margin: 0 16px 14px 70px;
-  padding: 6px 6px 6px 12px;
+  gap: 8px 12px;
+  margin: 0 16px 16px 72px;
+  padding: 8px 8px 8px 12px;
   border-radius: 12px;
-  background: var(--cd-warm-soft);
-  box-shadow: inset 0 0 0 1px var(--cd-warm-line);
-  color: #6f3412;
+  background: var(--cd-tint);
+  box-shadow: inset 0 0 0 1px var(--cd-line-strong);
+  color: var(--cd-ink);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -381,7 +363,7 @@
 .wl-draft-label {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -390,7 +372,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   flex: none;
   min-height: 36px;
   padding: 0 12px;
@@ -409,17 +391,17 @@
 
 .wl-mini:hover {
   border-color: var(--cd-ink-2);
-  background: rgba(16, 32, 31, 0.05);
+  background: var(--cd-tint);
 }
 
 .wl-mini--danger {
-  border-color: #d9a39c;
-  color: var(--cd-danger);
+  border-color: var(--cd-line-strong);
+  color: var(--cd-ink);
 }
 
 .wl-mini--danger:hover {
-  border-color: var(--cd-danger);
-  background: #fdf0ee;
+  border-color: var(--cd-ink);
+  background: var(--cd-tint);
 }
 
 @media (pointer: coarse) {
@@ -433,7 +415,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px 8px;
+  gap: 8px 8px;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.5;
@@ -452,8 +434,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 14px;
-    padding: 16px 22px 14px;
+    gap: 2px 16px;
+    padding: 16px 24px 16px;
   }
 
   .wl-group-head p {
@@ -462,8 +444,8 @@
 
   .wl-entry {
     align-items: center;
-    gap: 14px;
-    padding: 12px 14px 12px 22px;
+    gap: 16px;
+    padding: 12px 16px 12px 24px;
   }
 
   .wl-entry-text {
@@ -502,7 +484,7 @@
 
 @container wl (max-width: 479px) {
   .wl-entry {
-    padding-left: 14px;
+    padding-left: 16px;
   }
 
   .wl-entry-icon {
@@ -511,7 +493,7 @@
   }
 
   .wl-draft {
-    margin: 0 12px 12px 14px;
+    margin: 0 12px 12px 16px;
   }
 }
 
@@ -527,7 +509,7 @@
   justify-content: space-between;
   gap: 16px;
   min-height: 40px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .wl-recent-head h2 {
@@ -541,22 +523,22 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  gap: 6px;
+  gap: 8px;
   min-height: 40px;
   margin-right: -12px;
   padding: 0 12px;
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   font-size: 14.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .wl-link:hover {
-  background: var(--cd-mint-soft);
-  color: var(--cd-teal-800);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
 }
 
 .wl-link-count {
@@ -581,7 +563,7 @@
   display: flex;
   align-items: center;
   flex: 1;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   padding: 12px 12px 12px 16px;
   border: 0;
@@ -593,7 +575,7 @@
 }
 
 .wl-record-open:hover {
-  background: rgba(12, 95, 94, 0.05);
+  background: var(--cd-tint);
 }
 
 .wl-record-open > svg {
@@ -639,13 +621,13 @@
   align-items: center;
   flex: none;
   max-width: 60%;
-  padding: 8px 10px 8px 0;
+  padding: 8px 12px 8px 0;
 }
 
 .wl-records--recent {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .wl-records--full {
@@ -663,7 +645,7 @@
   .wl-records--full .wl-record-tools {
     justify-content: flex-end;
     max-width: none;
-    padding: 0 10px 10px;
+    padding: 0 12px 12px;
   }
 }
 
@@ -678,7 +660,7 @@
 .wl-back {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 40px;
   margin-left: -8px;
   padding: 0 12px 0 8px;
@@ -691,7 +673,7 @@
 }
 
 .wl-back:hover {
-  background: rgba(16, 32, 31, 0.06);
+  background: var(--cd-tint);
   color: var(--cd-ink);
 }
 
@@ -699,7 +681,7 @@
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.5;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .wl-activity-head {
@@ -715,7 +697,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 14px;
+  gap: 0 16px;
 }
 
 .wl-activity-title h1,
@@ -762,7 +744,7 @@
 
 .wl-unsaved {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin-top: 16px;
 }
 
@@ -770,10 +752,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 10px;
-  margin-top: 14px;
+  gap: 2px 8px;
+  margin-top: 16px;
   padding-left: 12px;
-  border-left: 3px solid var(--cd-teal-600);
+  border-left: 3px solid var(--cd-ink-2);
   font-size: 14px;
   line-height: 1.6;
   color: var(--cd-ink-2);
@@ -788,7 +770,7 @@
   padding: 4px 0;
   border: 0;
   background: none;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   font-weight: 700;
   text-align: left;
   text-decoration: underline;
@@ -797,11 +779,11 @@
 }
 
 .wl-inline-link:hover {
-  color: var(--cd-teal-800);
+  color: var(--cd-ink);
 }
 
 .wl-rows {
-  margin-top: 18px;
+  margin-top: 16px;
   border-top: 1px solid var(--cd-ink);
 }
 
@@ -817,7 +799,7 @@
   font-size: 13.5px;
   font-weight: 800;
   line-height: 1.6;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 /* Answers are kept as typed: line breaks stay, long strings wrap. */
@@ -842,14 +824,14 @@
 .wl-review-notes {
   display: grid;
   gap: 4px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .wl-review-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 20px;
 }
 
@@ -873,7 +855,7 @@
   justify-content: space-between;
   gap: 12px 16px;
   max-width: 60rem;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .wl-history-filter {
@@ -894,7 +876,7 @@
   max-width: 58rem;
   font-size: 15.5px;
   line-height: 1.65;
-  accent-color: var(--cd-teal-800);
+  accent-color: var(--cd-ink);
 }
 
 .wl-body :where(h2) {
@@ -914,7 +896,7 @@
   font-size: 13.5px;
   font-weight: 800;
   line-height: 1.5;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .wl-body :where(ul, ol) {
@@ -928,11 +910,11 @@
 .wl-body :where(dt) {
   font-size: 13.5px;
   font-weight: 800;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .wl-body :where(dd + dt) {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .wl-body :where(strong, b) {
@@ -945,9 +927,9 @@
 }
 
 .wl-body :where(mark, ins) {
-  padding: 0 3px;
+  padding: 0 4px;
   border-radius: 4px;
-  background: var(--cd-mint-soft);
+  background: var(--cd-tint);
   color: inherit;
   text-decoration: none;
 }
@@ -971,7 +953,7 @@
 }
 
 .wl-body :where(th, td) {
-  padding: 8px 10px 8px 0;
+  padding: 8px 12px 8px 0;
   border-bottom: 1px solid var(--cd-line);
   text-align: left;
   vertical-align: top;
@@ -980,7 +962,7 @@
 .wl-body :where(th) {
   font-size: 13px;
   font-weight: 800;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .wl-body :where(progress) {
@@ -1016,15 +998,15 @@
 
 .wl-body :where(summary) {
   min-height: 44px;
-  padding: 10px 0;
+  padding: 12px 0;
   font-size: 14.5px;
   font-weight: 700;
   line-height: 1.6;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .wl-body :where(details > :last-child:not(summary)) {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 /* Plain wrappers still get a reading rhythm; the layout classes set their own. */
@@ -1043,14 +1025,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
 .wl-panel {
-  padding: clamp(18px, 3cqi, 26px);
+  padding: clamp(20px, 3cqi, 28px);
   border: 1px solid var(--cd-line);
-  border-radius: 20px;
+  border-radius: 8px;
   background: var(--cd-surface);
 }
 
@@ -1062,7 +1044,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
+  gap: 8px 12px;
   min-width: 0;
 }
 
@@ -1084,8 +1066,8 @@
 
 .wl-example {
   margin: 0;
-  padding: 2px 0 2px 14px;
-  border-left: 3px solid #9ccdbd;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--cd-line-strong);
   font-size: 15.5px;
   line-height: 1.6;
   word-break: normal;
@@ -1100,11 +1082,11 @@
 }
 
 .wl-error {
-  padding: 10px 14px;
-  border: 1px solid #e7b9b3;
+  padding: 12px 16px;
+  border: 1px solid var(--cd-line-strong);
   border-radius: 12px;
-  background: #fdf0ee;
-  color: var(--cd-danger);
+  background: var(--cd-tint);
+  color: var(--cd-ink);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
@@ -1119,7 +1101,7 @@
 .wl-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   font-size: 14.5px;
   font-weight: 700;
@@ -1130,7 +1112,7 @@
 .wl-field:has(> input[type='checkbox'], > input[type='radio']) {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1140,10 +1122,10 @@
   width: 100%;
   min-width: 0;
   min-height: 46px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: 1.5px solid var(--cd-line-strong);
   border-radius: 12px;
-  background-color: #fff;
+  background-color: var(--cd-on-panel);
   color: var(--cd-ink);
   font-size: 16px;
   font-weight: 400;
@@ -1173,8 +1155,8 @@
     select,
     input:not([type='checkbox'], [type='radio'], [type='range'])
   ):focus-visible {
-  border-color: var(--cd-teal-600);
-  outline: 3px solid rgba(12, 95, 94, 0.35);
+  border-color: var(--cd-ink-2);
+  outline: 3px solid var(--cd-ink);
   outline-offset: 0;
 }
 
@@ -1202,7 +1184,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 18px;
+  padding: 8px 20px;
   border: 1.5px solid var(--cd-line-strong);
   border-radius: 12px;
   background: var(--cd-surface);
@@ -1220,16 +1202,16 @@
 
 .wl-body :where(button:enabled):hover,
 .wl-secondary:where(:enabled, a):hover {
-  border-color: var(--cd-teal-600);
-  background: var(--cd-mint-soft);
+  border-color: var(--cd-ink-2);
+  background: var(--cd-tint);
   color: var(--cd-ink);
 }
 
 .wl-body
   :where(button[aria-pressed='true'], button[aria-checked='true'], button[aria-selected='true']) {
-  border-color: var(--cd-teal-800);
-  background: var(--cd-teal-800);
-  color: #fff;
+  border-color: var(--cd-ink);
+  background: var(--cd-ink);
+  color: var(--cd-on-panel);
 }
 
 .wl-body
@@ -1238,35 +1220,41 @@
     button[aria-checked='true'],
     button[aria-selected='true']
   ):hover {
-  border-color: var(--cd-teal-950);
-  background: var(--cd-teal-950);
-  color: #fff;
+  border-color: var(--cd-panel);
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
 }
 
 .wl-primary {
-  border-color: var(--cd-teal-800);
-  background: var(--cd-teal-800);
-  color: #fff;
+  border-color: var(--cd-ink);
+  background: var(--cd-ink);
+  color: var(--cd-on-panel);
 }
 
 .wl-primary svg {
-  color: var(--cd-mint);
+  color: var(--cd-on-panel-muted);
 }
 
 .wl-primary:where(:enabled, a):hover {
-  border-color: var(--cd-teal-950);
-  background: var(--cd-teal-950);
-  color: #fff;
+  border-color: var(--cd-panel);
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
+}
+
+.wl-primary:disabled svg {
+  color: inherit;
 }
 
 .wl-secondary svg {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .wl-body :where(button):disabled,
 .wl-primary:disabled,
 .wl-secondary:disabled {
-  opacity: 0.5;
+  background: var(--cd-tint);
+  border-color: var(--cd-line);
+  color: var(--cd-ink-3);
   cursor: not-allowed;
 }
 
@@ -1293,7 +1281,7 @@
 .wl-options :where(button) {
   justify-content: flex-start;
   width: 100%;
-  padding: 11px 14px;
+  padding: 12px 16px;
   font-weight: 600;
   text-align: left;
 }
@@ -1301,9 +1289,9 @@
 .wl-options :where(label) {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   min-height: 48px;
-  padding: 11px 14px;
+  padding: 12px 16px;
   border: 1.5px solid var(--cd-line);
   border-radius: 12px;
   background: var(--cd-surface);
@@ -1317,16 +1305,16 @@
 }
 
 .wl-options :where(label):hover {
-  border-color: var(--cd-teal-600);
+  border-color: var(--cd-ink-2);
 }
 
 .wl-options :where(label):has(:checked) {
-  border-color: var(--cd-teal-800);
-  background: var(--cd-mint-soft);
+  border-color: var(--cd-ink);
+  background: var(--cd-tint);
 }
 
 .wl-options :where(label):has(:focus-visible) {
-  outline: 3px solid var(--cd-teal-600);
+  outline: 3px solid var(--cd-ink-2);
   outline-offset: 2px;
 }
 

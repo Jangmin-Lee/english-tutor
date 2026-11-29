@@ -54,15 +54,13 @@ function focusLesson(lesson) {
   return `
 <section class="cd-focus${image ? ' cd-focus--media' : ''}" aria-labelledby="cd-focus-title">
   <div class="cd-focus-copy">
-    <p class="cd-focus-eyebrow">${icon('sparkles', 15)}지금 추천하는 맞춤 레슨${
-      lesson.category ? `<span class="cd-focus-tag">${esc(lesson.category)}</span>` : ''
-    }</p>
     <h2 id="cd-focus-title" class="cd-focus-title">${esc(lesson.title)}</h2>
     ${lesson.english ? `<p class="cd-focus-english" lang="en">${esc(lesson.english)}</p>` : ''}
     ${lesson.description ? `<p class="cd-focus-desc">${esc(lesson.description)}</p>` : ''}
     ${lessonFacts(lesson)}
     <div class="cd-focus-foot">
       <button type="button" class="cd-hero-cta" data-start="${esc(lesson.id)}">${icon('mic', 18)}이 레슨 시작</button>
+      ${lesson.category ? `<span class="cd-focus-meta">${esc(lesson.category)}</span>` : ''}
       ${minutes > 0 ? `<span class="cd-focus-meta">${icon('clock', 15)}${minutes}분</span>` : ''}
     </div>
   </div>
@@ -105,7 +103,6 @@ function focusEmpty({ enabled, budget, hasKey }) {
   return `
 <section class="cd-focus cd-focus--empty" aria-labelledby="cd-focus-title">
   <div class="cd-focus-copy">
-    <p class="cd-focus-eyebrow">${icon('sparkles', 15)}맞춤 레슨</p>
     <h2 id="cd-focus-title" class="cd-focus-title">${title}</h2>
     <p class="cd-focus-desc">${body}</p>
     <ol class="cd-steps">

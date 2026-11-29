@@ -186,7 +186,7 @@ export function showSavedMeetingReview(container, entry, onPractice) {
   const root = document.createElement('div');
   root.className = 'sp-page sp-meeting sp-meeting-review rb-archive';
   root.innerHTML = `<div class="sp-top"><button type="button" class="sp-btn sp-back" data-nav="history">${icon('arrow-left', 16)}연습 기록으로</button></div>
-    <div class="sp-intro"><div><p class="sp-eyebrow">${escapeText(entry.title)}</p><h1>${skillLabel(mode)} 리뷰</h1>
+    <div class="sp-intro"><div><h1>${skillLabel(mode)} 리뷰</h1><p class="sp-subtitle">${escapeText(entry.title)}</p>
     <p class="sp-subtitle">${escapeText(formatDate(entry.date))}</p></div></div>
     <div class="sp-aside sp-meeting-workspace">
       ${rubricScores(mode, result?.rubric)}

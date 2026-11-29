@@ -72,4 +72,4 @@ PR에서는 Linux 포맷·단위 검사, macOS Electron 화면 검사, Apple Sil
 
 역할 분담 및 인수인계는 프로젝트 협업 규약에 있습니다. 각 작업의 지시·분석·검증은 하나의 이력 파일에서 이어 기록합니다. [협업 규약](../../Agent.MD) · [기본 스튜디오](../../history/CAD-001-speaking-studio.md) · [맞춤 학습·자유대화](../../history/CAD-002-adaptive-learning.md) · [튜터 목소리](../../history/CAD-003-tutor-voice.md) · [회의 즉석 설명](../../history/CAD-004-meeting-brief.md) · [Speaking·Writing 채점 리뷰](../../history/CAD-005-skills-review.md)
 
-Claude 디자인 작업에는 프로젝트에 설치한 Anthropic의 frontend-design과 design-critique를 사용합니다. [화면 평가·설치 출처·검증](../../history/CAD-008-learning-journey.md)
+흑백 인터페이스에는 Claude Code에서 Hallmark, frontend-design, design-critique를 사용했습니다. [모노톤 디자인과 검증 이력](../../history/CAD-014-monochrome-studio.md) · [기존 화면 평가와 스킬 출처](../../history/CAD-008-learning-journey.md)

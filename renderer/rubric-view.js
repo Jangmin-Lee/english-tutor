@@ -189,8 +189,8 @@ function selfCheck(key) {
     `aria-label="${def.ko} 자기 점검">` +
     `<header class="rb-head">` +
     `<div class="rb-head__main">` +
-    `<p class="rb-eyebrow"><span lang="en">IELTS ${def.en}</span> 기준 · ${def.ko}</p>` +
     `<h3 class="rb-title">자기 점검</h3>` +
+    `<p class="rb-criteria-source"><span lang="en">IELTS ${def.en}</span> 기준 · ${def.ko}</p>` +
     `<p class="rb-explain">AI 평가에 연결되지 않아 밴드를 추정하지 않았습니다. 아래 기준으로 방금 답변을 직접 점검해 보세요.</p>` +
     `</div>` +
     `</header>` +
@@ -263,8 +263,8 @@ export function rubricScores(mode, rubric) {
     `data-state="${full ? 'scored' : 'partial'}" lang="ko" aria-label="${def.ko} IELTS 기준 평가">` +
     `<header class="rb-head">` +
     `<div class="rb-head__main">` +
-    `<p class="rb-eyebrow"><span lang="en">IELTS ${def.en}</span> 기준 · ${def.ko}</p>` +
     `<h3 class="rb-title">${full ? '기준별 평가' : '부분 평가'}</h3>` +
+    `<p class="rb-criteria-source"><span lang="en">IELTS ${def.en}</span> 기준 · ${def.ko}</p>` +
     (full ? '' : summary) +
     `</div>` +
     (full ? summary : '') +

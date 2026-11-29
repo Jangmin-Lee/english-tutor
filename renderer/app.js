@@ -202,6 +202,11 @@ function setMeetingMode(mode) {
   persist();
 }
 
+function revealCurrentTab() {
+  const tab = app.querySelector('.cd-tab-item[aria-current="page"]');
+  if (tab?.offsetWidth) tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+
 function render(next = page, scenarioId, requestedMode) {
   setMeetingMode(requestedMode);
   const personalBriefs = learning.adaptive.lessons.filter(lesson => lesson.brief);
@@ -234,6 +239,7 @@ function render(next = page, scenarioId, requestedMode) {
     ...weekProgress(workplace.records),
   };
   app.innerHTML = shellView({ ...context, page: page === 'phrase-library' ? 'notebook' : page });
+  revealCurrentTab();
   const main = app.querySelector('#page-content');
   if (page === 'home') {
     const lastPractice = new Map();
@@ -637,6 +643,7 @@ function openSettings() {
   );
   return activeSettings;
 }
+window.matchMedia('(max-width: 899px)').addEventListener('change', revealCurrentTab);
 window.addEventListener('beforeunload', () => {
   rephraseCleanup?.();
   interviewCleanup?.();

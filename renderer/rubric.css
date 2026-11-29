@@ -1,5 +1,5 @@
 /* Cadence · CAD-005/03 — Speaking/Writing control and IELTS-criteria results.
-   Warm paper, ink, teal, mint, thin rules. Fonts are inherited from the app. */
+   Use the same controls and neutral surfaces as the conversation desk. */
 
 .rb-writing-form textarea {
   display: block;
@@ -7,13 +7,13 @@
   min-height: 11rem;
   margin: 0.75rem 0;
   line-height: 1.55;
-  background: var(--cd-surface, white);
+  background: var(--cd-surface);
 }
 .rb-writing-actions {
   justify-content: space-between;
 }
 .rb-writing-actions [data-word-count] {
-  color: var(--sp-muted);
+  color: var(--cd-ink-3);
   font-size: 0.8125rem;
 }
 .rb-review-actions {
@@ -31,7 +31,7 @@
 .rb-audio-choice input {
   width: 1rem;
   height: 1rem;
-  accent-color: var(--sp-green);
+  accent-color: var(--cd-ink);
 }
 .rb-audio-choice + .sp-help {
   margin-bottom: 0.8rem;
@@ -55,13 +55,7 @@
 
 .rb-mode,
 .rb-scores {
-  --rb-paper: #f6f4ee;
-  --rb-ink: #153534;
-  --rb-teal: #0b4342;
-  --rb-mint: #d6ebe2;
-  --rb-rule: rgba(21, 53, 52, 0.18);
-  --rb-muted: rgba(21, 53, 52, 0.74);
-  color: var(--rb-ink);
+  color: var(--cd-ink);
   box-sizing: border-box;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -101,20 +95,20 @@
   gap: 12px;
   font-size: 0.8125rem;
   line-height: 1.4;
-  color: var(--rb-muted);
+  color: var(--cd-ink-3);
 }
 
 .rb-mode__now {
   font-weight: 700;
-  color: var(--rb-teal);
+  color: var(--cd-ink);
 }
 
 .rb-mode__seg {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--rb-teal);
+  border: 1px solid var(--cd-ink);
   border-radius: 10px;
-  background: var(--rb-paper);
+  background: var(--cd-surface);
   overflow: hidden;
 }
 
@@ -122,11 +116,11 @@
   appearance: none;
   min-height: 48px;
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px 12px;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--rb-ink);
+  color: var(--cd-ink);
   font: inherit;
   font-size: 1rem;
   font-weight: 500;
@@ -139,23 +133,23 @@
 }
 
 .rb-mode__btn + .rb-mode__btn {
-  border-left: 1px solid var(--rb-teal);
+  border-left: 1px solid var(--cd-ink);
 }
 
 .rb-mode__btn:hover:not(:disabled):not([aria-pressed='true']) {
-  background: var(--rb-mint);
+  background: var(--cd-tint);
 }
 
 .rb-mode__btn[aria-pressed='true'] {
-  background: var(--rb-teal);
-  color: var(--rb-paper);
+  background: var(--cd-ink);
+  color: var(--cd-surface);
   font-weight: 700;
 }
 
 .rb-mode__btn:focus-visible {
-  outline: 3px solid var(--rb-teal);
+  outline: 3px solid var(--cd-ink);
   outline-offset: -6px;
-  box-shadow: inset 0 0 0 3px var(--rb-paper);
+  box-shadow: inset 0 0 0 3px var(--cd-surface);
 }
 
 .rb-mode__btn:disabled {
@@ -164,11 +158,11 @@
 
 /* Locked: the current skill stays legible, the other one recedes. */
 .rb-mode__btn:disabled:not([aria-pressed='true']) {
-  color: rgba(21, 53, 52, 0.5);
+  color: var(--cd-ink-3);
 }
 
 .rb-mode__btn:disabled[aria-pressed='true'] {
-  background: rgba(11, 67, 66, 0.82);
+  background: var(--cd-ink-2);
 }
 
 /* ── Results ─────────────────────────────────────────────── */
@@ -180,7 +174,7 @@
   width: 100%;
   max-width: 960px;
   padding-top: 20px;
-  border-top: 1px solid var(--rb-ink);
+  border-top: 1px solid var(--cd-ink);
   font-size: 1rem;
   line-height: 1.65;
 }
@@ -195,12 +189,12 @@
   min-width: 0;
 }
 
-.rb-eyebrow {
-  margin: 0 0 6px;
+.rb-criteria-source {
+  margin: 4px 0 0;
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--rb-teal);
+  color: var(--cd-ink);
 }
 
 .rb-title {
@@ -212,7 +206,7 @@
 }
 
 .rb-explain {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   max-width: 34em;
   font-size: 0.9375rem;
   line-height: 1.65;
@@ -221,7 +215,7 @@
 .rb-scores--partial .rb-explain,
 .rb-scores--self .rb-explain {
   padding-left: 12px;
-  border-left: 2px solid var(--rb-teal);
+  border-left: 2px solid var(--cd-ink);
 }
 
 .rb-overall {
@@ -231,14 +225,14 @@
   gap: 16px;
   padding: 12px 16px;
   border-radius: 10px;
-  background: var(--rb-mint);
+  background: var(--cd-tint);
 }
 
 .rb-overall__label {
   margin: 0;
   font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--rb-teal);
+  color: var(--cd-ink);
 }
 
 .rb-overall__band {
@@ -248,7 +242,7 @@
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--rb-teal);
+  color: var(--cd-ink);
 }
 
 .rb-list {
@@ -260,8 +254,8 @@
 }
 
 .rb-item {
-  padding: 18px 0;
-  border-top: 1px solid var(--rb-rule);
+  padding: 20px 0;
+  border-top: 1px solid var(--cd-line);
 }
 
 .rb-item__head {
@@ -285,7 +279,7 @@
   font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--rb-muted);
+  color: var(--cd-ink-3);
   word-break: normal;
 }
 
@@ -297,18 +291,18 @@
   line-height: 1.1;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  color: var(--rb-teal);
+  color: var(--cd-ink);
 }
 
 .rb-band--none {
   min-width: 0;
-  padding: 4px 10px;
-  border: 1px dashed rgba(21, 53, 52, 0.5);
+  padding: 4px 12px;
+  border: 1px dashed var(--cd-ink-3);
   border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--rb-ink);
+  color: var(--cd-ink);
   white-space: nowrap;
 }
 
@@ -330,7 +324,7 @@
   font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.6;
-  color: var(--rb-muted);
+  color: var(--cd-ink-3);
 }
 
 .rb-row dd {
@@ -340,14 +334,14 @@
 }
 
 .rb-row--tip {
-  padding: 8px 10px;
-  margin: 0 -10px;
+  padding: 8px 12px;
+  margin: 0 -12px;
   border-radius: 8px;
-  background: var(--rb-mint);
+  background: var(--cd-tint);
 }
 
 .rb-row--tip dt {
-  color: var(--rb-teal);
+  color: var(--cd-ink);
 }
 
 .rb-row--tip dd {
@@ -365,25 +359,25 @@
   gap: 12px;
   justify-items: start;
   padding-top: 16px;
-  border-top: 1px solid var(--rb-rule);
+  border-top: 1px solid var(--cd-line);
 }
 
 .rb-note {
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.6;
-  color: var(--rb-muted);
+  color: var(--cd-ink-3);
 }
 
 .rb-source {
   appearance: none;
   min-height: 44px;
   margin: 0;
-  padding: 8px 14px;
-  border: 1px solid var(--rb-teal);
+  padding: 8px 16px;
+  border: 1px solid var(--cd-ink);
   border-radius: 8px;
   background: transparent;
-  color: var(--rb-teal);
+  color: var(--cd-ink);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
@@ -394,11 +388,11 @@
 }
 
 .rb-source:hover {
-  background: var(--rb-mint);
+  background: var(--cd-tint);
 }
 
 .rb-source:focus-visible {
-  outline: 3px solid var(--rb-teal);
+  outline: 3px solid var(--cd-ink);
   outline-offset: 2px;
 }
 
@@ -414,8 +408,8 @@
   .rb-overall {
     flex-direction: column;
     align-items: flex-end;
-    gap: 6px;
-    padding: 14px 20px;
+    gap: 8px;
+    padding: 16px 20px;
   }
 
   .rb-overall__band {

@@ -325,11 +325,21 @@ export function mountPractice(container, scenario, options = {}) {
       !hasKey && options.onSettings
         ? btn('settings', 'key-round', 'API 키 연결', 'sp-text-btn', isBusy() ? 'disabled' : '')
         : '';
+    const checkingConnection = brief && !initialModeReady;
+    const usingAI = reviewingBrief ? !!briefResult : turnOnline();
+    const modeLabel = checkingConnection
+      ? '연결 확인 중'
+      : usingAI
+        ? brief
+          ? 'AI 채점 모드'
+          : 'AI 대화 모드'
+        : '가이드 모드';
+    const modeGlyph = checkingConnection ? 'clock' : usingAI ? 'audio-lines' : 'book-open';
     view.innerHTML = `<div class="sp-page${brief ? ' sp-meeting' : ''}">
       <div class="sp-top">${btn('home', 'arrow-left', '스튜디오로', 'sp-back')}
-      <div class="sp-mode"><span class="sp-state-dot"></span>${brief && !initialModeReady ? '연결 확인 중' : (reviewingBrief ? !!briefResult : turnOnline()) ? (brief ? 'AI 채점 모드' : 'AI 대화 모드') : '가이드 모드'}</div></div>
-      <div class="sp-intro"><div><p class="sp-eyebrow">${brief ? '회의 즉석 설명' : esc(scenario.english || 'Speaking practice')}</p>
-      <h1 tabindex="-1">${reviewingBrief ? modeName() + ' 리뷰' : done ? '연습을 마쳤어요' : esc(scenario.title)}</h1>${done || reviewingBrief ? `<p class="sp-subtitle">${esc(scenario.title)}</p>` : ''}</div>
+      <div class="sp-mode">${icon(modeGlyph, 15)}${modeLabel}</div></div>
+      <div class="sp-intro"><div><h1 tabindex="-1">${reviewingBrief ? modeName() + ' 리뷰' : done ? '연습을 마쳤어요' : esc(scenario.title)}</h1>
+      ${done || reviewingBrief ? `<p class="sp-subtitle">${esc(scenario.title)}</p>` : brief ? '<p class="sp-subtitle">회의 즉석 설명</p>' : `<p class="sp-subtitle" lang="en">${esc(scenario.english || 'Speaking practice')}</p>`}</div>
       ${!done ? btn('end', 'check', '연습 마치기', 'sp-secondary', isBusy() || pending ? 'disabled' : '') : ''}</div>
       ${
         done
@@ -381,7 +391,7 @@ export function mountPractice(container, scenario, options = {}) {
   function drawContour(canvas, contour, low, high) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.strokeStyle = '#197968';
+    ctx.strokeStyle = getComputedStyle(canvas).color;
     ctx.lineWidth = 2;
     ctx.beginPath();
     let connected = false;
@@ -456,6 +466,10 @@ export function mountPractice(container, scenario, options = {}) {
     const clock = container.querySelector('.sp-clock');
     if (!canvas || !mic) return;
     const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.strokeStyle = getComputedStyle(canvas).color;
+      ctx.lineWidth = 2;
+    }
     const data = visual ? new Uint8Array(visual.analyser.fftSize) : null;
     const refresh = () => {
       if (!recordingNow() || !alive) return;
@@ -464,8 +478,6 @@ export function mountPractice(container, scenario, options = {}) {
         visual.analyser.getByteTimeDomainData(data);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.beginPath();
-        ctx.strokeStyle = '#197968';
-        ctx.lineWidth = 2;
         for (let i = 0; i < data.length; i++) {
           const x = (i * canvas.width) / (data.length - 1),
             y = (data[i] / 128 - 1) * 42 + canvas.height / 2;

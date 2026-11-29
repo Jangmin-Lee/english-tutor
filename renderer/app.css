@@ -1,45 +1,50 @@
+/* Hallmark · shape: app screen · theme: custom · redesign: full · v2.0.0
+   A black lesson title overlaps the local photograph. On the reading surface, the next task and today's English expression each get their own measure. */
+/* Critique: distinct title and action on the cover; smaller scenario stills keep the phrase legible beside the catalogue. */
+/* Hallmark · waive 39b · each scenario row is a single selectable control with its own bookmark · The scenario image, title and duration open the same exercise across the full row. */
 /* ==========================================================================
    Cadence — shell, dashboard, scenario browser, settings dialog
    Shared tokens live on :root; component styles are namespaced with .cd-
    ========================================================================== */
 
 :root {
-  --cd-canvas: #f5f3ee;
-  --cd-rail: #eeebe3;
-  --cd-surface: #fffefb;
-  --cd-line: #e0dcd1;
-  --cd-line-strong: #87918d;
+  color-scheme: light;
+  accent-color: var(--cd-panel);
+  --cd-canvas: #f6f6f6;
+  --cd-surface: #fff;
+  --cd-tint: #eee;
+  --cd-line: #d8d8d8;
+  --cd-line-strong: #828282;
+  --cd-ink: #151515;
+  --cd-ink-2: #414141;
+  --cd-ink-3: #606060;
+  --cd-rail: #171717;
+  --cd-panel: #242424;
+  --cd-on-panel: #fff;
+  --cd-on-panel-muted: #c6c6c6;
 
-  --cd-ink: #10201f;
-  --cd-ink-2: #3d4c49;
-  --cd-ink-3: #5a6865;
-
-  --cd-teal-950: #08262c;
-  --cd-teal-800: #0b3b40;
-  --cd-teal-600: #0c5f5e;
-  --cd-mint: #8cf2d0;
-  --cd-mint-bright: #a8f7dd;
-  --cd-mint-soft: #dcf5ea;
-
-  --cd-warm: #9c4a1c;
-  --cd-warm-soft: #fbf2e7;
-  --cd-warm-line: #ecd6bd;
-
-  --cd-danger: #a8261c;
-
+  --cd-display-en: 'Helvetica Neue', Arial, sans-serif;
   --cd-sans:
     -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic',
     'Noto Sans KR', 'Segoe UI', sans-serif;
   --cd-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 
-  --cd-shadow-1: 0 1px 2px rgba(16, 32, 31, 0.06);
-  --cd-shadow-2: 0 10px 28px -12px rgba(16, 32, 31, 0.28);
+  --cd-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --cd-shadow-2: 0 10px 28px -12px rgba(0, 0, 0, 0.28);
+  --cd-mark-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --cd-dialog-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.5);
+  --cd-backdrop: rgba(0, 0, 0, 0.58);
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 html {
@@ -65,8 +70,9 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid var(--cd-teal-600);
+  outline: 2px solid var(--cd-ink);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--cd-surface);
 }
 
 /* The router focuses the page landmark programmatically (for screen readers
@@ -75,6 +81,7 @@ select {
 #page-content:focus,
 #page-content:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 /* Author `display` rules (inline-flex buttons etc.) must never beat [hidden]. */
@@ -101,7 +108,7 @@ select {
 
 .cd-shell {
   display: grid;
-  grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-columns: 228px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -118,7 +125,7 @@ select {
 .cd-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cd-mark {
@@ -143,21 +150,26 @@ select {
   flex-direction: column;
   gap: 28px;
   height: 100vh;
-  padding: 28px 16px 18px;
+  padding: 32px 16px 16px;
   overflow-y: auto;
   background: var(--cd-rail);
-  border-right: 1px solid var(--cd-line);
+  color: var(--cd-on-panel);
+  scrollbar-color: var(--cd-ink-3) var(--cd-rail);
 }
 
 .cd-rail-brand {
   display: grid;
   gap: 8px;
-  padding: 0 10px;
+  padding: 0 8px;
 }
 
 /* Repeats the page heading word for word, so it is not painted. */
 .cd-rail-tag {
   display: none;
+}
+
+.cd-rail .cd-wordmark {
+  color: var(--cd-on-panel);
 }
 
 .cd-rail-nav {
@@ -172,11 +184,11 @@ select {
   gap: 12px;
   width: 100%;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: transparent;
-  color: var(--cd-ink-2);
+  color: var(--cd-on-panel-muted);
   font-size: 15px;
   font-weight: 600;
   text-align: left;
@@ -186,31 +198,28 @@ select {
 }
 
 .cd-rail-item:hover {
-  background: rgba(16, 32, 31, 0.06);
-  color: var(--cd-ink);
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
 }
 
 .cd-rail-item[aria-current='page'] {
   background: var(--cd-surface);
   color: var(--cd-ink);
-  box-shadow:
-    var(--cd-shadow-1),
-    inset 0 0 0 1px var(--cd-line);
+  font-weight: 750;
 }
 
 .cd-rail-item[aria-current='page']::before {
   content: '';
   position: absolute;
-  left: -16px;
-  top: 10px;
-  bottom: 10px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
-  background: var(--cd-teal-600);
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 3px;
+  background: var(--cd-ink);
 }
 
 .cd-rail-item[aria-current='page'] svg {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .cd-rail-foot {
@@ -220,10 +229,26 @@ select {
 }
 
 .cd-rail-week {
-  padding: 16px 14px 14px;
-  border: 1px solid var(--cd-line);
-  border-radius: 16px;
-  background: var(--cd-surface);
+  --cd-ink: var(--cd-on-panel);
+  --cd-ink-3: var(--cd-on-panel-muted);
+  padding: 16px 8px 12px;
+  border-top: 1px solid var(--cd-ink-2);
+}
+
+.cd-rail-week .is-active .cd-day-dot {
+  background: var(--cd-on-panel);
+  color: var(--cd-rail);
+}
+
+.cd-rail-week .is-today .cd-day-dot {
+  box-shadow:
+    0 0 0 2px var(--cd-rail),
+    0 0 0 3px var(--cd-on-panel);
+}
+
+.cd-rail-item:focus-visible {
+  outline-color: var(--cd-on-panel);
+  box-shadow: 0 0 0 2px var(--cd-rail);
 }
 
 .cd-rail-week-head {
@@ -271,7 +296,7 @@ select {
 .cd-day {
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .cd-day-label {
@@ -286,14 +311,14 @@ select {
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1.5px solid #b4bab5;
+  border: 1.5px solid var(--cd-line-strong);
   border-radius: 50%;
-  color: var(--cd-mint);
+  color: var(--cd-on-panel);
 }
 
 .cd-day.is-active .cd-day-dot {
-  border-color: var(--cd-teal-800);
-  background: var(--cd-teal-800);
+  border-color: var(--cd-panel);
+  background: var(--cd-panel);
 }
 
 .cd-day.is-today .cd-day-label {
@@ -304,7 +329,7 @@ select {
 .cd-day.is-today .cd-day-dot {
   box-shadow:
     0 0 0 2px var(--cd-surface),
-    0 0 0 4px var(--cd-teal-600);
+    0 0 0 4px var(--cd-ink-2);
 }
 
 /* Stage ------------------------------------------------------------------ */
@@ -327,7 +352,7 @@ select {
 .cd-date {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   margin: 0 0 8px;
   font-size: 13.5px;
   font-weight: 600;
@@ -346,15 +371,14 @@ select {
   }
 
   .cd-bar {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: 56px;
     padding: 0 8px 0 16px;
-    background: rgba(245, 243, 238, 0.92);
+    background: var(--cd-canvas);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--cd-line);
@@ -370,17 +394,17 @@ select {
     width: 44px;
     height: 44px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 6px;
     background: transparent;
     color: var(--cd-ink-2);
   }
 
   .cd-bar-button:hover {
-    background: rgba(16, 32, 31, 0.07);
+    background: var(--cd-tint);
   }
 
   .cd-stage-inner {
-    padding: 18px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+    padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   .cd-tabs {
@@ -389,33 +413,43 @@ select {
     right: 0;
     bottom: 0;
     z-index: 20;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 254, 251, 0.96);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border-top: 1px solid var(--cd-line);
+    display: flex;
+    gap: 2px;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 8px;
+    scrollbar-width: none;
+    background: var(--cd-rail);
   }
 
   .cd-tab-item {
     display: grid;
+    flex: 1 0 auto;
     justify-items: center;
-    gap: 3px;
-    min-height: 54px;
-    padding: 7px 2px 5px;
+    align-content: center;
+    gap: 4px;
+    min-width: 60px;
+    min-height: 52px;
+    padding: 4px 12px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 5px;
     background: transparent;
-    color: var(--cd-ink-3);
+    color: var(--cd-on-panel-muted);
+    white-space: nowrap;
     font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
   }
 
+  .cd-tab-item:focus-visible {
+    outline-color: var(--cd-on-panel);
+    box-shadow: 0 0 0 2px var(--cd-rail);
+  }
+
   .cd-tab-item[aria-current='page'] {
-    background: var(--cd-mint-soft);
-    color: var(--cd-teal-800);
+    background: var(--cd-surface);
+    color: var(--cd-ink);
     font-weight: 800;
   }
 }
@@ -428,8 +462,8 @@ select {
   }
 
   .cd-rail {
-    gap: 22px;
-    padding: 20px 8px 14px;
+    gap: 20px;
+    padding: 20px 8px 12px;
   }
 
   .cd-rail-brand {
@@ -450,7 +484,7 @@ select {
   .cd-rail-item {
     flex-direction: column;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     min-height: 60px;
     padding: 8px 2px;
     font-size: 12px;
@@ -459,7 +493,7 @@ select {
   }
 
   .cd-rail-item[aria-current='page']::before {
-    left: -8px;
+    left: 0;
     top: 14px;
     bottom: 14px;
   }
@@ -470,7 +504,7 @@ select {
   }
 
   .cd-stage-inner {
-    padding: 22px 28px 64px;
+    padding: 20px 28px 64px;
   }
 }
 
@@ -524,143 +558,29 @@ select {
   cursor: pointer;
 }
 
-/* Hero -------------------------------------------------------------------
-   The photograph is 3:1 with the microphone in its right half. It is always
-   painted right-aligned at `auto 100%` of the media box, so the microphone
-   occupies exactly 1.5 × the media height. Copy is laid out outside that
-   zone: below the photo on narrow containers, left of it on wide ones.
-   ------------------------------------------------------------------------ */
-
-.cd-hero {
-  --cd-hero-bg: #093a3e;
-  --cd-hero-strip: clamp(150px, 26cqw, 240px);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding-top: var(--cd-hero-strip);
-  border-radius: 24px;
-  background: var(--cd-hero-bg);
-  color: #f1fbf7;
-  box-shadow: 0 18px 36px -26px rgba(9, 58, 62, 0.7);
-}
-
-.cd-hero-media {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--cd-hero-strip);
-  background: var(--cd-hero-bg) url('./assets/studio.jpg') right center / auto 100% no-repeat;
-}
-
-/* Blends only the photo's blank backdrop into the panel colour. */
-.cd-hero-media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, rgba(9, 58, 62, 0) calc(100% - 40px), var(--cd-hero-bg) 100%),
-    linear-gradient(90deg, var(--cd-hero-bg) 0%, rgba(9, 58, 62, 0) 28%);
-}
-
-.cd-hero-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 4px 20px 22px;
-}
-
-.cd-hero-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--cd-mint);
-}
-
-.cd-hero-title {
-  margin-top: 8px !important;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  word-break: keep-all;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-  color: #fff;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.cd-hero-english {
-  margin-top: 4px !important;
-  font-family: var(--cd-serif);
-  font-size: 18px;
-  font-style: italic;
-  line-height: 1.35;
-  color: var(--cd-mint-bright);
-}
-
-.cd-hero-goal {
-  max-width: 34em;
-  margin-top: 12px !important;
-  font-size: 15px;
-  line-height: 1.6;
-  color: rgba(241, 251, 247, 0.9);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-
-.cd-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: rgba(241, 251, 247, 0.86);
-}
-
-.cd-hero-meta li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.cd-hero-meta svg {
-  color: var(--cd-mint);
-}
-
+/* Start a recommended speaking lesson. */
 .cd-hero-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 48px;
   margin-top: 20px;
-  padding: 0 22px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 14px;
-  background: var(--cd-mint);
-  color: #05242a;
+  border-radius: 6px;
+  background: var(--cd-on-panel);
+  color: var(--cd-ink);
   font-size: 15.5px;
   font-weight: 800;
-  box-shadow: 0 8px 24px -10px rgba(140, 242, 208, 0.7);
+  box-shadow: var(--cd-shadow-2);
   transition:
     background-color 0.15s,
     transform 0.15s;
 }
 
 .cd-hero-cta:hover {
-  background: var(--cd-mint-bright);
+  background: var(--cd-tint);
   transform: translateY(-1px);
 }
 
@@ -669,132 +589,13 @@ select {
 }
 
 .cd-hero-cta:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--cd-surface);
   outline-offset: 3px;
 }
 
 @container cd-view (max-width: 479px) {
   .cd-hero-cta {
     align-self: stretch;
-  }
-}
-
-@container cd-view (min-width: 500px) {
-  .cd-hero-media::after {
-    background:
-      linear-gradient(to bottom, rgba(9, 58, 62, 0) calc(100% - 48px), var(--cd-hero-bg) 100%),
-      linear-gradient(90deg, var(--cd-hero-bg) 26%, rgba(9, 58, 62, 0) 50%);
-  }
-
-  .cd-hero-copy {
-    padding: 4px 32px 28px;
-  }
-
-  .cd-hero-title {
-    font-size: 28px;
-  }
-}
-
-/* Studio composition: copy on the left, microphone on the right, one band.
-   The microphone body sits 0.46–0.97 × the band height from the right edge;
-   --cd-hero-mic reserves that zone, and the scrim is solid under the copy,
-   then clears before the microphone so the sound waves frame it both sides. */
-@container cd-view (min-width: 640px) {
-  .cd-hero {
-    --cd-hero-h: clamp(236px, 31cqw, 252px);
-    --cd-hero-mic: calc(var(--cd-hero-h) * 1.15);
-    display: flex;
-    align-items: center;
-    min-height: var(--cd-hero-h);
-    padding-top: 0;
-  }
-
-  .cd-hero-media {
-    height: auto;
-    bottom: 0;
-  }
-
-  .cd-hero-media::after {
-    background:
-      radial-gradient(70% 130% at 0% 0%, rgba(30, 124, 116, 0.34), rgba(30, 124, 116, 0) 70%),
-      linear-gradient(
-        90deg,
-        var(--cd-hero-bg) calc(100% - var(--cd-hero-h) * 1.9),
-        rgba(9, 58, 62, 0.7) calc(100% - var(--cd-hero-h) * 1.45),
-        rgba(9, 58, 62, 0) calc(100% - var(--cd-hero-h) * 0.95)
-      );
-  }
-
-  /* Text lines take a full row each; the CTA and the facts share the last
-     row and fall back to two rows when the column is too narrow. */
-  .cd-hero-copy {
-    flex-flow: row wrap;
-    align-items: center;
-    column-gap: 18px;
-    width: calc(100% - var(--cd-hero-mic));
-    padding: 20px 4px 20px 28px;
-  }
-
-  .cd-hero-eyebrow,
-  .cd-hero-title,
-  .cd-hero-english,
-  .cd-hero-goal {
-    flex: 0 0 100%;
-  }
-
-  .cd-hero-title {
-    font-size: 30px;
-  }
-
-  .cd-hero-english {
-    margin-top: 3px !important;
-    font-size: 17px;
-  }
-
-  .cd-hero-goal {
-    margin-top: 8px !important;
-    font-size: 14.5px;
-    line-height: 1.55;
-    -webkit-line-clamp: 2;
-  }
-
-  .cd-hero-cta {
-    order: 1;
-    flex: none;
-    min-height: 46px;
-    margin-top: 16px;
-  }
-
-  .cd-hero-meta {
-    order: 2;
-    flex: 0 1 auto;
-    gap: 6px 14px;
-    margin-top: 16px;
-  }
-}
-
-@container cd-view (min-width: 940px) {
-  .cd-hero {
-    --cd-hero-h: clamp(272px, 25.6cqw, 288px);
-    --cd-hero-mic: calc(var(--cd-hero-h) * 1.3);
-  }
-
-  .cd-hero-copy {
-    padding: 24px 8px 24px 44px;
-  }
-
-  .cd-hero-title {
-    font-size: clamp(34px, 3.4cqw, 40px);
-  }
-
-  .cd-hero-english {
-    font-size: 19px;
-  }
-
-  .cd-hero-goal {
-    margin-top: 10px !important;
-    font-size: 15px;
-    line-height: 1.6;
   }
 }
 
@@ -815,7 +616,7 @@ select {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 14px;
+    gap: 0 12px;
     min-width: 0;
   }
 
@@ -848,30 +649,30 @@ select {
 .cd-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex: none;
   min-height: 40px;
   padding: 0 12px;
   margin-right: -12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: transparent;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   font-size: 14.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .cd-link:hover {
-  background: var(--cd-mint-soft);
-  color: var(--cd-teal-800);
+  background: var(--cd-tint);
+  color: var(--cd-panel);
 }
 
 /* Scenario cards ------------------------------------------------------------ */
 
 .cd-cards {
   display: grid;
-  gap: 18px;
+  gap: 16px;
 }
 
 .cd-cards--grid {
@@ -891,19 +692,18 @@ select {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--cd-line);
-  border-radius: 20px;
+  border-radius: 6px;
   background: var(--cd-surface);
   color: var(--cd-ink);
   text-align: left;
   box-shadow: var(--cd-shadow-1);
   transition:
-    box-shadow 0.2s,
     transform 0.2s,
     border-color 0.2s;
 }
 
 .cd-card-main:hover {
-  border-color: #c9c5b8;
+  border-color: var(--cd-line-strong);
   box-shadow: var(--cd-shadow-2);
   transform: translateY(-2px);
 }
@@ -914,11 +714,12 @@ select {
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--cd-teal-800), var(--cd-teal-950));
+  background: linear-gradient(135deg, var(--cd-panel), var(--cd-ink));
 }
 
 .cd-card-media img {
   display: block;
+  filter: grayscale(1);
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -934,7 +735,7 @@ select {
   place-items: center;
   width: 100%;
   height: 100%;
-  color: var(--cd-mint);
+  color: var(--cd-on-panel);
 }
 
 .cd-card-body {
@@ -942,23 +743,20 @@ select {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 14px 18px 14px;
+  padding: 12px 16px 12px;
 }
 
 /* Compact tag: reads as a label for the photograph, not a fourth text line. */
 .cd-card-category {
   align-self: flex-start;
-  padding: 2px 9px;
-  border-radius: 99px;
-  background: var(--cd-mint-soft);
-  color: var(--cd-teal-800);
+  color: var(--cd-ink-3);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.5;
 }
 
 .cd-card-title {
-  margin-top: 7px;
+  margin-top: 8px;
   font-size: 18px;
   font-weight: 800;
   line-height: 1.3;
@@ -991,7 +789,7 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
+  gap: 4px 12px;
   margin-top: auto;
   padding-top: 12px;
 }
@@ -999,7 +797,7 @@ select {
 .cd-meta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: 13px;
   font-weight: 600;
   color: var(--cd-ink-3);
@@ -1008,16 +806,16 @@ select {
 .cd-card-go {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin-left: auto;
   font-size: 13.5px;
   font-weight: 800;
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
   transition: gap 0.15s;
 }
 
 .cd-card-main:hover .cd-card-go {
-  gap: 9px;
+  gap: 8px;
 }
 
 .cd-card-mark {
@@ -1030,9 +828,9 @@ select {
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 254, 251, 0.94);
+  background: var(--cd-surface);
   color: var(--cd-ink);
-  box-shadow: 0 2px 8px rgba(8, 38, 44, 0.25);
+  box-shadow: var(--cd-mark-shadow);
   transition:
     background-color 0.15s,
     color 0.15s,
@@ -1044,8 +842,8 @@ select {
 }
 
 .cd-card-mark[aria-pressed='true'] {
-  background: var(--cd-teal-800);
-  color: var(--cd-mint);
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
 }
 
 .cd-card-mark[aria-pressed='true'] svg {
@@ -1053,117 +851,74 @@ select {
 }
 
 .cd-card-mark:focus-visible {
-  outline-color: var(--cd-teal-600);
-  box-shadow: 0 0 0 2px #fff;
+  outline-color: var(--cd-ink-2);
+  box-shadow: 0 0 0 2px var(--cd-surface);
 }
 
-/* Home trio: compact rows when narrow, three columns when wide. */
+/* The home scenario index uses a still and a short title for each conversation. */
 .cd-cards--trio {
-  gap: 12px;
+  gap: 0;
+  border-top: 1px solid var(--cd-line);
+}
+
+.cd-cards--trio .cd-card {
+  border-bottom: 1px solid var(--cd-line);
 }
 
 .cd-cards--trio .cd-card-main {
-  flex-direction: row;
-  border-radius: 18px;
+  display: grid;
+  grid-template-columns: clamp(64px, 14%, 100px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 52px 12px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.cd-cards--trio .cd-card-main:hover {
+  background: var(--cd-tint);
 }
 
 .cd-cards--trio .cd-card-media {
-  width: 34%;
-  max-width: 190px;
-  min-width: 104px;
-  aspect-ratio: auto;
-  min-height: 128px;
+  aspect-ratio: 1;
 }
-
 .cd-cards--trio .cd-card-body {
-  padding: 14px 56px 14px 16px;
+  padding: 0;
 }
-
+.cd-cards--trio .cd-card-title {
+  margin-top: 0;
+}
 .cd-cards--trio .cd-card-desc {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.cd-cards--trio .cd-card-go {
   display: none;
 }
-
 .cd-cards--trio .cd-card-foot {
-  padding-top: 10px;
+  padding-top: 4px;
+  gap: 12px;
 }
-
 .cd-cards--trio .cd-card-mark {
-  top: 8px;
-  right: 8px;
+  top: 50%;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  transform: translateY(-50%);
   background: transparent;
-  box-shadow: none;
   color: var(--cd-ink-2);
+  box-shadow: none;
 }
-
 .cd-cards--trio .cd-card-mark:hover {
-  background: rgba(16, 32, 31, 0.07);
+  background: var(--cd-line);
 }
-
 .cd-cards--trio .cd-card-mark[aria-pressed='true'] {
-  background: var(--cd-teal-800);
-  color: var(--cd-mint);
-}
-
-@container cd-view (min-width: 680px) {
-  .cd-cards--trio {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .cd-cards--trio .cd-card-main {
-    flex-direction: column;
-    border-radius: 20px;
-  }
-
-  .cd-cards--trio .cd-card-media {
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-  }
-
-  .cd-cards--trio .cd-card-body {
-    padding: 14px 16px;
-  }
-
-  .cd-cards--trio .cd-card-desc {
-    display: -webkit-box;
-  }
-
-  .cd-cards--trio .cd-card-foot {
-    padding-top: 12px;
-  }
-
-  .cd-cards--trio .cd-card-mark,
-  .cd-cards--trio .cd-card-mark:hover {
-    top: 12px;
-    right: 12px;
-    background: rgba(255, 254, 251, 0.94);
-    color: var(--cd-ink);
-    box-shadow: 0 2px 8px rgba(8, 38, 44, 0.25);
-  }
-
-  .cd-cards--trio .cd-card-mark[aria-pressed='true'],
-  .cd-cards--trio .cd-card-mark[aria-pressed='true']:hover {
-    background: var(--cd-teal-800);
-    color: var(--cd-mint);
-  }
-}
-
-/* Desktop: panoramic crops keep titles and metadata above the fold. */
-@container cd-view (min-width: 940px) {
-  .cd-card-media,
-  .cd-cards--trio .cd-card-media {
-    aspect-ratio: 2.25 / 1;
-  }
-
-  .cd-cards--trio {
-    gap: 18px;
-  }
-
-  .cd-cards--trio .cd-card-body {
-    padding: 14px 18px;
-  }
+  background: var(--cd-panel);
+  color: var(--cd-on-panel);
 }
 
 /* Shared buttons -------------------------------------------------------------- */
@@ -1174,9 +929,9 @@ select {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border: 1.5px solid transparent;
-  border-radius: 12px;
+  border-radius: 6px;
   font-size: 14.5px;
   font-weight: 700;
   transition:
@@ -1186,84 +941,93 @@ select {
 }
 
 .cd-button--solid {
-  background: var(--cd-teal-800);
-  color: #fff;
+  background: var(--cd-panel);
+  color: var(--cd-surface);
 }
 
 .cd-button--solid:hover {
-  background: var(--cd-teal-950);
+  background: var(--cd-ink);
 }
 
 .cd-button--warm {
-  background: var(--cd-warm);
-  color: #fff;
+  background: var(--cd-panel);
+  color: var(--cd-surface);
 }
 
 .cd-button--warm:hover {
-  background: #823c15;
+  background: var(--cd-ink);
 }
 
 .cd-button--ghost {
-  border-color: #c9a27f;
+  border-color: var(--cd-line-strong);
   background: transparent;
-  color: #6f3412;
+  color: var(--cd-ink);
 }
 
 .cd-button--ghost:hover {
-  background: rgba(156, 74, 28, 0.08);
+  background: var(--cd-tint);
 }
 
 .cd-button--ghost[aria-pressed='true'] {
-  border-color: var(--cd-warm);
-  background: rgba(156, 74, 28, 0.1);
+  border-color: var(--cd-panel);
+  background: var(--cd-tint);
 }
 
 /* Daily expression + week --------------------------------------------------- */
 
-.cd-duo {
+.cd-home-practice {
   display: grid;
-  gap: 18px;
-  margin-top: 32px;
+  gap: 28px;
+  margin: 32px 0;
 }
-
-@container cd-view (min-width: 820px) {
-  .cd-duo {
-    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
-  }
-
-  .cd-duo--single {
-    grid-template-columns: minmax(0, 480px);
+.cd-home-practice > * {
+  min-width: 0;
+}
+.cd-home-scenarios .cd-section-head {
+  align-items: flex-start;
+}
+.cd-home-scenarios .cd-section-head > div {
+  display: block;
+}
+.cd-home-scenarios .cd-section-head p {
+  margin-top: 4px;
+}
+@container cd-view (min-width: 850px) {
+  .cd-home-practice:has(.cd-daily):has(.cd-home-scenarios) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    align-items: start;
+    gap: 36px;
   }
 }
 
 .cd-daily {
   display: flex;
   flex-direction: column;
-  padding: 26px 28px 24px;
-  border: 1px solid var(--cd-warm-line);
-  border-radius: 22px;
-  background: var(--cd-warm-soft);
+  padding: 24px 28px 24px;
+  border: 1px solid var(--cd-line);
+  border-radius: 6px;
+  background: var(--cd-surface);
 }
 
 .cd-daily-label,
 .cd-week-label {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 13.5px;
   font-weight: 800;
   line-height: 1.4;
 }
 
 .cd-daily-label {
-  color: var(--cd-warm);
+  color: var(--cd-panel);
 }
 
 .cd-daily-text {
-  margin-top: 14px !important;
-  font-family: var(--cd-serif);
-  font-size: clamp(24px, 4.4cqw, 32px);
-  font-weight: 600;
+  margin-top: 20px !important;
+  font-family: var(--cd-display-en);
+  font-size: clamp(32px, 4.2cqw, 48px);
+  font-weight: 350;
   line-height: 1.25;
   letter-spacing: -0.01em;
   color: var(--cd-ink);
@@ -1277,16 +1041,16 @@ select {
 }
 
 .cd-daily-example {
-  margin-top: 18px;
+  margin-top: 16px;
   padding-left: 16px;
-  border-left: 3px solid #d9a877;
+  border-left: 3px solid var(--cd-line-strong);
   font-size: 15.5px;
   line-height: 1.55;
   color: var(--cd-ink);
 }
 
 .cd-daily-translation {
-  margin-top: 3px !important;
+  margin-top: 4px !important;
   font-size: 14.5px;
   color: var(--cd-ink-2);
 }
@@ -1294,29 +1058,29 @@ select {
 .cd-daily-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 22px;
+  padding-top: 20px;
 }
 
 .cd-week {
   display: flex;
   flex-direction: column;
-  padding: 26px 24px 16px;
+  padding: 24px 24px 16px;
   border: 1px solid var(--cd-line);
-  border-radius: 22px;
+  border-radius: 6px;
   background: var(--cd-surface);
 }
 
 .cd-week-label {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .cd-week-count {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-top: 10px !important;
+  margin-top: 8px !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1338,14 +1102,14 @@ select {
   margin-top: 12px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e6e3da;
+  background: var(--cd-line);
 }
 
 .cd-week-bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--cd-teal-800), #17877f);
+  background: var(--cd-panel);
 }
 
 .cd-week-note {
@@ -1358,7 +1122,7 @@ select {
    bar do not, so the row appears here below 1180px. */
 .cd-week-days {
   display: none;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 @media (max-width: 1179px) {
@@ -1376,12 +1140,12 @@ select {
 .cd-week-link {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 48px;
-  margin: 0 -10px;
-  padding: 0 10px;
+  margin: 0 -8px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: transparent;
   color: var(--cd-ink);
   font-size: 14.5px;
@@ -1393,11 +1157,11 @@ select {
 }
 
 .cd-week-link:hover {
-  background: rgba(16, 32, 31, 0.05);
+  background: var(--cd-tint);
 }
 
 .cd-week-link > svg:first-child {
-  color: var(--cd-teal-600);
+  color: var(--cd-ink-2);
 }
 
 .cd-week-link > svg:last-child {
@@ -1418,7 +1182,7 @@ select {
 
 @container cd-view (max-width: 479px) {
   .cd-daily {
-    padding: 22px 20px 20px;
+    padding: 20px 20px 20px;
   }
 
   .cd-daily-actions .cd-button {
@@ -1426,7 +1190,7 @@ select {
   }
 
   .cd-week {
-    padding: 22px 20px 12px;
+    padding: 20px 20px 12px;
   }
 
   .cd-section-head p {
@@ -1445,10 +1209,10 @@ select {
 .cd-filter {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 40px;
   padding: 0 16px;
-  border: 1.5px solid #c4c0b4;
+  border: 1.5px solid var(--cd-line-strong);
   border-radius: 99px;
   background: var(--cd-surface);
   color: var(--cd-ink-2);
@@ -1461,18 +1225,18 @@ select {
 }
 
 .cd-filter:hover {
-  border-color: var(--cd-teal-600);
+  border-color: var(--cd-ink-2);
   color: var(--cd-ink);
 }
 
 .cd-filter[aria-pressed='true'] {
-  border-color: var(--cd-teal-800);
-  background: var(--cd-teal-800);
-  color: #fff;
+  border-color: var(--cd-panel);
+  background: var(--cd-panel);
+  color: var(--cd-surface);
 }
 
 .cd-filter[aria-pressed='true'] svg {
-  color: var(--cd-mint);
+  color: var(--cd-on-panel);
 }
 
 .cd-count {
@@ -1487,8 +1251,8 @@ select {
   justify-items: center;
   gap: 8px;
   padding: 56px 24px;
-  border: 1.5px dashed #bdb9ac;
-  border-radius: 22px;
+  border: 1.5px dashed var(--cd-line-strong);
+  border-radius: 6px;
   text-align: center;
 }
 
@@ -1497,10 +1261,10 @@ select {
   place-items: center;
   width: 56px;
   height: 56px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   border-radius: 50%;
-  background: var(--cd-mint-soft);
-  color: var(--cd-teal-800);
+  background: var(--cd-tint);
+  color: var(--cd-panel);
 }
 
 .cd-empty h2 {
@@ -1524,34 +1288,34 @@ select {
    ========================================================================== */
 
 dialog.settings-dialog {
-  width: min(520px, calc(100vw - 32px));
+  width: min(520px, calc(100% - 32px));
   max-height: calc(100vh - 32px);
   padding: 0;
-  overflow: auto;
+  overflow: hidden;
   border: 0;
-  border-radius: 22px;
+  border-radius: 6px;
   background: var(--cd-surface);
   color: var(--cd-ink);
-  box-shadow:
-    0 32px 80px -20px rgba(8, 38, 44, 0.55),
-    0 0 0 1px rgba(16, 32, 31, 0.08);
+  box-shadow: var(--cd-dialog-shadow);
+}
+
+dialog.settings-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 dialog.settings-dialog::backdrop {
-  background: rgba(8, 38, 44, 0.58);
+  background: var(--cd-backdrop);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
 .settings-dialog .settings-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 16px 14px 26px;
+  padding: 20px 16px 12px 24px;
   background: var(--cd-surface);
   border-bottom: 1px solid var(--cd-line);
 }
@@ -1572,27 +1336,28 @@ dialog.settings-dialog::backdrop {
   height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: transparent;
   color: var(--cd-ink-2);
   cursor: pointer;
 }
 
 .settings-dialog .icon-button:hover {
-  background: rgba(16, 32, 31, 0.07);
+  background: var(--cd-tint);
   color: var(--cd-ink);
 }
 
 .settings-dialog .settings-form {
+  overflow-y: auto;
   display: grid;
   gap: 8px;
   margin: 0;
-  padding: 18px 26px 26px;
+  padding: 16px 24px 24px;
 }
 
 .settings-dialog .field-label {
   display: block;
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 14.5px;
   font-weight: 700;
   color: var(--cd-ink);
@@ -1613,10 +1378,10 @@ dialog.settings-dialog::backdrop {
 .settings-dialog select {
   width: 100%;
   min-height: 46px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 1.5px solid var(--cd-line-strong);
-  border-radius: 12px;
-  background-color: #fff;
+  border-radius: 6px;
+  background-color: var(--cd-surface);
   color: var(--cd-ink);
   font-size: 15px;
 }
@@ -1632,16 +1397,16 @@ dialog.settings-dialog::backdrop {
 
 .settings-dialog input[type='password']:focus-visible,
 .settings-dialog select:focus-visible {
-  border-color: var(--cd-teal-600);
-  outline: 3px solid rgba(12, 95, 94, 0.35);
-  outline-offset: 0;
+  border-color: var(--cd-ink-2);
+  outline: 3px solid var(--cd-ink);
+  outline-offset: 2px;
 }
 
 .settings-dialog .setting-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .settings-dialog .setting-row > input,
@@ -1652,11 +1417,12 @@ dialog.settings-dialog::backdrop {
 
 .settings-dialog .setting-error {
   margin: 4px 0 0;
-  padding: 10px 14px;
-  border: 1px solid #e7b9b3;
-  border-radius: 12px;
-  background: #fdf0ee;
-  color: var(--cd-danger);
+  padding: 8px 12px;
+  border: 1px solid var(--cd-line);
+  border-left: 3px solid var(--cd-ink);
+  border-radius: 6px;
+  background: var(--cd-tint);
+  color: var(--cd-ink);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
@@ -1675,7 +1441,7 @@ dialog.settings-dialog::backdrop {
   min-height: 46px;
   padding: 0 20px;
   border: 1.5px solid transparent;
-  border-radius: 12px;
+  border-radius: 6px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -1685,12 +1451,12 @@ dialog.settings-dialog::backdrop {
 }
 
 .settings-dialog .setting-primary {
-  background: var(--cd-teal-800);
-  color: #fff;
+  background: var(--cd-panel);
+  color: var(--cd-surface);
 }
 
 .settings-dialog .setting-primary:hover {
-  background: var(--cd-teal-950);
+  background: var(--cd-ink);
 }
 
 .settings-dialog .setting-secondary {
@@ -1701,7 +1467,7 @@ dialog.settings-dialog::backdrop {
 
 .settings-dialog .setting-secondary:hover {
   border-color: var(--cd-ink-2);
-  background: rgba(16, 32, 31, 0.05);
+  background: var(--cd-tint);
 }
 
 .settings-dialog .setting-primary:disabled,
@@ -1712,7 +1478,7 @@ dialog.settings-dialog::backdrop {
 
 .settings-dialog .settings-form > .setting-primary,
 .settings-dialog .settings-form > .setting-secondary {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 @media (max-width: 479px) {
@@ -1721,7 +1487,7 @@ dialog.settings-dialog::backdrop {
   }
 
   .settings-dialog .settings-form {
-    padding: 16px 20px 22px;
+    padding: 16px 20px 20px;
   }
 
   .settings-dialog .setting-row > .setting-primary,
@@ -1739,16 +1505,16 @@ dialog.settings-dialog::backdrop {
   left: 50%;
   bottom: 28px;
   z-index: 60;
-  max-width: min(440px, calc(100vw - 32px));
+  max-width: min(440px, calc(100% - 32px));
   padding: 12px 20px;
-  border-radius: 14px;
-  background: var(--cd-teal-950);
-  color: #fff;
+  border-radius: 6px;
+  background: var(--cd-ink);
+  color: var(--cd-surface);
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.5;
   text-align: center;
-  box-shadow: 0 16px 40px -12px rgba(8, 38, 44, 0.6);
+  box-shadow: var(--cd-dialog-shadow);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
