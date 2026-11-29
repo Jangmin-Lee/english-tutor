@@ -34,6 +34,7 @@ npm test
 | `npm run test:interview`    | 이력서·채용공고를 바탕으로 한 모의면접                                                                       |
 | `npm run test:experience`   | MBA·PM·FDE 독립 작문, 피드백, 다음 날짜 조건 변경, 앱에서 초안과 결과 다시 열기                              |
 | `npm run test:daily-review` | 일일 확인·예약 설정·결과 열기·수업 품질 검토와 복원                                                          |
+| `npm run test:streak`       | 여러 날 연습 후 축하, 하루 한 번 집계, 기존 기록 복원, 작은 창 표시                                          |
 | `npm run test:adaptive`     | 두 번의 Electron 실행에 걸친 자유대화 기억 복원·정리, 제작 예산 중지·재개, 생성한 수업에서 새 학습 근거 수집 |
 | `npm run test:meeting`      | 회의 Speaking·Writing 연습과 채점 리뷰                                                                       |
 

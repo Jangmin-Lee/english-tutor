@@ -276,14 +276,11 @@ export function mountRephrasing(
         break;
       case 'advance':
         if (!progress.revealed) return;
-        progress.revealed = false;
         if (progress.index + 1 < current.variants.length) {
           progress.index++;
           focus = '.rp-stage-title';
         } else {
-          progress.stage = 'done';
-          if (!state.completed.includes(current.id)) state.completed.push(current.id);
-          onComplete({
+          const saved = onComplete({
             id: progress.attemptId || crypto.randomUUID(),
             date: new Date().toISOString(),
             title: current.title,
@@ -297,7 +294,11 @@ export function mountRephrasing(
               })),
             },
           });
+          if (saved === false) return;
+          progress.stage = 'done';
+          if (!state.completed.includes(current.id)) state.completed.push(current.id);
         }
+        progress.revealed = false;
         break;
       default:
         return;

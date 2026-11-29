@@ -1,11 +1,18 @@
 import { createDailyReview } from './daily-review.js';
 import { icon } from './icons.js';
 import { mountRephrasing } from './rephrase.js';
-import { getExperienceHomeStatus, mountExperience } from './experience.js';
+import {
+  getExperienceHomeStatus,
+  getExperiencePracticeDays,
+  mountExperience,
+} from './experience.js';
+import { getInterviewPracticeDays, mountInterview } from './interview.js';
 import { followingMidnight } from './experience-data.js';
 import { scenarios, expressions, freeConversation } from './scenarios.js';
 import { meetingBriefs } from './meeting-data.js';
-import { shellView, railWeekView, heading, homeView, exploreView } from './design.js';
+import { shellView, railWeekView, weekBlock, heading, homeView, exploreView } from './design.js';
+import { isPracticeDay, practiceDay, streakSummary } from './streak.js';
+import { celebrationView, streakCard } from './streak-view.js';
 import { mountPractice } from './practice.js';
 import { createVoicePlayer, narratorLabel, voiceId } from './voice.js';
 import { showNotebook, showHistory, showSavedMeetingReview } from './review.js';
@@ -18,6 +25,7 @@ import { showPhraseLibrary } from './phrase-view.js';
 const app = document.querySelector('#app');
 const modalLayer = document.querySelector('#modal-layer');
 const toastElement = document.querySelector('#toast');
+const celebration = document.querySelector('#streak-celebration');
 const storageKey = 'cadence:studio:v1';
 const todayFormat = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric',
@@ -35,7 +43,9 @@ const dailyPhrases = [...phraseCatalog.search(), ...expressions];
 let practiceCleanup;
 let interviewCleanup;
 let experienceCleanup;
-let homeStatusTimer;
+let calendarTimer;
+let displayedDay = practiceDay();
+let celebrationTimer;
 let workplaceCleanup;
 let rephraseCleanup;
 let toastTimeout;
@@ -76,6 +86,7 @@ function loadState() {
           item => typeof item?.id === 'string' && Number.isFinite(Date.parse(item.date)),
         )
       : [],
+    practiceDays: Array.isArray(data.practiceDays) ? data.practiceDays : null,
     goal: Number.isInteger(data.goal) && data.goal >= 1 && data.goal <= 7 ? data.goal : 3,
     autoSpeak: data.autoSpeak !== false,
     meetingMode: data.meetingMode === 'writing' ? 'writing' : 'speaking',
@@ -100,37 +111,67 @@ function persist() {
   }
 }
 
-// A day counts once, however many conversations or workplace tasks were finished on it.
-function weekProgress(workplaceRecords = []) {
-  const now = new Date();
+// Import older timestamps once, then keep the calendar date earned on that device.
+// Newer source records also carry their day in case a separate calendar write failed.
+function restorePracticeDays() {
+  const previous = state.practiceDays;
+  const dates = new Set((previous || []).filter(isPracticeDay));
+  const today = practiceDay();
+  for (const record of [...state.sessions, ...getWorkplaceJourneyState().records]) {
+    const source = record.practiceDay || (!previous && record.date);
+    const day = source && practiceDay(source);
+    if (day && day <= today) dates.add(day);
+  }
+  for (const day of [...getExperiencePracticeDays(), ...getInterviewPracticeDays()]) {
+    if (day && day <= today) dates.add(day);
+  }
+  state.practiceDays = [...dates];
+  if (
+    state.practiceDays.length !== (previous?.length || 0) ||
+    previous?.some((day, i) => state.practiceDays[i] !== day)
+  )
+    persist();
+}
+
+function weekProgress(now = new Date()) {
   const monday = new Date(
     now.getFullYear(),
     now.getMonth(),
     now.getDate() - ((now.getDay() + 6) % 7),
   );
-  const practiced = new Set(state.sessions.map(s => new Date(s.date).toDateString()));
-  for (const record of workplaceRecords) practiced.add(new Date(record.date).toDateString());
+  const practiced = new Set(state.practiceDays);
+  const today = practiceDay(now);
   const weekDays = ['월', '화', '수', '목', '금', '토', '일'].map((label, index) => {
     const day = new Date(monday);
     day.setDate(monday.getDate() + index);
+    const date = practiceDay(day);
     return {
       label,
-      active: practiced.has(day.toDateString()),
-      today: day.toDateString() === now.toDateString(),
+      active: date <= today && practiced.has(date),
+      today: date === today,
     };
   });
   return { weekDays, weekCount: weekDays.filter(day => day.active).length };
 }
 
-// Saved workplace records changed while the hub is open: only the sidebar week is redrawn,
-// so the review or list on screen keeps its place and focus.
-function refreshWeekRail() {
+function refreshPracticeProgress(now = new Date()) {
+  const progress = { goal: state.goal, ...weekProgress(now) };
   const rail = app.querySelector('.cd-rail-week');
-  if (rail)
-    rail.outerHTML = railWeekView({
-      goal: state.goal,
-      ...weekProgress(getWorkplaceJourneyState().records),
+  if (rail) rail.outerHTML = railWeekView(progress);
+  const card = app.querySelector('[data-streak-card]');
+  if (card) card.outerHTML = streakCard(streakSummary(state.practiceDays, now));
+  const week = app.querySelector('.cd-week');
+  if (week) {
+    const focusedNav = week.contains(document.activeElement) && document.activeElement.dataset.nav;
+    week.outerHTML = weekBlock({
+      ...progress,
+      saved: state.saved,
+      sessions: state.sessions,
+      workplaceCount: getWorkplaceJourneyState().records.length,
     });
+    if (focusedNav)
+      app.querySelector(`.cd-week [data-nav="${focusedNav}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 function dailyExpression() {
@@ -173,10 +214,32 @@ function speak(text) {
   voicePlayer.play(text, state.narrator, { onError: toast });
 }
 
+function savePracticeDay(day, record) {
+  if (record && state.sessions.some(s => s.id === record.id)) return true;
+  const today = practiceDay();
+  const earned = isPracticeDay(day) && day <= today && !state.practiceDays.includes(day);
+  if (!earned && !record) return true;
+  if (earned) state.practiceDays.push(day);
+  if (record) state.sessions.unshift({ ...record, practiceDay: day });
+  if (!persist()) {
+    if (earned) state.practiceDays.pop();
+    if (record) state.sessions.shift();
+    return false;
+  }
+  refreshPracticeProgress();
+  if (earned && day === today) {
+    celebration.hidden = false;
+    celebration.innerHTML = celebrationView(streakSummary(state.practiceDays, today));
+    clearTimeout(celebrationTimer);
+    celebrationTimer = setTimeout(() => {
+      celebration.hidden = true;
+    }, 6000);
+  }
+  return true;
+}
+
 function writeSession(record) {
-  if (state.sessions.some(s => s.id === record.id)) return;
-  state.sessions.unshift(record);
-  persist();
+  return savePracticeDay(practiceDay(record.date), record);
 }
 
 // Older profiles had no per-turn IDs. The session ID and stable history position
@@ -218,14 +281,26 @@ function revealCurrentTab() {
 }
 
 function refreshExperienceHomeLink() {
-  clearTimeout(homeStatusTimer);
   const label = app.querySelector('[data-experience-status]');
   if (!label) return;
   label.textContent = getExperienceHomeStatus() || '경험 입력하기';
-  const now = new Date();
-  homeStatusTimer = setTimeout(refreshExperienceHomeLink, followingMidnight(now) - now + 50);
 }
-window.addEventListener('focus', refreshExperienceHomeLink);
+
+function refreshCalendar() {
+  clearTimeout(calendarTimer);
+  const now = new Date();
+  const day = practiceDay(now);
+  if (day !== displayedDay) {
+    displayedDay = day;
+    refreshPracticeProgress(now);
+    const label = app.querySelector('[data-calendar-date]');
+    if (label) label.textContent = todayFormat.format(now);
+    refreshExperienceHomeLink();
+  }
+  calendarTimer = setTimeout(refreshCalendar, followingMidnight(now) - now + 50);
+}
+window.addEventListener('focus', refreshCalendar);
+document.addEventListener('visibilitychange', refreshCalendar);
 window.addEventListener('cadence:experience-feedback', refreshExperienceHomeLink);
 
 async function retrySession(id, mode) {
@@ -234,7 +309,6 @@ async function retrySession(id, mode) {
 }
 
 function render(next = page, scenarioId, requestedMode, fromExperienceHome = false) {
-  clearTimeout(homeStatusTimer);
   setMeetingMode(requestedMode);
   const availableLessons = learning.adaptive.lessons.filter(
     lesson => lesson.quality?.status !== 'needs-review',
@@ -277,7 +351,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     page,
     dateLabel: todayFormat.format(new Date()),
     goal: state.goal,
-    ...weekProgress(workplace.records),
+    ...weekProgress(),
   };
   app.innerHTML = shellView({ ...context, scenarioId });
   revealCurrentTab();
@@ -294,6 +368,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     )[0];
     main.innerHTML = homeView({
       ...context,
+      streak: streakSummary(state.practiceDays),
       suggestion: chooseJourney({ drafts: workplace.drafts, records: workplace.records }),
       featured,
       scenarios,
@@ -309,14 +384,12 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
       api: window.cadence,
       notify: toast,
       fromHome: fromExperienceHome,
+      onPracticeDay: savePracticeDay,
     });
   } else if (page === 'rephrase') {
     rephraseCleanup = mountRephrasing(main, {
       initialId: scenarioId,
-      onComplete: record => {
-        writeSession(record);
-        refreshWeekRail();
-      },
+      onComplete: writeSession,
       speak,
       stopSpeech: () => voicePlayer.stop(),
       setCapturing: active => voicePlayer.setCaptureActive(active),
@@ -327,20 +400,13 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
   } else if (page === 'learning') {
     learning.mount(main);
   } else if (page === 'interview') {
-    import('./interview.js')
-      .then(({ mountInterview }) => {
-        if (main.isConnected)
-          interviewCleanup = mountInterview(main, {
-            api: window.cadence,
-            speak,
-            stopSpeech: () => voicePlayer.stop(),
-            setCapturing: active => voicePlayer.setCaptureActive(active),
-          });
-      })
-      .catch(() => {
-        if (main.isConnected)
-          main.textContent = '모의면접을 열지 못했어요. 모의면접 메뉴를 다시 선택해 주세요.';
-      });
+    interviewCleanup = mountInterview(main, {
+      api: window.cadence,
+      onPracticeDay: savePracticeDay,
+      speak,
+      stopSpeech: () => voicePlayer.stop(),
+      setCapturing: active => voicePlayer.setCaptureActive(active),
+    });
   } else if (page === 'workplace') {
     workplaceCleanup = mountWorkplace(main, {
       saved: state.saved,
@@ -350,7 +416,9 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
       stopSpeech: () => voicePlayer.stop(),
       initialActivityId: scenarioId,
       initialRecordId: scenarioId?.startsWith('record:') ? scenarioId.slice(7) : undefined,
-      onRecordsChanged: refreshWeekRail,
+      onRecordsChanged: day => {
+        if (day) savePracticeDay(day);
+      },
     });
   } else if (page === 'saved-review') {
     savedReviewId = scenarioId || savedReviewId;
@@ -707,7 +775,8 @@ function openSettings() {
 }
 window.matchMedia('(max-width: 899px)').addEventListener('change', revealCurrentTab);
 window.addEventListener('beforeunload', () => {
-  clearTimeout(homeStatusTimer);
+  clearTimeout(calendarTimer);
+  clearTimeout(celebrationTimer);
   experienceCleanup?.();
   rephraseCleanup?.();
   interviewCleanup?.();
@@ -715,6 +784,8 @@ window.addEventListener('beforeunload', () => {
   workplaceCleanup?.();
   voicePlayer.stop();
 });
+restorePracticeDays();
 render();
+refreshCalendar();
 learning.start();
 dailyReview.start();

@@ -1,3 +1,5 @@
+import { isPracticeDay, practiceDay } from './streak.js';
+
 export const EXPERIENCE_LIMIT = 4000;
 export const ANSWER_LIMIT = 6000;
 
@@ -76,6 +78,7 @@ function restoreAnswer(record) {
     return null;
   return {
     answer: record.answer,
+    ...(isPracticeDay(record.practiceDay) ? { practiceDay: record.practiceDay } : {}),
     ...(typeof record.noticeId === 'string' ? { noticeId: record.noticeId } : {}),
     feedback: {
       mode: record.feedback.mode,
@@ -97,20 +100,22 @@ export function restoreExperience(value) {
     const round = state.rounds[id];
     round.draft = bounded(raw?.draft, ANSWER_LIMIT);
     const first = restoreAnswer(raw?.first);
-    if (!first || !/^\d{4}-\d{2}-\d{2}$/.test(raw.first.dueDay)) continue;
-    round.first = { ...first, dueDay: raw.first.dueDay };
+    if (!first) continue;
+    const dueDay = raw.first.dueDay;
+    if (!isPracticeDay(dueDay)) continue;
+    // Old first answers stored only the following calendar day. A transfer
+    // could happen any time after that, so only its own timestamp gives credit.
+    if (!first.practiceDay) {
+      const prior = new Date(dueDay);
+      prior.setUTCDate(prior.getUTCDate() - 1);
+      const inferredDay = prior.toISOString().slice(0, 10);
+      if (isPracticeDay(inferredDay)) first.practiceDay = inferredDay;
+    }
+    round.first = { ...first, dueDay };
     round.second = restoreAnswer(raw.second);
     round.retryStarted = raw.retryStarted === true || Boolean(round.second);
   }
   return state;
-}
-
-function localDay(date) {
-  return [
-    String(date.getFullYear()).padStart(4, '0'),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-');
 }
 
 export function followingMidnight(date = new Date()) {
@@ -118,7 +123,7 @@ export function followingMidnight(date = new Date()) {
 }
 
 export function isDue(round, now = new Date()) {
-  return Boolean(round.first && !round.second && localDay(now) >= round.first.dueDay);
+  return Boolean(round.first && !round.second && practiceDay(now) >= round.first.dueDay);
 }
 
 export function homeTrack(state, now = new Date()) {
@@ -136,8 +141,8 @@ export function stageFor(state, id = state.track, now = new Date()) {
 }
 
 export function recordFeedback(round, answer, feedback, now = new Date()) {
-  const record = { answer, feedback };
-  if (!round.first) round.first = { ...record, dueDay: localDay(followingMidnight(now)) };
+  const record = { answer, feedback, practiceDay: practiceDay(now) };
+  if (!round.first) round.first = { ...record, dueDay: practiceDay(followingMidnight(now)) };
   else if (round.retryStarted && isDue(round, now)) round.second = record;
   else return false;
   round.draft = '';

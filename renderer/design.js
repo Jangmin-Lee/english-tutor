@@ -1,5 +1,6 @@
 import { icon } from './icons.js';
 import { homeJourney } from './journey.js';
+import { streakCard } from './streak-view.js';
 
 /* ---------- helpers ---------- */
 
@@ -160,7 +161,7 @@ export function shellView({ page, scenarioId, dateLabel, goal, weekDays, weekCou
     <div class="cd-stage-inner">
       ${
         dateLabel
-          ? `<div class="cd-date cd-review-bar"><span class="cd-date-label">${icon('calendar-days', 15)}${esc(dateLabel)}</span>
+          ? `<div class="cd-date cd-review-bar"><span class="cd-date-label">${icon('calendar-days', 15)}<span data-calendar-date>${esc(dateLabel)}</span></span>
           <button type="button" class="cd-review-link" data-action="daily-review">${icon('bell', 17)}오늘 확인<span data-unread></span></button></div>`
           : ''
       }
@@ -260,7 +261,7 @@ function dailyBlock(phrase, saved) {
 </section>`;
 }
 
-function weekBlock({ weekDays, weekCount, goal, saved, sessions, workplaceCount }) {
+export function weekBlock({ weekDays, weekCount, goal, saved, sessions, workplaceCount }) {
   const goalDays = Math.min(7, Math.max(1, Math.round(num(goal, 1))));
   const count = Math.max(0, Math.round(num(weekCount)));
   const percent = Math.min(100, Math.round((count / goalDays) * 100));
@@ -303,6 +304,7 @@ export function homeView({
   weekDays,
   weekCount,
   goal,
+  streak,
 } = {}) {
   const firstThree = list(scenarios).slice(0, 3);
   const daily = dailyBlock(phrase, saved);
@@ -310,6 +312,7 @@ export function homeView({
   return `
 <div class="cd-view cd-home">
   ${homeJourney({ suggestion, featured })}
+  ${streakCard(streak)}
 
   <section class="cd-section" aria-labelledby="cd-experience-title">
     <div class="cd-section-head">

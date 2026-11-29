@@ -862,12 +862,11 @@ export function mountPractice(container, scenario, options = {}) {
   }
   function persist() {
     if (brief || persisted || (!turnCount() && !shadowCount)) return;
-    persisted = true;
-    options.onComplete?.({
+    const saved = options.onComplete?.({
       id: sessionId,
       scenarioId: scenario.id,
       title: scenario.title,
-      date: new Date().toISOString(),
+      date: new Date(endedAt || Date.now()).toISOString(),
       durationSec: Math.max(1, Math.round(((endedAt || Date.now()) - started) / 1000)),
       turns: turnCount(),
       shadowCount,
@@ -885,6 +884,7 @@ export function mountPractice(container, scenario, options = {}) {
           }
         : {}),
     });
+    persisted = saved !== false;
   }
   function stopCapture() {
     if (mic) {

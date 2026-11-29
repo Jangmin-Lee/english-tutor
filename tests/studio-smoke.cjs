@@ -276,6 +276,8 @@ function finish(error) {
 }
 process.on('exit', () => fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 }));
 app.once('browser-window-created', (_, win) => {
+  // Keep the visible recorder clock running if another window covers the test.
+  win.webContents.setBackgroundThrottling(false);
   win.webContents.once('did-finish-load', () => verify(win).then(() => finish(), finish));
 });
 require('../electron/main.cjs');
