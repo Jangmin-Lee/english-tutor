@@ -209,9 +209,11 @@ function dailyBlock(phrase, saved) {
 <section class="cd-daily" aria-labelledby="cd-daily-title">
   <div class="cd-daily-head">
     <h2 id="cd-daily-title" class="cd-daily-label">${icon('quote', 15)}오늘의 표현</h2>
+    <button type="button" class="cd-link" data-nav="phrase-library">업무 표현 사전 ${icon('arrow-right', 15)}</button>
   </div>
   <p class="cd-daily-text" lang="en">${esc(phrase.text)}</p>
   ${phrase.meaning ? `<p class="cd-daily-meaning">${esc(phrase.meaning)}</p>` : ''}
+  ${phrase.context ? `<p class="cd-daily-example">${esc(phrase.context)}</p>` : ''}
   ${
     phrase.example
       ? `<div class="cd-daily-example">

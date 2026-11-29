@@ -32,12 +32,12 @@ function emptyView(root, glyph, title, description, onExplore) {
   root.innerHTML = `<section class="review-empty">
     <span class="review-empty-art" aria-hidden="true">${icon(glyph, 32)}</span>
     <h2>${title}</h2><p>${description}</p>
-    <button type="button" class="review-primary">시나리오 둘러보기 ${icon('arrow-right', 16)}</button>
+    ${onExplore ? `<button type="button" class="review-primary">시나리오 둘러보기 ${icon('arrow-right', 16)}</button>` : ''}
   </section>`;
-  root.querySelector('button').onclick = () => onExplore();
+  if (onExplore) root.querySelector('button').onclick = onExplore;
 }
 
-export function showNotebook(container, { saved, onRemove, onSpeak, onExplore }) {
+export function showNotebook(container, { saved, onRemove, onSpeak }) {
   const root = makeView(container);
   const cards = [...saved].filter(phrase => phrase?.text);
   let index = 0;
@@ -49,8 +49,7 @@ export function showNotebook(container, { saved, onRemove, onSpeak, onExplore })
         root,
         'bookmark',
         '아직 저장한 표현이 없어요',
-        '연습 중 마음에 드는 표현의 북마크를 누르면 여기에서 다시 연습할 수 있어요.',
-        onExplore,
+        '업무 표현 사전이나 대화 연습에서 표현을 저장하면 이곳에서 복습할 수 있어요.',
       );
       return;
     }
@@ -62,6 +61,7 @@ export function showNotebook(container, { saved, onRemove, onSpeak, onExplore })
         <div class="review-flash-phrase"><h2 lang="en">${escapeText(current.text)}</h2>
           ${circleButton('speak', 'volume-2', '영어 표현 듣기', index)}</div>
         ${revealed ? `<p class="review-meaning">${escapeText(current.meaning)}</p>` : ''}
+        ${revealed && current.context ? `<p class="review-translation">${escapeText(current.context)}</p>` : ''}
         ${
           current.example
             ? `<div class="review-example"><p lang="en">${escapeText(current.example)}</p>
@@ -75,7 +75,8 @@ export function showNotebook(container, { saved, onRemove, onSpeak, onExplore })
           ${circleButton('next', 'chevron-right', '다음 표현', null, cards.length === 1)}</div>
       </footer>
     </section>
-    <section class="review-list-section"><h2>저장한 표현 <span class="review-count">${cards.length}</span></h2>
+    <section class="review-list-section"><div class="review-list-head"><h2>저장한 표현 <span class="review-count">${cards.length}</span></h2>
+      <button type="button" class="cd-link" data-nav="workplace" data-journey-id="spaced">간격 복습하기 ${icon('arrow-right', 15)}</button></div>
       <ul class="review-list">${cards
         .map(
           (card, i) => `<li class="review-expression-row">
@@ -100,11 +101,11 @@ export function showNotebook(container, { saved, onRemove, onSpeak, onExplore })
       return;
     }
     if (action === 'remove') {
-      const [removed] = cards.splice(selected, 1);
+      if (onRemove(cards[selected].text) === false) return;
+      cards.splice(selected, 1);
       if (selected < index || index >= cards.length) index = Math.max(0, index - 1);
       revealed = false;
       render();
-      onRemove(removed.text);
       return;
     }
     if (action === 'flip') {

@@ -285,6 +285,77 @@ async function saveNotebookExpression(ui) {
   return phrase;
 }
 
+// Save through the finder, then restart Electron with the same isolated profile
+// and retrieve that sentence through the standard notebook and recall entry.
+const libraryPhrase = 'We can do the status updates in writing.';
+const libraryMeaning = '진행 상황은 서면으로 공유해도 됩니다.';
+async function checkLibrary(web, ui, captures) {
+  await ui.click('[data-nav=phrase-library]');
+  const size = await ui.count('[data-lib-row]');
+  assert.ok(size > 1 && size <= 30, 'Paginate the catalog');
+  const first = await ui.text('[data-lib-row]');
+  await ui.click('[data-lib-next]');
+  assert.equal(await ui.run('document.activeElement.getAttribute("role")'), 'status');
+  assert.notEqual(await ui.text('[data-lib-row]'), first);
+  await ui.click('[data-lib-prev]');
+  assert.equal(await ui.text('[data-lib-row]'), first);
+  await ui.input('[data-lib-category]', '회의');
+  const topic = await ui.run(
+    `Array.from(document.querySelector('[data-lib-topic]').options).find(o=>o.value)?.value`,
+  );
+  assert.ok(topic);
+  await ui.input('[data-lib-topic]', topic);
+  await responsive(web, ui, 'phrase-library', captures);
+  await ui.input('[data-lib-query]', 'qzxwithoutmatches');
+  assert.equal(await ui.count('[data-lib-row]'), 0);
+  await ui.click('[data-lib-reset]');
+  assert.ok(await ui.count('[data-lib-row]'));
+  await ui.input('[data-lib-query]', libraryMeaning);
+  assert.ok((await ui.text('[data-lib-row]')).includes(libraryPhrase));
+  await ui.input('[data-lib-query]', libraryPhrase.toUpperCase());
+  await ui.click('[data-lib-save]');
+  await ui.until(
+    `document.querySelector('[data-lib-save]')?.getAttribute('aria-pressed') === 'true'`,
+    'Save status',
+  );
+  await ui.run(`(() => {
+    const speak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = utterance => {
+      window.libraryNarration = utterance.text;
+      speak(utterance);
+    };
+  })()`);
+  await ui.click('[data-lib-speak]');
+  await ui.until(
+    'window.libraryNarration === ' +
+      JSON.stringify(libraryPhrase) +
+      ' || document.querySelector("#toast").textContent.includes("영어 목소리가 없어요")',
+    'Play the selected phrase or explain how to add a local narrator',
+  );
+  await ui.click('[data-nav=notebook]');
+  assert.equal(await ui.text('.review-flash-phrase h2'), libraryPhrase);
+  await ui.click('[data-nav=phrase-library]');
+  assert.equal(await ui.run(ui.query('[data-lib-query]') + '.value'), libraryPhrase.toUpperCase());
+}
+
+async function reopenLibrary(ui) {
+  await ui.click('[data-nav=notebook]');
+  assert.equal(await ui.text('.review-flash-phrase h2'), libraryPhrase);
+  await ui.click('[data-action=flip]');
+  assert.equal(await ui.text('.review-meaning'), libraryMeaning);
+  await ui.click('[data-journey-id=spaced]');
+  assert.ok((await ui.text('[data-wl-root]')).includes(libraryMeaning));
+  await ui.input('[name=attempt]', libraryPhrase);
+  await ui.click('[data-wl-action=check]');
+  assert.equal(await ui.text('[data-wl-reference]'), libraryPhrase);
+  await ui.click('[data-nav=notebook]');
+  await ui.click('[data-nav=phrase-library]');
+  await ui.input('[data-lib-query]', libraryPhrase);
+  await ui.click('[data-lib-save]');
+  await ui.click('[data-nav=notebook]');
+  assert.equal(await ui.count('.review-expression-row'), 0);
+}
+
 async function assertReleased(ui) {
   await ui.until(
     'workplaceMediaTest.streams.every(stream=>stream.getTracks().every(track=>track.readyState==="ended"))',
@@ -984,6 +1055,10 @@ async function main() {
     const damaged = path.join(root, 'damaged-profile');
     fs.mkdirSync(damaged);
     await child('damaged', damaged, '');
+    const library = path.join(root, 'library-profile');
+    fs.mkdirSync(library);
+    await child('library', library, captures);
+    await child('library-reopen', library, '');
     console.log('Passed workplace training and cross-launch progress verification.');
     if (captures) console.log('Workplace screenshots: ' + captures);
   } finally {
@@ -1015,6 +1090,8 @@ async function runStage(which, profile, captures) {
   if (which === 'practice') await practice(web, ui, captures);
   else if (which === 'reopen') await reopen(web, ui, captures);
   else if (which === 'damaged') await checkBrokenStorage(web, ui);
+  else if (which === 'library') await checkLibrary(web, ui, captures);
+  else if (which === 'library-reopen') await reopenLibrary(ui);
   else throw Error('Unknown verification stage');
   assert.equal(unexpectedRequest, false, 'Training without a key should run offline');
 }
