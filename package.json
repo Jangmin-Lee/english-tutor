@@ -12,6 +12,7 @@
     "format:check": "node scripts/format.cjs --check",
     "test": "node --test tests/*.test.*",
     "test:studio": "node scripts/check-electron-gui.cjs && electron tests/studio-smoke.cjs",
+    "test:interview": "node scripts/check-electron-gui.cjs && electron tests/interview-studio.cjs",
     "test:adaptive": "node scripts/check-electron-gui.cjs && electron tests/adaptive-studio.cjs",
     "test:meeting": "node scripts/check-electron-gui.cjs && electron tests/meeting-studio.cjs",
     "test:workplace": "node scripts/check-electron-gui.cjs && electron tests/workplace-studio.cjs",

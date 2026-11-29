@@ -105,14 +105,8 @@ function apiError(status) {
   return '요청을 처리할 수 없어요. 입력과 모델 설정을 확인한 뒤 다시 시도해 주세요.';
 }
 
-function createCoach({
-  getKey,
-  fetchImpl = fetch,
-  transcriptionModel = 'whisper-1',
-  chatModel = 'gpt-5.4-mini',
-  audioModel = 'gpt-audio-1.5',
-}) {
-  async function request(endpoint, body, json = false) {
+function createRequest(getKey, fetchImpl, tooLargeMessage) {
+  return async function request(endpoint, body, json = false) {
     const key = await getKey();
     if (!key) throw new Error('설정에서 OpenAI API 키를 연결해 주세요.');
     const headers = { Authorization: 'Bearer ' + key };
@@ -125,7 +119,10 @@ function createCoach({
         signal: AbortSignal.timeout(90_000),
         redirect: 'error',
       });
-      if (!response.ok) throw new ApiResponseError(apiError(response.status));
+      if (!response.ok)
+        throw new ApiResponseError(
+          response.status === 413 && tooLargeMessage ? tooLargeMessage : apiError(response.status),
+        );
       return await response.json();
     } catch (error) {
       if (error instanceof ApiResponseError) throw error;
@@ -134,7 +131,17 @@ function createCoach({
       }
       throw new Error('OpenAI에 연결할 수 없어요. 네트워크를 확인하고 다시 시도해 주세요.');
     }
-  }
+  };
+}
+
+function createCoach({
+  getKey,
+  fetchImpl = fetch,
+  transcriptionModel = 'whisper-1',
+  chatModel = 'gpt-5.4-mini',
+  audioModel = 'gpt-audio-1.5',
+}) {
+  const request = createRequest(getKey, fetchImpl);
 
   async function transcribe({ bytes, mimeType } = {}) {
     const mime = typeof mimeType === 'string' ? mimeType.split(';')[0].trim().toLowerCase() : '';
@@ -305,4 +312,4 @@ function createCoach({
 
 class ApiResponseError extends Error {}
 
-module.exports = { createCoach };
+module.exports = { createCoach, createRequest };
