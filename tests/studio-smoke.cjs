@@ -4,7 +4,7 @@ const acknowledgeToday = require('./acknowledge-today.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { app } = require('electron');
+const { app, shell } = require('electron');
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cadence-smoke-'));
 app.setPath('userData', profile);
@@ -17,6 +17,20 @@ app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND');
 process.env.OPENAI_API_KEY = 'sk-smoke-test-dummy';
 process.env.OPENAI_TRANSCRIPTION_MODEL = 'whisper-1';
+
+// The environment key takes precedence over any on-disk key. Only the learner's
+// ability to remove that inactive file is under test; no keychain access is needed.
+const storedKey = path.join(profile, 'openai-key.bin');
+fs.writeFileSync(storedKey, 'test fixture', { mode: 0o600 });
+const openedFolders = [];
+const openedLinks = [];
+shell.openExternal = async url => {
+  openedLinks.push(url);
+};
+shell.openPath = async value => {
+  openedFolders.push(value);
+  return '';
+};
 
 const fixture = {
   transcript: 'We finished the client proposal.',
@@ -165,6 +179,14 @@ async function exerciseStudio(step, fixture) {
 
   await until(() => $('[data-start="weekly-update"]'), 'Home scenario did not load');
   click('[data-action="settings"]');
+  await until(() => !$('[data-remove]').hidden, 'Inactive saved key cannot be removed');
+  if (!$('#api-key').disabled) throw Error('The environment key must retain precedence');
+  click('[data-remove]');
+  await until(() => $('[data-remove]').hidden, 'Saved key was not removed');
+  if (!(await window.cadence.getSettings()).hasKey) throw Error('Environment key was disconnected');
+  click('[data-local-data] summary');
+  click('[data-open-data]');
+  click('[data-open-privacy]');
   $('#voice').checked = false;
   $('dialog form').requestSubmit();
   await until(() => !$('dialog[open]'), 'Settings did not close');
@@ -201,6 +223,11 @@ async function verify(win) {
       true,
     );
   const opening = await drive('conversation');
+  assert.equal(fs.existsSync(storedKey), false, 'Settings deleted the inactive local key file');
+  assert.deepEqual(openedLinks, [
+    'https://github.com/Jangmin-Lee/english-tutor/blob/main/docs/privacy.md',
+  ]);
+  assert.deepEqual(openedFolders, [profile], 'Settings only opens the active app data directory');
   assert.equal(
     calls.transcriptions.length,
     2,

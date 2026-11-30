@@ -18,6 +18,8 @@ function subscribe(channel, callback) {
 
 contextBridge.exposeInMainWorld('cadence', {
   getSettings: () => invoke('getSettings'),
+  openPrivacyGuide: () => invoke('openPrivacyGuide'),
+  openDataFolder: () => invoke('openDataFolder'),
   openKeyPage: () => invoke('openKeyPage'),
   openRubricSource: mode => invoke('openRubricSource', mode),
   setKey: key => invoke('setKey', key),

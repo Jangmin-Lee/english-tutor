@@ -4,13 +4,15 @@
 
 ## Mac에 설치하기
 
-1. **[Mac용 ZIP 다운로드](https://github.com/Jangmin-Lee/english-tutor/releases/latest/download/Cadence-mac-arm64.zip)**
-2. ZIP을 더블 클릭해 압축을 풀고 `Cadence.app`을 **응용 프로그램** 폴더로 옮기세요. 업데이트할 때는 진행 중인 연습을 마치고 기존 앱을 ⌘Q로 종료한 뒤 교체하세요. 같은 Mac의 노트와 학습 기록은 유지됩니다.
-3. **응용 프로그램 → Cadence**를 여세요. 첫 연습은 API 키 없이 시작할 수 있습니다.
+**지원 기기**는 macOS 13 이상을 사용하는 Apple Silicon Mac입니다. 화면 왼쪽 위 ** → 이 Mac에 관하여**에서 칩과 macOS 버전을 확인하세요.
 
-처음 실행할 때 macOS가 Apple 공증을 받지 않은 앱이라는 경고를 표시할 수 있습니다. 다운로드한 파일의 SHA-256 확인 방법과 첫 실행 안내는 [최신 릴리스 노트](https://github.com/Jangmin-Lee/english-tutor/releases/latest)에 있습니다.
+1. [Cadence 릴리스 목록](https://github.com/Jangmin-Lee/english-tutor/releases)에서 **Developer ID 서명 및 Apple 공증**을 명시한 최신 정식 릴리스를 찾으세요. **Assets → `Cadence-mac-arm64.dmg`**를 내려받습니다. DMG가 보이지 않으면 공증된 설치 파일이 게시될 때까지 기다려 주세요. **1.9.0의 기존 ZIP은 Apple 공증을 받지 않았습니다.**
+2. DMG를 더블 클릭하고 **Cadence**를 같은 창의 **Applications(응용 프로그램)** 폴더로 끌어 놓으세요. 복사가 끝나면 Finder에서 설치 디스크를 추출하세요. 업데이트할 때는 진행 중인 연습을 저장하고 ⌘Q로 앱을 종료한 뒤 같은 절차에서 **대치**를 선택합니다. 학습 기록은 이 Mac의 별도 데이터 폴더에 보관됩니다.
+3. **응용 프로그램 → Cadence**를 여세요. macOS가 인터넷에서 받은 앱을 처음 열 것인지 묻고 파일명과 출처가 일치하면 **열기**를 누르세요. 홈에서 API 키 없이 첫 연습을 시작할 수 있습니다.
 
-**[사용 안내서](docs/guide/README.md)** · [소스에서 실행하는 방법과 개발 안내](docs/development/README.md)
+**개발자를 확인할 수 없거나 악성 소프트웨어를 검사할 수 없다는 경고, 손상 또는 악성코드 경고가 뜨면 설치를 중단하세요.** 내려받은 릴리스와 파일명을 다시 확인하고, 공식 DMG에서도 경고가 반복되면 버전과 경고 문구를 알려 주세요. [설치 문의](https://github.com/Jangmin-Lee/english-tutor/issues) · [Apple의 경고별 안내](https://support.apple.com/ko-kr/102445)
+
+[사용 안내서](docs/guide/README.md) · [개인정보와 앱 삭제](docs/privacy.md) · [보안 문제 비공개 신고](SECURITY.md) · [소스에서 실행](docs/development/README.md)
 
 <details>
 <summary>사용 언어와 빌드 상태</summary>

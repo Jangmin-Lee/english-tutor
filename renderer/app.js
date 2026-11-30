@@ -688,6 +688,12 @@ function openSettings() {
       <p class="field-hint" id="narrator-info" role="status"></p>
       <div class="setting-row"><label class="field-label" for="goal">주간 연습 목표</label>
       <select id="goal">${[1, 2, 3, 4, 5, 6, 7].map(day => `<option value="${day}" ${day === state.goal ? 'selected' : ''}>주 ${day}일</option>`).join('')}</select></div>
+      <details data-local-data>
+        <summary class="field-label">이 Mac의 학습 데이터</summary>
+        <p class="field-hint">연습 기록, 전사문, 피드백과 저장하기로 한 면접 자료는 이 Mac에 보관해요. 모든 로컬 기록과 저장한 키를 지우려면 아래에서 폴더를 열고 Cadence를 완전히 종료한 뒤 해당 폴더를 휴지통으로 옮기세요.</p>
+        <button type="button" class="setting-secondary" data-open-privacy>개인정보 처리 안내 ↗</button>
+        <button type="button" class="setting-secondary" data-open-data>학습 데이터 폴더 열기</button>
+      </details>
       <p class="setting-error" role="alert"></p>
       <button type="submit" class="setting-primary">설정 저장</button>
     </form>`;
@@ -747,7 +753,23 @@ function openSettings() {
     bridge.openKeyPage().catch(() => {
       error.textContent = '브라우저에서 platform.openai.com/api-keys를 열어 주세요.';
     });
-  const sync = source => {
+  const openData = dialog.querySelector('[data-open-data]');
+  dialog.querySelector('[data-local-data]').hidden = !bridge?.openDataFolder;
+  const openPrivacy = dialog.querySelector('[data-open-privacy]');
+  openPrivacy.hidden = !bridge?.openPrivacyGuide;
+  openPrivacy.onclick = () =>
+    bridge.openPrivacyGuide().catch(() => {
+      error.textContent = '개인정보 안내를 열 수 없어요. 인터넷 연결을 확인해 주세요.';
+    });
+  openData.onclick = async () => {
+    error.textContent = '';
+    try {
+      await bridge.openDataFolder();
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  };
+  const sync = ({ source, hasStoredKey = source === 'stored' }) => {
     status.textContent =
       source === 'environment'
         ? '환경 변수에 설정된 키를 사용하고 있어요.'
@@ -757,17 +779,17 @@ function openSettings() {
             ? '개인 키를 입력하면 Whisper 전사와 AI 대화를 사용할 수 있어요.'
             : 'API 키는 Cadence 데스크톱 앱에서 연결할 수 있어요.';
     keyInput.disabled = !bridge || source === 'environment';
-    removeBtn.hidden = source !== 'stored';
+    removeBtn.hidden = !hasStoredKey;
   };
   if (bridge)
     bridge
       .getSettings()
-      .then(result => sync(result.source))
+      .then(sync)
       .catch(err => {
         error.textContent = err.message;
-        sync('none');
+        sync({ source: 'none' });
       });
-  else sync('none');
+  else sync({ source: 'none' });
   dialog.querySelector('[data-close]').onclick = () => dialog.close();
   dialog.addEventListener('click', e => {
     if (e.target !== dialog) return;
@@ -784,7 +806,7 @@ function openSettings() {
     removeBtn.disabled = true;
     try {
       const settings = await bridge.setKey('');
-      sync(settings.source);
+      sync(settings);
       keyInput.value = '';
       window.dispatchEvent(new Event('cadence:settings-changed'));
       toast('이 기기에 저장한 키를 지웠어요.');
