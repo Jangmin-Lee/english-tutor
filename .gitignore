@@ -3,3 +3,9 @@ dist/
 .DS_Store
 .env
 .env.*
+
+# Apple distribution credentials belong in the release environment.
+*.p12
+*.p8
+*.pfx
+*.keychain-db

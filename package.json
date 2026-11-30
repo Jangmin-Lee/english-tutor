@@ -1,6 +1,6 @@
 {
   "name": "cadence-studio",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Cadence 영어 스피킹 스튜디오",
   "productName": "Cadence",
   "private": true,
@@ -23,11 +23,16 @@
     "test:workplace": "node scripts/check-electron-gui.cjs && electron tests/workplace-studio.cjs",
     "test:bundle": "node scripts/check-electron-gui.cjs && node scripts/smoke-mac.cjs",
     "package:mac": "node scripts/package-mac.cjs",
-    "archive:mac": "node scripts/archive-mac.cjs"
+    "archive:mac": "node scripts/archive-mac.cjs",
+    "release:mac": "node scripts/package-mac.cjs --release"
   },
   "devDependencies": {
+    "@electron/notarize": "2.5.0",
     "electron": "45.5.0",
     "electron-builder": "26.18.0",
     "prettier": "3.6.2"
+  },
+  "overrides": {
+    "minimatch@>=7 <11.0.1": "11.0.1"
   }
 }

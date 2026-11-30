@@ -107,12 +107,13 @@ function keyFile() {
 }
 
 function settings() {
+  const hasStoredKey = fs.existsSync(keyFile());
   const source = process.env.OPENAI_API_KEY?.trim()
     ? 'environment'
-    : fs.existsSync(keyFile())
+    : hasStoredKey
       ? 'stored'
       : 'none';
-  return { hasKey: source !== 'none', source };
+  return { hasKey: source !== 'none', source, hasStoredKey };
 }
 
 function requireKeychain() {
@@ -245,6 +246,12 @@ function configureBridge(launchInfo) {
   };
   for (const [name, action] of Object.entries({
     getSettings: settings,
+    openPrivacyGuide: () =>
+      shell.openExternal('https://github.com/Jangmin-Lee/english-tutor/blob/main/docs/privacy.md'),
+    async openDataFolder() {
+      if (await shell.openPath(directory))
+        throw new Error('학습 데이터 폴더를 열 수 없어요. Finder에서 다시 시도해 주세요.');
+    },
     setKey,
     openKeyPage,
     openRubricSource,
@@ -301,8 +308,8 @@ function openWindow() {
     if (event.isMainFrame && !event.isSameDocument) reviewListenerReady = false;
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  mainWindow.webContents.on('will-navigate', (event, url) => {
-    if (!isStudioDocument(url)) event.preventDefault();
+  mainWindow.webContents.on('will-frame-navigate', event => {
+    if (!event.isMainFrame || !isStudioDocument(event.url)) event.preventDefault();
   });
   mainWindow.on('closed', () => {
     mainWindow = null;
