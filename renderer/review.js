@@ -261,7 +261,8 @@ export function showHistory(
           const messages = Array.isArray(entry.history) ? entry.history : [];
           const hasDialogue = messages.some(message => message?.role === 'user');
           let activity = `대화 ${Number(entry.turns) || 0}회`;
-          if (entry.rephrasing) activity = '업무 바꿔 말하기';
+          if (entry.beginnerLesson === 'cafe-order-v1') activity = '홈 한 문장 연습';
+          else if (entry.rephrasing) activity = '업무 바꿔 말하기';
           else if (entry.meetingReview) activity = skillLabel(entry.meetingReview.mode);
           return `<li class="review-history-item">
           <button type="button" class="review-history-toggle" data-action="expand" data-index="${i}" aria-expanded="${active}" aria-controls="review-record-${i}">

@@ -1,7 +1,7 @@
 import { icon } from './icons.js';
 
 // One optional, in-memory take per prompt. Leaving the prompt releases the device and its audio.
-export function createRephraseRecorder({ stopSpeech, setCapturing }) {
+export function createRephraseRecorder({ stopSpeech, setCapturing, onTakeReady }) {
   const element = document.createElement('div');
   element.className = 'rp-mic-controls';
   element.innerHTML = `<button type="button" class="cd-button cd-button--line" data-rp-mic></button>
@@ -63,6 +63,7 @@ export function createRephraseRecorder({ stopSpeech, setCapturing }) {
     audio.src = url;
     audio.hidden = false;
     idle('내 녹음을 듣고 예문과 비교해 보세요. 이 표현을 떠나면 녹음은 지워져요.');
+    onTakeReady?.();
   }
 
   function stop() {

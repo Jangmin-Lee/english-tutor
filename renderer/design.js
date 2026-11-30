@@ -1,5 +1,4 @@
 import { icon } from './icons.js';
-import { homeJourney } from './journey.js';
 import { streakCard } from './streak-view.js';
 
 /* ---------- helpers ---------- */
@@ -194,7 +193,7 @@ export function heading(title, subtitle) {
 
 /* ---------- scenario card ---------- */
 
-function scenarioCard(scenario, bookmarks) {
+export function scenarioCard(scenario, bookmarks) {
   const s = scenario || {};
   const id = esc(s.id);
   const marked = list(bookmarks).includes(s.id);
@@ -231,7 +230,7 @@ function scenarioCard(scenario, bookmarks) {
 
 /* ---------- home ---------- */
 
-function dailyBlock(phrase, saved) {
+export function dailyBlock(phrase, saved) {
   if (!phrase || !phrase.text) return '';
   const isSaved = list(saved).some(item => item && item.text === phrase.text);
 
@@ -293,8 +292,6 @@ export function weekBlock({ weekDays, weekCount, goal, saved, sessions, workplac
 }
 
 export function homeView({
-  suggestion,
-  featured,
   scenarios,
   phrase,
   saved,
@@ -311,7 +308,8 @@ export function homeView({
 
   return `
 <div class="cd-view cd-home">
-  ${homeJourney({ suggestion, featured })}
+  <div data-beginner-home></div>
+  <div data-workplace-home></div>
   ${streakCard(streak)}
 
   <section class="cd-section" aria-labelledby="cd-experience-title">
