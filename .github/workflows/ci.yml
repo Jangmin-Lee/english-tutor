@@ -78,6 +78,9 @@ jobs:
       - name: Personal practice streak
         run: npm run test:streak
         timeout-minutes: 5
+      - name: Beginner home practice and next-day recall
+        run: npm run test:beginner
+        timeout-minutes: 5
       - name: Adaptive studio smoke
         run: npm run test:adaptive
         timeout-minutes: 10

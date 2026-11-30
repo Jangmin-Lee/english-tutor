@@ -1,4 +1,5 @@
 import { createDailyReview } from './daily-review.js';
+import { beginnerStage, mountBeginner } from './beginner.js';
 import { icon } from './icons.js';
 import { mountRephrasing } from './rephrase.js';
 import {
@@ -10,7 +11,16 @@ import { getInterviewPracticeDays, mountInterview } from './interview.js';
 import { followingMidnight } from './experience-data.js';
 import { scenarios, expressions, freeConversation } from './scenarios.js';
 import { meetingBriefs } from './meeting-data.js';
-import { shellView, railWeekView, weekBlock, heading, homeView, exploreView } from './design.js';
+import {
+  shellView,
+  railWeekView,
+  weekBlock,
+  heading,
+  homeView,
+  exploreView,
+  scenarioCard,
+  dailyBlock,
+} from './design.js';
 import { isPracticeDay, practiceDay, streakSummary } from './streak.js';
 import { celebrationView, streakCard } from './streak-view.js';
 import { mountPractice } from './practice.js';
@@ -18,7 +28,7 @@ import { createVoicePlayer, narratorLabel, voiceId } from './voice.js';
 import { showNotebook, showHistory, showSavedMeetingReview } from './review.js';
 import { createLearningController } from './learning-controller.js';
 import { mountWorkplace, getWorkplaceJourneyState } from './workplace.js';
-import { chooseJourney } from './journey.js';
+import { chooseJourney, homeJourney } from './journey.js';
 import { phraseCatalog } from './phrase-catalog.js';
 import { showPhraseLibrary } from './phrase-view.js';
 
@@ -41,6 +51,7 @@ let category = '전체';
 const phraseBrowseState = { query: '', category: '', topic: '', page: 0 };
 const dailyPhrases = [...phraseCatalog.search(), ...expressions];
 let practiceCleanup;
+let beginnerHome;
 let interviewCleanup;
 let experienceCleanup;
 let calendarTimer;
@@ -60,6 +71,7 @@ const dailyReview = createDailyReview(window.cadence, {
   notify: toast,
   canPrompt: () =>
     ['home', 'explore', 'learning', 'history', 'notebook', 'phrase-library'].includes(page) &&
+    !beginnerHome?.isBusy() &&
     !document.querySelector('dialog[open]') &&
     !document.activeElement?.matches('input, textarea, select'),
   navigate: render,
@@ -183,6 +195,15 @@ function dailyExpression() {
   return dailyPhrases[((offset % dailyPhrases.length) + dailyPhrases.length) % dailyPhrases.length];
 }
 
+function refreshDailyExpression() {
+  const block = app.querySelector('.cd-daily');
+  if (!block) return;
+  const focused = block.contains(document.activeElement) && document.activeElement.dataset.action;
+  block.outerHTML = dailyBlock(dailyExpression(), state.saved);
+  if (focused)
+    app.querySelector(`.cd-daily [data-action="${focused}"]`)?.focus({ preventScroll: true });
+}
+
 function saveExpression(item) {
   if (state.saved.some(p => p.text === item.text)) {
     toast('표현 노트에 저장되어 있어요.');
@@ -286,6 +307,41 @@ function refreshExperienceHomeLink() {
   label.textContent = getExperienceHomeStatus() || '경험 입력하기';
 }
 
+function mountHomePractice(main, workplace, featured) {
+  const entryStage = beginnerStage(state.sessions);
+  const isNew =
+    !state.sessions.length &&
+    !state.practiceDays.length &&
+    !workplace.records.length &&
+    !Object.keys(workplace.drafts).length &&
+    !getExperienceHomeStatus();
+  // Keep the acknowledgement in place when a learner finishes the recall they entered here.
+  const isPrimary = stage =>
+    stage === 'first' ? isNew : stage !== 'complete' || entryStage !== 'complete';
+  const card = main.querySelector('[data-beginner-home]');
+  const work = main.querySelector('[data-workplace-home]');
+  const suggestion = chooseJourney(workplace);
+  let wasPrimary;
+  return mountBeginner(card, {
+    sessions: state.sessions,
+    initialExpanded: isPrimary(entryStage),
+    isPrimary,
+    onStageChange(stage) {
+      const primary = isPrimary(stage);
+      if (primary === wasPrimary) return;
+      wasPrimary = primary;
+      // Move the workplace section so keyboard and reading order match the visible priority.
+      if (primary) card.after(work);
+      else card.before(work);
+      work.innerHTML = homeJourney({ suggestion, featured, secondary: primary });
+    },
+    speak,
+    stopSpeech: () => voicePlayer.stop(),
+    setCapturing: active => voicePlayer.setCaptureActive(active),
+    onComplete: writeSession,
+  });
+}
+
 function refreshCalendar() {
   clearTimeout(calendarTimer);
   const now = new Date();
@@ -296,6 +352,8 @@ function refreshCalendar() {
     const label = app.querySelector('[data-calendar-date]');
     if (label) label.textContent = todayFormat.format(now);
     refreshExperienceHomeLink();
+    refreshDailyExpression();
+    beginnerHome?.refresh();
   }
   calendarTimer = setTimeout(refreshCalendar, followingMidnight(now) - now + 50);
 }
@@ -332,6 +390,8 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     );
   if (next === 'practice' && (archived || allBriefs.some(brief => brief.id === scenarioId)))
     next = 'meeting';
+  beginnerHome?.dispose();
+  beginnerHome = undefined;
   rephraseCleanup?.();
   rephraseCleanup = undefined;
   learning.unmount();
@@ -369,8 +429,6 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
     main.innerHTML = homeView({
       ...context,
       streak: streakSummary(state.practiceDays),
-      suggestion: chooseJourney({ drafts: workplace.drafts, records: workplace.records }),
-      featured,
       scenarios,
       phrase: dailyExpression(),
       saved: state.saved,
@@ -378,6 +436,7 @@ function render(next = page, scenarioId, requestedMode, fromExperienceHome = fal
       sessions: state.sessions,
       workplaceCount: workplace.records.length,
     });
+    beginnerHome = mountHomePractice(main, workplace, featured);
     refreshExperienceHomeLink();
   } else if (page === 'experience') {
     experienceCleanup = mountExperience(main, {
@@ -541,7 +600,7 @@ app.addEventListener('click', event => {
     if (
       nav === page &&
       el.closest('nav') &&
-      (['free', 'meeting', 'rephrase', 'experience', 'learning'].includes(page) ||
+      (['home', 'free', 'meeting', 'rephrase', 'experience', 'learning'].includes(page) ||
         (page === 'interview' && interviewCleanup))
     )
       return;
@@ -560,12 +619,25 @@ app.addEventListener('click', event => {
   }
   if (bookmark || filter) {
     if (bookmark) {
-      const exists = state.bookmarks.includes(bookmark);
+      const previous = state.bookmarks;
+      const exists = previous.includes(bookmark);
       state.bookmarks = exists
         ? state.bookmarks.filter(id => id !== bookmark)
         : [...state.bookmarks, bookmark];
-      persist();
+      if (!persist()) {
+        state.bookmarks = previous;
+        return;
+      }
       toast(exists ? '저장한 시나리오에서 지웠어요.' : '시나리오를 저장했어요.');
+      if (page === 'home') {
+        const card = el.closest('.cd-card');
+        const scenario = scenarios.find(item => item.id === bookmark);
+        if (card && scenario) {
+          card.outerHTML = scenarioCard(scenario, state.bookmarks);
+          app.querySelector(`[data-bookmark="${scenario.id}"]`)?.focus({ preventScroll: true });
+        }
+        return;
+      }
     } else category = filter;
     const previousY = window.scrollY;
     render();
@@ -585,10 +657,8 @@ app.addEventListener('click', event => {
     const item = dailyExpression();
     if (state.saved.some(p => p.text === item.text)) removeExpression(item.text);
     else saveExpression(item);
-    const previousY = window.scrollY;
-    render();
-    window.scrollTo(0, previousY);
-    app.querySelector('[data-action="save-daily"]')?.focus({ preventScroll: true });
+    refreshDailyExpression();
+    refreshPracticeProgress();
   }
 });
 
@@ -736,7 +806,8 @@ function openSettings() {
       persist();
       window.dispatchEvent(new Event('cadence:settings-changed'));
       dialog.close();
-      if (
+      if (page === 'home') refreshPracticeProgress();
+      else if (
         ![
           'rephrase',
           'practice',
@@ -777,6 +848,7 @@ window.matchMedia('(max-width: 899px)').addEventListener('change', revealCurrent
 window.addEventListener('beforeunload', () => {
   clearTimeout(calendarTimer);
   clearTimeout(celebrationTimer);
+  beginnerHome?.dispose();
   experienceCleanup?.();
   rephraseCleanup?.();
   interviewCleanup?.();

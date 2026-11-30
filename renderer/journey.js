@@ -244,11 +244,11 @@ const MODES = [
 /**
  * The lead of the home page: one activity to do now, the way to the full list,
  * and the four other ways to practise.
- * @param {{suggestion?: object, dateLabel?: string, featured?: object}} [input]
+ * @param {{suggestion?: object, dateLabel?: string, featured?: object, secondary?: boolean}} [input]
  * @returns {string} HTML
  */
 export function homeJourney(input) {
-  const { suggestion, dateLabel, featured } = input ?? {};
+  const { suggestion, dateLabel, featured, secondary = false } = input ?? {};
   const offered = readSuggestion(suggestion);
   const stop = STOPS.get(offered.id);
   const date = line(dateLabel);
@@ -257,7 +257,16 @@ export function homeJourney(input) {
   return `
 <header class="jr-home">
   ${date ? `<p class="cd-date jr-date">${icon('calendar-days', 15)}<span>${esc(date)}</span></p>` : ''}
-  <div class="jr-lead">
+  ${
+    secondary
+      ? `<div class="jr-work-option">
+    <h2 id="jr-home-title">업무 영어 · ${esc(offered.title)}</h2>
+    <div class="jr-work-links">
+      <button type="button" class="cd-link" data-nav="workplace" data-journey-id="${esc(offered.id)}" aria-describedby="jr-home-title">${esc(offered.action)} ${icon('arrow-right', 15)}</button>
+      <button type="button" class="cd-link" data-nav="workplace">업무 영어 연습 전체 보기</button>
+    </div>
+  </div>`
+      : `<div class="jr-lead">
     <div class="jr-lead-media" aria-hidden="true"><img src="${esc(photo || './assets/studio.jpg')}" alt="" decoding="async"></div>
     <div class="jr-lead-copy">
       <h1 class="jr-lead-title" id="jr-home-title"><span class="sr-only">지금 할 연습: </span>${esc(offered.title)}</h1>
@@ -270,7 +279,8 @@ export function homeJourney(input) {
     </div>
     ${offered.reason ? `<p class="jr-lead-reason">${esc(offered.reason)}</p>` : ''}
     <p class="jr-lead-after"><span>그다음</span><strong>${esc(following(stop).title)}</strong></p>
-  </div>
+  </div>`
+  }
   <div class="jr-modes" role="group" aria-labelledby="jr-modes-label">
     <p class="jr-modes-label" id="jr-modes-label">다른 방식으로 연습</p>
     ${MODES.map(mode => `<button type="button" class="jr-mode" ${mode.attrs}>${icon(mode.icon, 17)}${mode.label}</button>`).join('\n    ')}

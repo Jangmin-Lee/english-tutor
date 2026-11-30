@@ -4,6 +4,25 @@
   container: jr / inline-size;
   min-width: 0;
 }
+.jr-work-option,
+.jr-work-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 20px;
+}
+.jr-work-option {
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--cd-line);
+}
+.jr-work-option h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.jr-work-links .cd-link {
+  min-height: 44px;
+}
 .cd-date + #page-content .jr-date {
   display: none;
 }
